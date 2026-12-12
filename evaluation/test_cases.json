@@ -1,0 +1,65 @@
+
+{
+  "test_cases": [
+    {
+      "id": "RAG-001",
+      "question": "Where does our application store authentication tokens?",
+      "expected_source_documents": [
+        "Token Storage & Client Security",
+        "Application Login & Authentication Flow"
+      ],
+      "expected_chunk_ids": [
+        "MSI-AUTH-003_storage-policy_001",
+        "MSI-AUTH-003_cookie-attributes_001",
+        "MSI-AUTH-001_step-by-step-flow_002"
+      ],
+      "expected_facts": [
+        "Web application tokens are stored server-side in Redis and managed by the Backend-for-Frontend (BFF).",
+        "The browser uses an HTTP-only __Host-msi_session cookie.",
+        "Native mobile applications store tokens in iOS Keychain or Android Keystore.",
+        "Tokens must not be stored in localStorage or sessionStorage."
+      ],
+      "should_be_answerable": true
+    },
+    {
+      "id": "RAG-002",
+      "question": "How does automatic access token refresh work in our application?",
+      "expected_source_documents": [
+        "Access Token & Refresh Token Lifecycle"
+      ],
+      "expected_chunk_ids": [
+        "MSI-AUTH-002_proactive-renewal_001",
+        "MSI-AUTH-002_token-lifetimes_001"
+      ],
+      "expected_facts": [
+        "The BFF proactively refreshes an access token when its remaining lifetime falls below 120 seconds.",
+        "A Redis distributed mutex prevents multiple simultaneous refresh operations for the same session.",
+        "Refresh tokens use single-use rotation.",
+        "Refresh tokens have a 7-day idle lifetime and a 14-day absolute lifetime."
+      ],
+      "should_be_answerable": true
+    },
+    {
+      "id": "RAG-003",
+      "question": "What is the maximum lifetime of an access token?",
+      "expected_source_documents": [
+        "Access Token & Refresh Token Lifecycle"
+      ],
+      "expected_chunk_ids": [
+        "MSI-AUTH-002_token-lifetimes_001"
+      ],
+      "expected_facts": [
+        "The maximum access token lifetime is 15 minutes."
+      ],
+      "should_be_answerable": true
+    },
+    {
+      "id": "RAG-004",
+      "question": "What will the weather be like in Kolkata tomorrow?",
+      "expected_source_documents": [],
+      "expected_chunk_ids": [],
+      "expected_facts": [],
+      "should_be_answerable": false
+    }
+  ]
+}

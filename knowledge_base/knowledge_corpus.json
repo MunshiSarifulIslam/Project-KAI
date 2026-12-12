@@ -1,0 +1,415 @@
+{
+  "organization": "MSI Technologies",
+  "portalName": "MSI Technologies Engineering Wiki",
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-08T00:00:00Z",
+  "totalCategories": 6,
+  "totalArticles": 18,
+  "documents": [
+    {
+      "pageId": "MSI-AUTH-001",
+      "title": "Application Login & Authentication Flow",
+      "categorySlug": "authentication-identity",
+      "sourceUrl": "https://wiki.msitech.example/docs/authentication-identity/login-authentication-flow",
+      "lastUpdated": "2026-11-28",
+      "ownerTeam": "Identity Platform Engineering",
+      "sections": [
+        {
+          "sectionId": "overview",
+          "heading": "Authentication Architecture Overview",
+          "content": "All first-party web and desktop applications at MSI Technologies delegate user authentication to Meridian Identity (id.internal.msitech.example), our centralized OpenID Connect provider. Direct password handling inside product applications is prohibited; interactive login always uses the OAuth 2.1 Authorization Code grant with Proof Key for Code Exchange (PKCE, S256).\n\n> **Mandatory BFF mediation for browser applications:** Browser SPAs must initiate and complete code exchange through their dedicated Backend-for-Frontend (BFF) gateway rather than exchanging authorization codes directly in client JavaScript. See MSI-AUTH-003 for cookie and storage controls.\n\n[Diagram: Figure 1: Interactive login sequence across Browser Client, Application BFF, Meridian Identity, and Stratos API Gateway.]"
+        },
+        {
+          "sectionId": "step-by-step-flow",
+          "heading": "Step-by-Step Authorization Sequence",
+          "content": "1. **Session check at BFF:** When a user visits a protected route, the BFF inspects the __Host-msi_session cookie. If absent or expired, it generates a cryptographically random state (256-bit), nonce, and PKCE code_verifier.\n2. **Redirect to Meridian Identity:** The BFF stores the state and code_verifier in an encrypted server-side Redis handshake entry (TTL 300 seconds) and responds with HTTP 302 to /oauth2/authorize carrying the S256 code_challenge.\n3. **Primary & MFA verification:** Meridian Identity evaluates corporate SSO federation (FIDO2 WebAuthn passkeys or hardware security keys). High-privilege scopes require step-up phishing-resistant MFA within the last 12 hours.\n4. **Authorization code callback:** Meridian Identity redirects the browser back to /auth/callback with an opaque single-use authorization code (valid for 60 seconds) and the original state parameter.\n5. **Server-side token exchange:** The BFF validates state against Redis, authenticates to Meridian Identity using mTLS plus the stored code_verifier, and receives an ID Token, Access Token, and Refresh Token.\n6. **Session establishment:** The BFF validates the ID Token signature, issuer, audience, and nonce, encrypts the token bundle into the session store, and issues a fresh __Host-msi_session cookie."
+        },
+        {
+          "sectionId": "protocol-parameters",
+          "heading": "Authorization Endpoint Parameters",
+          "content": "_Required query parameters for GET https://id.internal.msitech.example/oauth2/authorize_\n| Parameter | Required | Allowed Value / Format | Purpose |\n| --- | --- | --- | --- |\n| response_type | Yes | code | Enforces Authorization Code flow; implicit token grants are disabled. |\n| client_id | Yes | Registered UUID (e.g. msi-portal-web) | Identifies the calling BFF or native application. |\n| redirect_uri | Yes | Exact pre-registered HTTPS URI | Prevents open-redirect token leakage; wildcards are disallowed. |\n| scope | Yes | openid profile email workspace:read | Requests minimal least-privilege claims and API scopes. |\n| code_challenge | Yes | BASE64URL(SHA256(code_verifier)) | Binds code exchange to the originating BFF handshake. |\n| code_challenge_method | Yes | S256 | Plaintext PKCE challenges are rejected with invalid_request. |\n| state | Yes | 32-byte URL-safe random string | Protects callback endpoint against login CSRF. |\n| nonce | Yes | 32-byte URL-safe random string | Mitigates ID Token replay attacks during validation. |"
+        },
+        {
+          "sectionId": "bff-exchange-example",
+          "heading": "Reference BFF Token Exchange Implementation",
+          "content": "The example below illustrates how an MSI Technologies TypeScript BFF completes the server-to-server authorization code exchange against Meridian Identity using PKCE verification and mTLS transport.\n\nFile: src/auth/meridianExchange.ts\n```typescript\nexport interface TokenBundle {\n  access_token: string;\n  refresh_token: string;\n  id_token: string;\n  token_type: 'Bearer';\n  expires_in: number;\n}\n\nexport async function exchangeAuthorizationCode(params: {\n  code: string;\n  codeVerifier: string;\n  redirectUri: string;\n}): Promise<TokenBundle> {\n  const body = new URLSearchParams({\n    grant_type: 'authorization_code',\n    client_id: process.env.MERIDIAN_CLIENT_ID!,\n    code: params.code,\n    redirect_uri: params.redirectUri,\n    code_verifier: params.codeVerifier,\n  });\n\n  const response = await fetch('https://id.internal.msitech.example/oauth2/token', {\n    method: 'POST',\n    headers: {\n      'Content-Type': 'application/x-www-form-urlencoded',\n      'X-MSI-Client-Assertion-Type': 'mtls-spiffe',\n    },\n    body,\n  });\n\n  if (!response.ok) {\n    const problem = await response.json();\n    throw new Error(`Meridian token exchange failed: ${problem.error}`);\n  }\n\n  return (await response.json()) as TokenBundle;\n}\n```"
+        },
+        {
+          "sectionId": "error-handling",
+          "heading": "Standard Login Error Codes & Recovery",
+          "content": "| Error Code | HTTP | Root Cause | Recommended Client Action |\n| --- | --- | --- | --- |\n| mfa_required | 403 | Requested scope requires phishing-resistant MFA step-up. | Redirect with acr_values=urn:msitech:acr:fido2. |\n| invalid_grant | 400 | Authorization code expired (> 60s) or already redeemed. | Clear handshake state and restart login once. |\n| account_suspended | 403 | Directory account disabled by IAM lifecycle automation. | Render standardized access-denied support screen. |\n| clock_skew_exceeded | 401 | BFF assertion timestamp drifted beyond 30 seconds. | Verify NTP sync on workload nodes; alert SRE. |"
+        }
+      ]
+    },
+    {
+      "pageId": "MSI-AUTH-002",
+      "title": "Access Token & Refresh Token Lifecycle",
+      "categorySlug": "authentication-identity",
+      "sourceUrl": "https://wiki.msitech.example/docs/authentication-identity/token-lifecycle",
+      "lastUpdated": "2026-12-02",
+      "ownerTeam": "Identity Platform Engineering",
+      "sections": [
+        {
+          "sectionId": "token-lifetimes",
+          "heading": "Standard Token Lifetimes & Cryptography",
+          "content": "MSI Technologies enforces short-lived stateless JWT access tokens paired with rotating, stateful opaque refresh tokens. Short access lifetimes bound the blast radius of token exposure while rotating refresh tokens allow continuous interactive sessions without compromising revocation velocity.\n\n_Production token lifetime and signing standards across Meridian Identity_\n| Token Type | Format | Signing / Entropy | Idle / Max TTL | Revocable |\n| --- | --- | --- | --- | --- |\n| Access Token | JWT (RFC 9068) | ES256 (ECDSA P-256) | 15 min (hard cap) | Via short TTL + JTI denylist |\n| Refresh Token | Opaque Base62 | 256-bit CSPRNG + SHA-256 hash at rest | 7 days idle / 14 days absolute | Immediate server-side |\n| ID Token | OIDC JWT | ES256 (ECDSA P-256) | 10 min | Single-use validation |\n| Service M2M Token | JWT (SPIFFE SVID) | ES256 via Helios CA | 5 min | Automatic rotation |\n\n[Diagram: Figure 2: Access token renewal with single-use refresh token rotation and automatic token-family revocation upon replay.]"
+        },
+        {
+          "sectionId": "jwt-claims",
+          "heading": "Required Access Token Claims",
+          "content": "Downstream microservices behind Stratos API Gateway validate access tokens locally using cached JWKS public keys published at /.well-known/jwks.json. Services must reject any JWT missing required claims or signed with an algorithm other than ES256.\n\nFile: access-token-payload.example.json\n```json\n{\n  \"iss\": \"https://id.internal.msitech.example\",\n  \"sub\": \"usr_01J8W9K3M7P2Q5R8T1V4X6Z9\",\n  \"aud\": [\"https://api.msitech.example/v2\"],\n  \"exp\": 1796728500,\n  \"iat\": 1796727600,\n  \"jti\": \"tok_9f42b7c1e0a34d88\",\n  \"org_id\": \"org_msi_core\",\n  \"dept\": \"platform-engineering\",\n  \"amr\": [\"pwd\", \"hwk\"],\n  \"scope\": \"workspace:read deployments:write audit:read\"\n}\n```"
+        },
+        {
+          "sectionId": "rotation-reuse-detection",
+          "heading": "Refresh Token Rotation & Reuse Detection",
+          "content": "Every call to POST /oauth2/token with grant_type=refresh_token invalidates the presented refresh token and mints a new refresh token linked to the same token family ID (fid). Meridian Identity persists a 14-day audit trail of spent token hashes per family.\n\n> **Automatic family revocation on replay:** If an already-spent refresh token is presented outside a 10-second concurrent-request grace window, Meridian Identity assumes token theft, immediately revokes every active refresh token in that family, records a high-severity security event to Cortex Ledger, and forces full re-authentication.\n\nFile: refresh-token-exchange.sh\n```bash\ncurl -X POST https://id.internal.msitech.example/oauth2/token \\\n  --cert /var/run/spiffe/bff-cert.pem \\\n  --key /var/run/spiffe/bff-key.pem \\\n  -H \"Content-Type: application/x-www-form-urlencoded\" \\\n  -d \"grant_type=refresh_token\" \\\n  -d \"client_id=msi-portal-web\" \\\n  -d \"refresh_token=rt_live_7k9m2p5x8q1v4n6b...\"\n```"
+        },
+        {
+          "sectionId": "proactive-renewal",
+          "heading": "Proactive BFF Renewal & Logout Revocation",
+          "content": "- **Pre-expiry refresh window:** BFF gateways initiate refresh automatically when the remaining access token TTL drops below 120 seconds, using a per-session distributed mutex in Redis to prevent concurrent tab refresh storms.\n- **Explicit logout:** POST /auth/logout calls Meridian Identity /oauth2/revoke for the active refresh token, adds the current access token JTI to the Stratos edge denylist until exp, and clears the __Host-msi_session cookie.\n- **Key rotation:** Meridian Identity rotates ES256 signing keys every 30 days using overlapping kid values. Downstream services cache JWKS for up to 15 minutes and trigger an immediate refresh on unknown kid lookup."
+        }
+      ]
+    },
+    {
+      "pageId": "MSI-AUTH-003",
+      "title": "Token Storage & Client Security",
+      "categorySlug": "authentication-identity",
+      "sourceUrl": "https://wiki.msitech.example/docs/authentication-identity/token-storage-security",
+      "lastUpdated": "2026-11-19",
+      "ownerTeam": "Identity Platform Engineering",
+      "sections": [
+        {
+          "sectionId": "storage-policy",
+          "heading": "Approved vs. Prohibited Token Storage Patterns",
+          "content": "Cross-Site Scripting (XSS) remains the primary threat to browser-resident bearer tokens. Accordingly, MSI Technologies prohibits persisting access tokens, refresh tokens, or ID tokens in localStorage, sessionStorage, or IndexedDB in any production web application.\n\n_Credential storage compliance matrix across client platforms_\n| Platform | Approved Storage Mechanism | Prohibited Patterns | Enforcement |\n| --- | --- | --- | --- |\n| Web SPA (Standard) | Server-side Redis via BFF + __Host- cookie | localStorage, sessionStorage, JS-readable cookies | Vanguard CI SAST rule |\n| CLI / Developer Tools | OS Keychain (macOS Keychain, Secret Service, DPAPI) | Plaintext ~/.msirc or environment files in Git | CLI SDK default |\n| Native Mobile | iOS Keychain (AfterFirstUnlock) / Android Keystore | SharedPreferences, NSUserDefaults, SQLite | Mobile AppSec gate |\n| Backend Services | In-memory SPIFFE SVID rotated by Helios agent | Static long-lived API tokens in container env | Admission controller |"
+        },
+        {
+          "sectionId": "cookie-attributes",
+          "heading": "Mandatory Session Cookie Attributes",
+          "content": "Every BFF session cookie must use the __Host- cookie prefix so browsers enforce HTTPS-only delivery, exact host binding (no Domain attribute), and root path scoping.\n\nFile: session-cookie-header.http\n```http\nSet-Cookie: __Host-msi_session=sid_01J9A4C7E2G5K8M1; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=604800\n```\n\n> **Why SameSite=Lax with explicit CSRF defense:** SameSite=Lax permits top-level GET navigations from corporate bookmarks and SSO portals while blocking cross-site POST requests. State-mutating API calls additionally verify a custom X-MSI-CSRF-Token header and strict Origin allowlist."
+        },
+        {
+          "sectionId": "csrf-and-csp",
+          "heading": "Defense-in-Depth: CSRF & Content Security Policy",
+          "content": "- **Strict Origin verification:** All state-changing BFF routes (POST, PUT, PATCH, DELETE) reject requests where the Origin header does not exactly match the configured application origin.\n- **Nonce-based CSP:** Web frontends ship with script-src 'self' 'nonce-{random}' 'strict-dynamic'; object-src 'none'; frame-ancestors 'none' to eliminate inline script injection.\n- **Token encryption at rest:** BFF Redis session payloads are encrypted with AES-256-GCM using a KMS-managed data encryption key rotated quarterly (see MSI-SEC-002)."
+        }
+      ]
+    },
+    {
+      "pageId": "MSI-API-001",
+      "title": "REST API Conventions & Gateway Standards",
+      "categorySlug": "api-documentation",
+      "sourceUrl": "https://wiki.msitech.example/docs/api-documentation/rest-conventions-gateway",
+      "lastUpdated": "2026-11-30",
+      "ownerTeam": "Platform API Experience",
+      "sections": [
+        {
+          "sectionId": "gateway-basics",
+          "heading": "Base URLs, Versioning & Content Negotiation",
+          "content": "All external and internal HTTP APIs at MSI Technologies are fronted by Stratos API Gateway at https://api.msitech.example. Major versions are encoded in the URL path (/v2/...). Additive fields and optional query parameters are shipped without incrementing the major version; breaking changes require a new major version with a minimum 12-month deprecation window.\n\n| Header | Direction | Requirement | Description |\n| --- | --- | --- | --- |\n| Authorization | Request | Required | Bearer <ES256 JWT> issued by Meridian Identity. |\n| X-MSI-Request-Id | Request / Response | Recommended | UUIDv7 correlation ID echoed in responses and logs. |\n| Idempotency-Key | Request (POST) | Required for mutations | Client-generated UUID ensuring safe retry within 24 hours. |\n| X-RateLimit-Remaining | Response | Always present | Remaining token-bucket quota for the current 60s window. |\n| Deprecation | Response | When applicable | RFC 8594 timestamp indicating planned endpoint sunset. |"
+        },
+        {
+          "sectionId": "pagination",
+          "heading": "Cursor-Based Pagination Contract",
+          "content": "Collection endpoints must implement opaque keyset cursor pagination rather than numeric offset pagination to prevent skipped records and database scan degradation under concurrent writes.\n\nFile: paginated-collection-response.json\n```json\n{\n  \"data\": [\n    {\n      \"id\": \"prj_01J8Z3N9M4K2\",\n      \"name\": \"Stratos Edge Router\",\n      \"environment\": \"production\",\n      \"updated_at\": \"2026-11-29T16:42:10Z\"\n    }\n  ],\n  \"pagination\": {\n    \"limit\": 25,\n    \"has_more\": true,\n    \"next_cursor\": \"eyJ0cyI6MTc5NjA2NjUzMCwiaWQiOiJwcmpfMDFKOFozTjlNNEsyIn0\"\n  }\n}\n```"
+        },
+        {
+          "sectionId": "error-envelope",
+          "heading": "Standardized Error Responses (RFC 9457)",
+          "content": "Every 4xx and 5xx error returned through Stratos API Gateway uses application/problem+json with a stable machine-readable type URI, correlation request_id, and field-level validation array when applicable.\n\nFile: problem-details-422.json\n```json\n{\n  \"type\": \"https://wiki.msitech.example/errors/validation-failed\",\n  \"title\": \"Request validation failed\",\n  \"status\": 422,\n  \"detail\": \"One or more request body fields failed schema validation.\",\n  \"instance\": \"/v2/workspaces/ws_core/projects\",\n  \"request_id\": \"req_01J9B8R2K4W7M1\",\n  \"errors\": [\n    {\n      \"field\": \"retention_days\",\n      \"code\": \"range_exceeded\",\n      \"message\": \"Must be between 7 and 365 days.\"\n    }\n  ]\n}\n```"
+        }
+      ]
+    },
+    {
+      "pageId": "MSI-API-002",
+      "title": "Core Platform Endpoints Reference",
+      "categorySlug": "api-documentation",
+      "sourceUrl": "https://wiki.msitech.example/docs/api-documentation/core-endpoints-reference",
+      "lastUpdated": "2026-12-04",
+      "ownerTeam": "Platform API Experience",
+      "sections": [
+        {
+          "sectionId": "get-session-context",
+          "heading": "Inspect Current Session Context",
+          "content": "`GET /v2/sessions/current` (Scope: `openid profile`) — Returns authenticated principal identity, active organization memberships, and effective RBAC permissions.\n\nFile: GET-v2-sessions-current.response.json\n```json\n{\n  \"session_id\": \"ses_01J9C1D4F7H2K5\",\n  \"principal\": {\n    \"id\": \"usr_01J8W9K3M7P2Q5R8T1V4X6Z9\",\n    \"email\": \"elena.vargas@msitech.example\",\n    \"display_name\": \"Elena Vargas\",\n    \"department\": \"Platform Architecture\"\n  },\n  \"mfa_verified_at\": \"2026-12-04T08:15:22Z\",\n  \"scopes\": [\"workspace:read\", \"deployments:write\", \"audit:read\"],\n  \"expires_at\": \"2026-12-04T16:15:22Z\"\n}\n```"
+        },
+        {
+          "sectionId": "list-workspace-projects",
+          "heading": "List Workspace Projects",
+          "content": "`GET /v2/workspaces/{workspaceId}/projects` (Scope: `workspace:read`) — Lists registered engineering services and deployment targets within a workspace.\n\n_Path and query parameters_\n| Parameter | Location | Type | Required | Description |\n| --- | --- | --- | --- | --- |\n| workspaceId | path | string | Yes | Workspace identifier prefixed with ws_ (e.g. ws_core_platform). |\n| tier | query | enum | No | Filter by service criticality: tier1, tier2, or tier3. |\n| limit | query | integer | No | Records per page (default 25, max 100). |\n| cursor | query | string | No | Opaque pagination token returned from previous response. |\n\nFile: list-projects-request.sh\n```bash\ncurl -sS \"https://api.msitech.example/v2/workspaces/ws_core_platform/projects?tier=tier1&limit=10\" \\\n  -H \"Authorization: Bearer $MSI_ACCESS_TOKEN\" \\\n  -H \"Accept: application/json\"\n```"
+        },
+        {
+          "sectionId": "create-deployment",
+          "heading": "Trigger a Service Deployment",
+          "content": "`POST /v2/deployments` (Scope: `deployments:write`) — Initiates a progressive canary deployment through Vanguard CI/CD with mandatory artifact digest verification.\n\n_Request body parameters (application/json)_\n| Field | Type | Required | Constraints & Description |\n| --- | --- | --- | --- |\n| project_id | string | Yes | Target project ID (prj_...). |\n| artifact_digest | string | Yes | Immutable SHA-256 container digest signed by Vanguard Attestor. |\n| environment | enum | Yes | staging | production. Production requires approved change ticket. |\n| rollout_strategy | enum | No | canary_10_50_100 (default) or blue_green. |\n| change_ticket_id | string | Conditional | Required for Tier-1 production releases (CHG-YYYY-NNNN). |\n\nFile: POST-v2-deployments.request-response.json\n```json\n// Request Body\n{\n  \"project_id\": \"prj_01J8Z3N9M4K2\",\n  \"artifact_digest\": \"sha256:9b74c9897bac770ffc029102a200c5de7d3a9f221b40e8d61\",\n  \"environment\": \"production\",\n  \"rollout_strategy\": \"canary_10_50_100\",\n  \"change_ticket_id\": \"CHG-2026-4812\"\n}\n\n// 202 Accepted Response\n{\n  \"deployment_id\": \"dep_01J9D5M8P2R6V9\",\n  \"status\": \"canary_10\",\n  \"created_at\": \"2026-12-04T14:22:08Z\",\n  \"rollback_threshold\": {\n    \"max_error_rate_pct\": 0.5,\n    \"p99_latency_ms\": 450\n  },\n  \"links\": {\n    \"status\": \"/v2/deployments/dep_01J9D5M8P2R6V9\"\n  }\n}\n```"
+        },
+        {
+          "sectionId": "query-audit-events",
+          "heading": "Query Security & Operational Audit Events",
+          "content": "`GET /v2/audit-events` (Scope: `audit:read`) — Streams immutable audit records from Cortex Ledger filtered by actor, resource, or RFC 3339 time window.\n\n| Status Code | Meaning | Retryable |\n| --- | --- | --- |\n| 200 | Audit slice returned cleanly. | N/A |\n| 401 | Expired or malformed access token. | After token refresh |\n| 403 | Caller lacks audit:read scope or workspace RBAC role. | No |\n| 429 | Rate limit of 120 requests/min exceeded; honor Retry-After. | Yes (exponential backoff) |"
+        }
+      ]
+    },
+    {
+      "pageId": "MSI-API-003",
+      "title": "Webhooks & Event Delivery Contracts",
+      "categorySlug": "api-documentation",
+      "sourceUrl": "https://wiki.msitech.example/docs/api-documentation/webhooks-event-contracts",
+      "lastUpdated": "2026-11-14",
+      "ownerTeam": "Platform API Experience",
+      "sections": [
+        {
+          "sectionId": "signature-verification",
+          "heading": "HMAC-SHA256 Signature Verification",
+          "content": "Every outbound webhook delivered by Stratos Event Dispatcher includes X-MSI-Timestamp (Unix epoch seconds) and X-MSI-Signature (v1=<hex_hmac>). Receivers must compute HMAC-SHA256 over \"{timestamp}.{raw_body}\" using the endpoint signing secret and reject deliveries older than 300 seconds.\n\nFile: verifyWebhookSignature.ts\n```typescript\nimport crypto from 'node:crypto';\n\nexport function verifyMsiWebhook(\n  rawBody: string,\n  timestampHeader: string,\n  signatureHeader: string,\n  secret: string\n): boolean {\n  const ts = Number(timestampHeader);\n  const now = Math.floor(Date.now() / 1000);\n  if (!Number.isFinite(ts) || Math.abs(now - ts) > 300) {\n    return false;\n  }\n\n  const expected = `v1=${crypto\n    .createHmac('sha256', secret)\n    .update(`${ts}.${rawBody}`)\n    .digest('hex')}`;\n\n  const a = Buffer.from(expected, 'utf8');\n  const b = Buffer.from(signatureHeader, 'utf8');\n  return a.length === b.length && crypto.timingSafeEqual(a, b);\n}\n```"
+        },
+        {
+          "sectionId": "delivery-retries",
+          "heading": "Delivery SLAs & Exponential Backoff Schedule",
+          "content": "| Attempt | Delay After Failure | Timeout | Outcome on Exhaustion |\n| --- | --- | --- | --- |\n| 1 | Immediate | 5 seconds | Queued for retry 2 |\n| 2 | 30 seconds | 5 seconds | Queued for retry 3 |\n| 3 | 5 minutes | 5 seconds | Queued for retry 4 |\n| 4 | 30 minutes | 5 seconds | Queued for retry 5 |\n| 5 | 4 hours | 5 seconds | Moved to endpoint dead-letter queue (retained 14 days) |"
+        }
+      ]
+    },
+    {
+      "pageId": "MSI-ARCH-001",
+      "title": "System Architecture & Service Topology",
+      "categorySlug": "application-architecture",
+      "sourceUrl": "https://wiki.msitech.example/docs/application-architecture/system-topology",
+      "lastUpdated": "2026-12-01",
+      "ownerTeam": "Principal Architecture Group",
+      "sections": [
+        {
+          "sectionId": "layered-architecture",
+          "heading": "Layered Platform Architecture",
+          "content": "MSI Technologies operates a domain-oriented microservice platform organized into four strict trust boundaries: the Edge Ingress Layer (Stratos API Gateway), Client Aggregation Layer (web and mobile BFFs), Domain Service Layer inside Helios Service Mesh, and Isolated Persistence Tier.\n\n[Diagram: Figure 3: MSI Technologies production topology across ingress, BFF, Helios mTLS domain mesh, Cortex Event Bus, and data stores.]\n\n_Architectural layer responsibilities and ownership boundaries_\n| Layer | Primary Components | Trust Boundary | Owning Organization |\n| --- | --- | --- | --- |\n| Edge & Ingress | Stratos API Gateway, WAF, Edge Rate Limiter | Public TLS 1.3 termination | Core Networking & Edge |\n| Client Aggregation | Portal BFF, Mobile BFF, Auth Session Proxy | Session cookie to JWT exchange | Product Platform Teams |\n| Domain Mesh | Workspace, Deployment, Billing, Audit services | Strict mTLS via Helios SPIFFE CA | Domain Engineering Squads |\n| Event Backbone | Cortex Kafka Cluster, Schema Registry, DLQ | Topic-level ACL + Avro/Protobuf | Data Infrastructure |\n| Persistence Tier | Regional PostgreSQL, Redis Cluster, Object Store | Private subnet, KMS-encrypted | Database Reliability (DBRE) |"
+        },
+        {
+          "sectionId": "ownership-rules",
+          "heading": "Service Boundary & Database Isolation Rules",
+          "content": "- **Zero cross-service database queries:** Each domain service owns its relational schema and credentials exclusively. Other services must read or mutate state only through versioned gRPC/REST contracts or subscribed Cortex domain events.\n- **Stateless compute pods:** All application workloads deploy as immutable containers on regional Kubernetes clusters with horizontal pod autoscaling; ephemeral local disk must never store durable state.\n- **Dependency tier isolation:** Tier-1 critical path services (Meridian Identity, Stratos Gateway, Audit Ledger) may never hold a synchronous runtime dependency on Tier-2 or Tier-3 services."
+        }
+      ]
+    },
+    {
+      "pageId": "MSI-ARCH-002",
+      "title": "Inter-Service Communication & Resilience",
+      "categorySlug": "application-architecture",
+      "sourceUrl": "https://wiki.msitech.example/docs/application-architecture/service-communication",
+      "lastUpdated": "2026-11-24",
+      "ownerTeam": "Principal Architecture Group",
+      "sections": [
+        {
+          "sectionId": "sync-vs-async",
+          "heading": "Choosing Synchronous gRPC vs. Asynchronous Events",
+          "content": "Internal request-response queries use Protocol Buffers over gRPC with strict mTLS identity enforcement through Helios Mesh. Cross-domain side effects (such as billing metering, search indexing, and audit fan-out) must publish immutable events to Cortex Event Bus via the transactional outbox pattern.\n\n[Diagram: Figure 4: East-west service communication via Helios mTLS sidecars alongside transactional outbox publishing to Cortex Event Bus.]\n\n| Pattern | Transport | Max Timeout / SLA | Typical Use Cases |\n| --- | --- | --- | --- |\n| Sync Query / Command | gRPC over HTTP/2 + mTLS | 300ms p99 (1,500ms hard deadline) | AuthZ policy check, workspace lookup, immediate validation |\n| Async Domain Event | Cortex Kafka + Protobuf | At-least-once (< 2s p99 delivery) | Deployment audit trails, webhook dispatch, index updates |\n| Long-Running Workflow | Temporal / Durable Queue | Minutes to hours with checkpoints | Multi-region backfill, compliance archive generation |"
+        },
+        {
+          "sectionId": "resilience-controls",
+          "heading": "Deadlines, Retries & Circuit Breaking",
+          "content": "> **Never retry non-idempotent writes without an Idempotency-Key:** Automatic mesh retries are enabled exclusively for idempotent gRPC methods (GET/LIST/HEAD or explicitly annotated idempotent commands) with capped jittered backoff and a retry budget of 20% of active requests.\n\nFile: helios-traffic-policy.yaml\n```yaml\napiVersion: mesh.msitech.example/v1alpha2\nkind: TrafficPolicy\nmetadata:\n  name: deployments-service-policy\n  namespace: platform-core\nspec:\n  targetService: deployments.platform-core.svc.cluster.local\n  mtls:\n    mode: STRICT\n    allowedPrincipals:\n      - spiffe://msitech.example/ns/edge/sa/stratos-gateway\n      - spiffe://msitech.example/ns/bff/sa/portal-bff\n  timeouts:\n    request: 1200ms\n    idle: 60s\n  outlierDetection:\n    consecutive5xxErrors: 5\n    interval: 10s\n    baseEjectionTime: 30s\n    maxEjectionPercent: 25\n```"
+        },
+        {
+          "sectionId": "distributed-tracing",
+          "heading": "Context & Trace Propagation",
+          "content": "All services propagate W3C traceparent and tracestate headers across HTTP, gRPC metadata, and Kafka message headers. Structured JSON logs must attach trace_id, span_id, and x_msi_request_id automatically through the shared observability SDK."
+        }
+      ]
+    },
+    {
+      "pageId": "MSI-ARCH-003",
+      "title": "Data Persistence & Multi-Region Strategy",
+      "categorySlug": "application-architecture",
+      "sourceUrl": "https://wiki.msitech.example/docs/application-architecture/data-persistence-strategy",
+      "lastUpdated": "2026-11-11",
+      "ownerTeam": "Principal Architecture Group",
+      "sections": [
+        {
+          "sectionId": "recovery-objectives",
+          "heading": "Service Tier Recovery Objectives (RPO / RTO)",
+          "content": "Production databases run managed PostgreSQL 16 clusters across three availability zones in the primary region (us-east-prod) with asynchronous cross-region WAL streaming to our warm standby region (us-west-dr).\n\n| Service Tier | RPO Target | RTO Target | Backup Retention | Failover Drill Cadence |\n| --- | --- | --- | --- | --- |\n| Tier-1 (Identity, Gateway, Ledger) | < 60 seconds | < 15 minutes | 35 days PITR + 7-year archive | Quarterly automated drill |\n| Tier-2 (Workspaces, CI/CD) | < 5 minutes | < 60 minutes | 35 days PITR | Semi-annual drill |\n| Tier-3 (Internal Analytics) | < 4 hours | < 8 hours | 14 days daily snapshots | Annual verification |"
+        },
+        {
+          "sectionId": "transactional-outbox",
+          "heading": "Transactional Outbox & Cache Invalidation",
+          "content": "- **Atomic state + event writes:** Domain mutations write both the entity row and an outbox_events row in the same PostgreSQL transaction. A Debezium CDC relay publishes committed rows to Cortex Kafka with zero dual-write drift.\n- **Explicit cache TTLs:** Every Redis key must specify a bounded TTL (<= 15 minutes for authorization metadata, <= 60 minutes for catalog lookups) and a namespace prefix matching the owning service.\n- **Expand-and-contract migrations:** Schema migrations must remain backward-compatible with the currently running N-1 release so rolling deployments and automated rollbacks never fail on missing columns."
+        }
+      ]
+    },
+    {
+      "pageId": "MSI-SEC-001",
+      "title": "Sensitive Data Classification & Handling",
+      "categorySlug": "engineering-security-standards",
+      "sourceUrl": "https://wiki.msitech.example/docs/engineering-security-standards/sensitive-data-handling",
+      "lastUpdated": "2026-12-03",
+      "ownerTeam": "Security Engineering & AppSec",
+      "sections": [
+        {
+          "sectionId": "classification-tiers",
+          "heading": "Four-Tier Data Classification Matrix",
+          "content": "All schemas, storage buckets, and API payloads at MSI Technologies must declare a data classification tier in their service manifest. Security controls scale automatically with tier sensitivity.\n\n_MSI Technologies data classification and mandatory engineering controls_\n| Tier | Examples | Encryption Required | Logging Policy | Access Model |\n| --- | --- | --- | --- | --- |\n| Public | Published API schemas, marketing docs | TLS 1.3 in transit | Unrestricted | Open read |\n| Internal | Architecture RFCs, engineering runbooks, sprint metrics | TLS 1.3 + storage AES-256 | Standard structured logs | SSO authenticated employees |\n| Confidential | Customer workspace configs, employee emails, audit logs | TLS 1.3 + KMS volume encryption | PII fields masked/hashed | RBAC least-privilege |\n| Restricted | Auth tokens, private keys, SSNs, payment tokens, secrets | Field-level AEAD envelope encryption | Strictly prohibited in logs/traces | Just-in-time break-glass + audit |"
+        },
+        {
+          "sectionId": "log-redaction",
+          "heading": "Structured Logging & Automated Redaction",
+          "content": "> **Zero raw credentials or PII in telemetry:** Authorization headers, cookies, refresh tokens, webhook secrets, email addresses, and raw request bodies must never be emitted to stdout, OpenTelemetry span attributes, or error trackers.\n\nFile: src/observability/redactLogger.ts\n```typescript\nconst REDACTED_KEYS = new Set([\n  'authorization',\n  'cookie',\n  'set-cookie',\n  'refresh_token',\n  'access_token',\n  'client_secret',\n  'x-msi-signature',\n]);\n\nexport function sanitizeLogFields(record: Record<string, unknown>): Record<string, unknown> {\n  const sanitized: Record<string, unknown> = {};\n  for (const [key, value] of Object.entries(record)) {\n    if (REDACTED_KEYS.has(key.toLowerCase())) {\n      sanitized[key] = '[REDACTED]';\n    } else {\n      sanitized[key] = value;\n    }\n  }\n  return sanitized;\n}\n```"
+        }
+      ]
+    },
+    {
+      "pageId": "MSI-SEC-002",
+      "title": "Cryptography, Secrets & Certificate Management",
+      "categorySlug": "engineering-security-standards",
+      "sourceUrl": "https://wiki.msitech.example/docs/engineering-security-standards/cryptography-secrets-management",
+      "lastUpdated": "2026-11-22",
+      "ownerTeam": "Security Engineering & AppSec",
+      "sections": [
+        {
+          "sectionId": "approved-primitives",
+          "heading": "Approved Cryptographic Algorithms",
+          "content": "| Domain | Approved Standard | Deprecated / Prohibited | Key Rotation Window |\n| --- | --- | --- | --- |\n| Transport Security | TLS 1.3 (minimum TLS 1.2 legacy edge only) | TLS 1.0, TLS 1.1, RC4, CBC ciphers | 24 hours (SPIFFE) / 90 days (edge) |\n| Symmetric Encryption | AES-256-GCM or ChaCha20-Poly1305 | AES-ECB, 3DES, unauthenticated CBC | 90 days automated DEK rotation |\n| Digital Signatures | ES256 (P-256) or Ed25519 | RSA-1024, SHA-1, HS256 shared JWT keys | 30 days (Meridian JWKS) |\n| Password Hashing | Argon2id (m=64MiB, t=3, p=1) | MD5, SHA-256, plain bcrypt < 12 rounds | Rehash on next login if upgraded |"
+        },
+        {
+          "sectionId": "vault-leases",
+          "heading": "Dynamic Secret Injection via MSI Vault",
+          "content": "Workloads authenticate to MSI Vault using their Kubernetes service account JWT and receive ephemeral database credentials with a 4-hour TTL. Static database passwords and committed .env files are blocked at git pre-receive hooks and Vanguard CI secret scanning.\n\n- **Immediate revocation on leak:** If Vanguard CI detects an exposed credential in any branch or pull request, the secret is treated as compromised immediately and rotated within 15 minutes regardless of repository visibility.\n- **Separate KMS keys per environment:** Production, staging, and sandbox environments maintain physically isolated KMS key rings so staging workloads can never decrypt production ciphertexts."
+        }
+      ]
+    },
+    {
+      "pageId": "MSI-SEC-003",
+      "title": "Application Security Verification & Threat Modeling",
+      "categorySlug": "engineering-security-standards",
+      "sourceUrl": "https://wiki.msitech.example/docs/engineering-security-standards/appsec-threat-modeling",
+      "lastUpdated": "2026-11-08",
+      "ownerTeam": "Security Engineering & AppSec",
+      "sections": [
+        {
+          "sectionId": "remediation-slas",
+          "heading": "Vulnerability Remediation SLAs",
+          "content": "Vanguard CI executes static analysis (SAST), software composition analysis (SCA), and container image scanning on every pull request and nightly production image build. Findings are triaged against reachable exploitability and enforced by the remediation SLAs below.\n\n| Severity | CVSS v3.1 Range | CI Merge Gate | Production Remediation SLA |\n| --- | --- | --- | --- |\n| Critical | 9.0 – 10.0 | Hard merge block | 24 hours |\n| High | 7.0 – 8.9 | Hard merge block | 7 calendar days |\n| Medium | 4.0 – 6.9 | Warning + tracked ticket | 30 calendar days |\n| Low | 0.1 – 3.9 | Informational | 90 calendar days |"
+        },
+        {
+          "sectionId": "threat-model-triggers",
+          "heading": "When a STRIDE Threat Model Is Mandatory",
+          "content": "- **New external ingress or auth flow:** Any endpoint exposed through Stratos API Gateway or modifying Meridian Identity scopes requires AppSec sign-off prior to production rollout.\n- **Restricted data introduction:** Adding Confidential or Restricted fields to an existing service triggers a lightweight 45-minute STRIDE review during RFC approval (see MSI-GOV-001)."
+        }
+      ]
+    },
+    {
+      "pageId": "MSI-DEV-001",
+      "title": "Engineering Development & Repository Standards",
+      "categorySlug": "development-guidelines",
+      "sourceUrl": "https://wiki.msitech.example/docs/development-guidelines/repository-standards",
+      "lastUpdated": "2026-11-26",
+      "ownerTeam": "Developer Productivity",
+      "sections": [
+        {
+          "sectionId": "trunk-based-workflow",
+          "heading": "Trunk-Based Branching & Commit Conventions",
+          "content": "All engineering repositories at MSI Technologies follow trunk-based development off the protected main branch. Long-lived feature branches (> 3 business days) are discouraged; incomplete functionality should be merged behind runtime feature flags managed in our configuration service.\n\nFile: commit-message-format.txt\n```text\n<type>(<scope>): <imperative summary <= 72 chars>\n\nTypes: feat | fix | refactor | perf | docs | test | chore | security\nExample:\n  feat(meridian-bff): enforce distributed mutex on concurrent token refresh\n  fix(stratos-gateway): preserve X-MSI-Request-Id on 429 problem responses\n```"
+        },
+        {
+          "sectionId": "mandatory-repo-files",
+          "heading": "Mandatory Repository Baseline Files",
+          "content": "| File Path | Required For | Purpose |\n| --- | --- | --- |\n| CODEOWNERS | All repositories | Maps directory ownership to GitHub teams for automated reviewer assignment. |\n| service-manifest.yaml | Deployable services | Declares service tier, owner team, data classification, and PagerDuty escalation. |\n| docs/RUNBOOK.md | Tier-1 & Tier-2 services | Links dashboards, rollback steps, and dependency failure modes. |\n| .github/dependabot.yml | All repositories | Automated weekly security and minor dependency updates. |"
+        }
+      ]
+    },
+    {
+      "pageId": "MSI-DEV-002",
+      "title": "Code Review & Pull Request Guidelines",
+      "categorySlug": "development-guidelines",
+      "sourceUrl": "https://wiki.msitech.example/docs/development-guidelines/code-review-guidelines",
+      "lastUpdated": "2026-12-01",
+      "ownerTeam": "Developer Productivity",
+      "sections": [
+        {
+          "sectionId": "pr-expectations",
+          "heading": "Pull Request Scope & Review Turnaround SLAs",
+          "content": "Effective code reviews catch architectural drift, edge-case bugs, and security regressions without stalling team throughput. Authors should target focused pull requests under 400 net changed lines (excluding generated lockfiles and test fixtures), and reviewers commit to a first response within 1 business day.\n\n| Comment Prefix | Blocks Merge? | Intent & Expected Action |\n| --- | --- | --- |\n| blocking: | Yes | Correctness bug, security vulnerability, data loss risk, or violated contract. |\n| question: | Conditional | Clarification needed to verify intent or invariants before approval. |\n| suggestion: | No | Alternative design or readability improvement; author decides. |\n| nit: | No | Minor stylistic preference; never holds up approval. |"
+        },
+        {
+          "sectionId": "review-checklist",
+          "heading": "Mandatory Reviewer Verification Checklist",
+          "content": "- **Authentication & authorization:** Confirm every new route enforces Meridian scope checks and object-level workspace authorization rather than relying on client-supplied IDs.\n- **Backward compatibility:** Verify API responses, Protobuf fields, and database migrations remain compatible with rolling N-1 instances.\n- **Observability & failure paths:** Ensure external calls have bounded timeouts, errors return RFC 9457 details without leaking stack traces, and sensitive fields are redacted.\n- **Deterministic tests:** Check that new business logic includes unit or contract tests that execute deterministically without live network dependencies."
+        }
+      ]
+    },
+    {
+      "pageId": "MSI-DEV-003",
+      "title": "Testing Strategy & Release Readiness",
+      "categorySlug": "development-guidelines",
+      "sourceUrl": "https://wiki.msitech.example/docs/development-guidelines/testing-release-readiness",
+      "lastUpdated": "2026-11-17",
+      "ownerTeam": "Developer Productivity",
+      "sections": [
+        {
+          "sectionId": "test-pyramid",
+          "heading": "Test Pyramid & CI Execution Budgets",
+          "content": "| Test Layer | Target Runtime | Execution Trigger | Coverage Scope |\n| --- | --- | --- | --- |\n| Unit & Logic Tests | < 90 seconds | Every commit & PR | Pure domain logic, validators, parsers, state reducers |\n| API & Protobuf Contracts | < 3 minutes | Every PR | Backward compatibility against Stratos & Cortex schemas |\n| Integration (Ephemeral DB) | < 6 minutes | Merge queue | Repository queries, outbox triggers, Redis locking |\n| Synthetic End-to-End | < 10 minutes | Post-staging deploy | Critical login, workspace creation, and deployment flows |"
+        },
+        {
+          "sectionId": "canary-rollouts",
+          "heading": "Progressive Canary Stages & Auto-Rollback",
+          "content": "Tier-1 and Tier-2 production deployments advance through three automated canary gates (10% traffic for 15 minutes, 50% for 20 minutes, then 100%). Vanguard automatically halts and rolls back a release if canary 5xx error rates exceed baseline by > 0.5% or p99 latency degrades by > 25%.\n\n> **Zero-manual-SSH production policy:** All production rollbacks execute through the /v2/deployments rollback endpoint or Vanguard UI to preserve immutable audit trails in Cortex Ledger."
+        }
+      ]
+    },
+    {
+      "pageId": "MSI-GOV-001",
+      "title": "Architecture Decision Records (ADR) & RFC Process",
+      "categorySlug": "governance-policies",
+      "sourceUrl": "https://wiki.msitech.example/docs/governance-policies/adr-rfc-process",
+      "lastUpdated": "2026-11-21",
+      "ownerTeam": "Engineering Operations & Governance",
+      "sections": [
+        {
+          "sectionId": "when-rfc-required",
+          "heading": "When an RFC & ADR Are Required",
+          "content": "Teams have full autonomy over internal module design within a single service boundary. A formal Request for Comments (RFC) and resulting Architecture Decision Record (ADR) are required whenever a change introduces a new datastore technology, modifies public or cross-org API contracts, changes authentication mechanics, or creates a new Tier-1 service.\n\n| Lifecycle Stage | Duration Target | Required Participants | Artifact Outcome |\n| --- | --- | --- | --- |\n| 1. Draft | 2–5 business days | Author + Squad Staff Engineer | Problem statement, options matrix, non-goals |\n| 2. Open Comment | 5 business days | Affected domain teams + AppSec | Resolved design trade-offs and risk register |\n| 3. ARB Ratification | Weekly Thursday review | Architecture Review Board quorum (3+) | Immutable ADR-NNNN published to Wiki |\n| 4. Superseded | As architecture evolves | Author of replacement ADR | Cross-linked to newer ADR without deleting history |"
+        }
+      ]
+    },
+    {
+      "pageId": "MSI-GOV-002",
+      "title": "Production Change Management & Incident Policy",
+      "categorySlug": "governance-policies",
+      "sourceUrl": "https://wiki.msitech.example/docs/governance-policies/change-management-incidents",
+      "lastUpdated": "2026-11-29",
+      "ownerTeam": "Engineering Operations & Governance",
+      "sections": [
+        {
+          "sectionId": "change-tiers",
+          "heading": "Production Change Classifications",
+          "content": "- **Standard Change (Pre-approved):** Routine stateless application releases passing all Vanguard CI gates and progressive canary checks. Automatically logged with a CHG record.\n- **Normal Change (Peer + Lead approval):** Database schema drops, Stratos global rate-limit changes, or IAM scope modifications. Requires explicit peer and service-owner approval 24 hours ahead.\n- **Emergency Change (Incident Commander):** Active Sev-1/Sev-2 mitigation patches or security hotfixes. Requires verbal or Slack approval from the Incident Commander with retroactive review within 48 hours."
+        },
+        {
+          "sectionId": "incident-severity-slas",
+          "heading": "Incident Severity Matrix & Postmortem SLAs",
+          "content": "| Severity | Customer / Internal Impact | Acknowledge SLA | Status Update Cadence | Postmortem Due |\n| --- | --- | --- | --- | --- |\n| Sev-1 | Complete outage of Tier-1 service or active security breach | 5 minutes | Every 30 minutes | Within 48 hours |\n| Sev-2 | Major feature degradation affecting > 10% of users | 15 minutes | Every 60 minutes | Within 72 hours |\n| Sev-3 | Isolated bug with documented workaround | 4 business hours | Daily until resolved | Optional |\n| Sev-4 | Cosmetic issue or minor internal tooling friction | 2 business days | Next sprint triage | Not required |"
+        }
+      ]
+    },
+    {
+      "pageId": "MSI-GOV-003",
+      "title": "Documentation Ownership & Knowledge Lifecycle Policy",
+      "categorySlug": "governance-policies",
+      "sourceUrl": "https://wiki.msitech.example/docs/governance-policies/documentation-lifecycle-policy",
+      "lastUpdated": "2026-12-05",
+      "ownerTeam": "Engineering Operations & Governance",
+      "sections": [
+        {
+          "sectionId": "stable-identifiers",
+          "heading": "Stable Page Identifiers & Canonical URL Policy",
+          "content": "Every authoritative engineering page in the MSI Technologies Wiki is assigned an immutable Page ID following the convention MSI-<DOMAIN>-<NNN> (for example, MSI-AUTH-001) alongside a permanent canonical URL under https://wiki.msitech.example/docs/<category>/<slug>.\n\n> **Structured extraction for KAI and internal search:** Because internal knowledge tools such as KAI index wiki pages programmatically for developer assistance and citation verification, authors must never reuse retired Page IDs or break existing slugs without registering a permanent redirect."
+        },
+        {
+          "sectionId": "metadata-contract",
+          "heading": "Required Page Metadata & Freshness Cadence",
+          "content": "| Metadata Field | Format | Governance Requirement |\n| --- | --- | --- |\n| id | MSI-<DOMAIN>-<NNN> | Immutable unique identifier preserved across title edits. |\n| canonicalUrl | Absolute HTTPS URL | Primary citation link returned in programmatic exports. |\n| ownerTeam | Registered Engineering Team | Accountable for quarterly accuracy verification. |\n| lastUpdated | ISO 8601 (YYYY-MM-DD) | Updated only on substantive technical review or edit. |\n| reviewCycleDays | Integer (60, 90, or 180) | Triggers automated owner reminder when freshness threshold elapses. |\n| relatedIds | Array of Page IDs | Validated in CI to guarantee zero broken cross-references. |"
+        }
+      ]
+    }
+  ]
+}
