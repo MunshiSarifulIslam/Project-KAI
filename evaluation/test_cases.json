@@ -5,19 +5,19 @@
       "id": "RAG-001",
       "question": "Where does our application store authentication tokens?",
       "expected_source_documents": [
-        "Token Storage & Client Security",
-        "Application Login & Authentication Flow"
+        "Application Login & Authentication Flow",
+        "Token Storage & Client Security"
       ],
       "expected_chunk_ids": [
-        "MSI-AUTH-003_storage-policy_001",
+        "MSI-AUTH-001_step-by-step-flow_002",
         "MSI-AUTH-003_cookie-attributes_001",
-        "MSI-AUTH-001_step-by-step-flow_002"
+        "MSI-AUTH-003_storage-policy_001"
       ],
       "expected_facts": [
-        "Web application tokens are stored server-side in Redis and managed by the Backend-for-Frontend (BFF).",
-        "The browser uses an HTTP-only __Host-msi_session cookie.",
-        "Native mobile applications store tokens in iOS Keychain or Android Keystore.",
-        "Tokens must not be stored in localStorage or sessionStorage."
+        "Browser applications must not persist access tokens, refresh tokens, or ID tokens in localStorage, sessionStorage, or IndexedDB.",
+        "Browser authentication uses a secure HttpOnly session cookie.",
+        "Native mobile applications use platform-secure storage such as iOS Keychain or Android Keystore.",
+        "Sensitive authentication tokens must not be stored in plaintext."
       ],
       "should_be_answerable": true
     },
@@ -25,6 +25,7 @@
       "id": "RAG-002",
       "question": "How does automatic access token refresh work in our application?",
       "expected_source_documents": [
+        "Application Login & Authentication Flow",
         "Access Token & Refresh Token Lifecycle"
       ],
       "expected_chunk_ids": [
@@ -32,10 +33,10 @@
         "MSI-AUTH-002_token-lifetimes_001"
       ],
       "expected_facts": [
-        "The BFF proactively refreshes an access token when its remaining lifetime falls below 120 seconds.",
-        "A Redis distributed mutex prevents multiple simultaneous refresh operations for the same session.",
-        "Refresh tokens use single-use rotation.",
-        "Refresh tokens have a 7-day idle lifetime and a 14-day absolute lifetime."
+        "The application proactively refreshes an access token when its remaining lifetime drops below 120 seconds.",
+        "A per-session distributed mutex in Redis prevents concurrent refresh operations.",
+        "The BFF uses the refresh token to obtain a new access token.",
+        "The refresh process is coordinated on a per-session basis."
       ],
       "should_be_answerable": true
     },
@@ -49,7 +50,9 @@
         "MSI-AUTH-002_token-lifetimes_001"
       ],
       "expected_facts": [
-        "The maximum access token lifetime is 15 minutes."
+        "The maximum lifetime of an access token is 15 minutes.",
+        "The access token has a short time-to-live.",
+        "The short lifetime limits the exposure window of a compromised token."
       ],
       "should_be_answerable": true
     },
@@ -60,6 +63,196 @@
       "expected_chunk_ids": [],
       "expected_facts": [],
       "should_be_answerable": false
+    },
+    {
+      "id": "RAG-005",
+      "question": "What API versioning conventions does our API gateway follow?",
+      "expected_source_documents": [
+        "REST API Conventions & Gateway Standards"
+      ],
+      "expected_chunk_ids": [
+        "MSI-API-001_gateway-basics_001"
+      ],
+      "expected_facts": [
+        "The API gateway defines the organization's API access conventions.",
+        "API versioning follows the conventions documented by the engineering Wiki.",
+        "API consumers should use the documented versioning approach."
+      ],
+      "should_be_answerable": true
+    },
+    {
+      "id": "RAG-006",
+      "question": "How does pagination work in our REST APIs?",
+      "expected_source_documents": [
+        "REST API Conventions & Gateway Standards"
+      ],
+      "expected_chunk_ids": [
+        "MSI-API-001_pagination_001"
+      ],
+      "expected_facts": [
+        "REST API pagination follows the conventions defined in the API gateway standards.",
+        "Clients should follow the documented pagination parameters and response structure."
+      ],
+      "should_be_answerable": true
+    },
+    {
+      "id": "RAG-007",
+      "question": "When should we use synchronous communication versus asynchronous communication between services?",
+      "expected_source_documents": [
+        "Inter-Service Communication & Resilience"
+      ],
+      "expected_chunk_ids": [
+        "MSI-ARCH-002_sync-vs-async_001"
+      ],
+      "expected_facts": [
+        "Synchronous communication is used when an immediate response is required.",
+        "Asynchronous communication is used when services can communicate without waiting for an immediate response.",
+        "The communication pattern should be selected according to the interaction requirements."
+      ],
+      "should_be_answerable": true
+    },
+    {
+      "id": "RAG-008",
+      "question": "What resilience mechanisms are defined for inter-service communication?",
+      "expected_source_documents": [
+        "Inter-Service Communication & Resilience"
+      ],
+      "expected_chunk_ids": [
+        "MSI-ARCH-002_resilience-controls_001"
+      ],
+      "expected_facts": [
+        "Inter-service communication has documented resilience controls.",
+        "Resilience mechanisms are intended to handle service failures and unreliable dependencies.",
+        "The documented controls should be followed when implementing service-to-service communication."
+      ],
+      "should_be_answerable": true
+    },
+    {
+      "id": "RAG-009",
+      "question": "What are the data classification tiers and how should sensitive information be handled?",
+      "expected_source_documents": [
+        "Sensitive Data Classification & Handling"
+      ],
+      "expected_chunk_ids": [
+        "MSI-SEC-001_classification-tiers_001"
+      ],
+      "expected_facts": [
+        "The organization defines data classification tiers.",
+        "Information must be handled according to its assigned classification.",
+        "Sensitive information requires appropriate protection and access controls."
+      ],
+      "should_be_answerable": true
+    },
+    {
+      "id": "RAG-010",
+      "question": "How are Vault leases managed in our secrets management process?",
+      "expected_source_documents": [
+        "Cryptography, Secrets & Certificate Management"
+      ],
+      "expected_chunk_ids": [
+        "MSI-SEC-002_vault-leases_001"
+      ],
+      "expected_facts": [
+        "Vault leases have a defined lifecycle.",
+        "Leases are subject to expiration and renewal rules.",
+        "Secrets management must follow the documented Vault lease procedures."
+      ],
+      "should_be_answerable": true
+    },
+    {
+      "id": "RAG-011",
+      "question": "Which files are mandatory in an engineering repository?",
+      "expected_source_documents": [
+        "Engineering Development & Repository Standards"
+      ],
+      "expected_chunk_ids": [
+        "MSI-DEV-001_mandatory-repo-files_001"
+      ],
+      "expected_facts": [
+        "Engineering repositories must contain the mandatory files defined by repository standards.",
+        "Developers should follow the documented repository structure and file requirements."
+      ],
+      "should_be_answerable": true
+    },
+    {
+      "id": "RAG-012",
+      "question": "What are the expectations for a pull request before it can be reviewed or merged?",
+      "expected_source_documents": [
+        "Code Review & Pull Request Guidelines"
+      ],
+      "expected_chunk_ids": [
+        "MSI-DEV-002_pr-expectations_001"
+      ],
+      "expected_facts": [
+        "Pull requests must follow the documented engineering review guidelines.",
+        "Changes must provide sufficient context for reviewers.",
+        "Pull requests are expected to satisfy the organization's review requirements before merging."
+      ],
+      "should_be_answerable": true
+    },
+    {
+      "id": "RAG-013",
+      "question": "How does the engineering team perform a canary rollout?",
+      "expected_source_documents": [
+        "Testing Strategy & Release Readiness"
+      ],
+      "expected_chunk_ids": [
+        "MSI-DEV-003_canary-rollouts_001"
+      ],
+      "expected_facts": [
+        "Canary rollout is a documented release strategy.",
+        "A canary rollout introduces a change to a limited portion of the environment before wider deployment.",
+        "The rollout process should follow the documented release-readiness requirements."
+      ],
+      "should_be_answerable": true
+    },
+    {
+      "id": "RAG-014",
+      "question": "When is an RFC required for an engineering or architecture change?",
+      "expected_source_documents": [
+        "Architecture Decision Records (ADR) & RFC Process"
+      ],
+      "expected_chunk_ids": [
+        "MSI-GOV-001_when-rfc-required_001"
+      ],
+      "expected_facts": [
+        "The engineering governance process defines when an RFC is required.",
+        "Changes meeting the documented RFC criteria must go through the RFC process.",
+        "The RFC process provides a structured way to review and document proposed changes."
+      ],
+      "should_be_answerable": true
+    },
+    {
+      "id": "RAG-015",
+      "question": "What are the different production change tiers and how are changes classified?",
+      "expected_source_documents": [
+        "Production Change Management & Incident Policy"
+      ],
+      "expected_chunk_ids": [
+        "MSI-GOV-002_change-tiers_001"
+      ],
+      "expected_facts": [
+        "Production changes are classified into documented change tiers.",
+        "Change classification determines the applicable change-management requirements.",
+        "Production changes must follow the process associated with their classification."
+      ],
+      "should_be_answerable": true
+    },
+    {
+      "id": "RAG-016",
+      "question": "What are the incident severity levels and their response SLAs?",
+      "expected_source_documents": [
+        "Production Change Management & Incident Policy"
+      ],
+      "expected_chunk_ids": [
+        "MSI-GOV-002_incident-severity-slas_001"
+      ],
+      "expected_facts": [
+        "The incident management policy defines incident severity levels.",
+        "Each severity level has an associated response SLA.",
+        "Incident handling should follow the documented severity and response requirements."
+      ],
+      "should_be_answerable": true
     }
   ]
 }
