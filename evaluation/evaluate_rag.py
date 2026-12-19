@@ -472,6 +472,8 @@ def run_evaluation():
 
     total_tests = len(test_cases)
     passed_tests = 0
+    failed_tests = 0
+    blocked_tests = 0
 
     print("\n========== KAI RAG EVALUATION ==========\n")
 
@@ -514,6 +516,11 @@ def run_evaluation():
         except Exception as error:
 
             print(f"ERROR: Answer generation failed: {error}")
+            print("RESULT: BLOCKED - Answer generation unsuccessful")
+
+            blocked_tests += 1
+
+            print("--------------------------------------------")
             continue
 
         # ----------------------------------------------------
@@ -775,6 +782,7 @@ def run_evaluation():
             passed_tests += 1
         else:
             print("RESULT: FAIL")
+            failed_tests += 1
 
         print("--------------------------------------------")
 
@@ -782,14 +790,21 @@ def run_evaluation():
     # J. FINAL EVALUATION SUMMARY
     # --------------------------------------------------------
 
+    completed_tests = passed_tests + failed_tests
+
     print("\n========== FINAL EVALUATION SUMMARY ==========")
 
     print(f"Total Tests: {total_tests}")
     print(f"Passed Tests: {passed_tests}")
-    print(f"Failed Tests: {total_tests - passed_tests}")
+    print(f"Failed Tests: {failed_tests}")
+    print(f"Blocked Tests: {blocked_tests}")
+    print(f"Completed Tests: {completed_tests}")
 
-    if total_tests > 0:
-        print(f"Pass Rate: {passed_tests / total_tests:.0%}")
+    if completed_tests > 0:
+        pass_rate = passed_tests / completed_tests
+        print(f"Pass Rate: {pass_rate:.0%}")
+    else:
+        print("Pass Rate: N/A")
 
     print("===============================================")
 
