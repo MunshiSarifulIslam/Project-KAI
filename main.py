@@ -28,7 +28,7 @@ client = genai.Client(
     api_key=api_key
 )
 
-MODEL = "gemini-3.6-flash"
+MODEL = "gemini-3.5-flash-lite"
 
 
 # ==========================================

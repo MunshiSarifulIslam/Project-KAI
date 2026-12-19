@@ -10,6 +10,12 @@ from google.genai import types
 
 from generation.answer_generator import generate_answer
 
+from evaluation.citation_grounding import (
+    extract_cited_claims,
+    map_claims_to_sources,
+    evaluate_semantic_citation_grounding
+)
+from core.gemini_client import generate_content
 
 # ============================================================
 # 1. CONFIGURATION
@@ -23,14 +29,23 @@ load_dotenv(PROJECT_ROOT / ".env")
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
-JUDGE_MODEL = "gemini-3.6-flash"
+JUDGE_MODEL = "gemini-3.5-flash-lite"
+
+# Semantic citation grounding is optional.
+# Enable only when you intentionally want Gemini to judge cited claims.
+ENABLE_SEMANTIC_GROUNDING = True
 
 if not GEMINI_API_KEY:
     raise ValueError(
         "GEMINI_API_KEY not found. Check your project's .env file."
     )
 
-client = genai.Client(api_key=GEMINI_API_KEY)
+client = genai.Client(
+    api_key=GEMINI_API_KEY,
+    http_options=types.HttpOptions(
+        timeout=300000
+    )
+)
 
 
 # ============================================================
@@ -70,6 +85,7 @@ def detects_abstention(answer):
         r"\bdoes not include information\b",
         r"\bcontext does not contain\b",
         r"\bwiki context does not contain\b",
+        r"\binformation regarding .+ is missing\b",
 
         # Insufficient information
         r"\binsufficient information\b",
@@ -283,9 +299,9 @@ Use false when the answer does not cover the fact.
 """
 
     try:
-        response = client.models.generate_content(
+        response = generate_content(
             model=JUDGE_MODEL,
-            contents=prompt,
+            prompt=prompt,
             config=types.GenerateContentConfig(
                 temperature=0,
                 response_mime_type="application/json"
@@ -382,6 +398,64 @@ def display_fact_coverage(fact_results):
 
         if evidence:
             print(f"      Evidence: {evidence}")
+
+
+# ============================================================
+# 11. DISPLAY SEMANTIC GROUNDING
+# ============================================================
+ 
+
+def display_semantic_grounding(
+    grounding_results,
+    error=None,
+    enabled=False
+):
+    """Display semantic citation grounding results."""
+
+    print("\n--- Semantic Citation Grounding ---")
+
+    if not enabled:
+        print("Semantic Grounding: DISABLED")
+        return
+
+    if error:
+        print(f"Semantic Grounding: ERROR - {error}")
+        return
+
+    if grounding_results is None:
+        print("Semantic Grounding: N/A")
+        return
+
+    print(f"Total Claims: {grounding_results['total_claims']}")
+
+    score = grounding_results["semantic_grounding_score"]
+
+    if score is not None:
+        print(f"Semantic Grounding Score: {score}%")
+    else:
+        print("Semantic Grounding Score: N/A")
+
+    print("\nFive-Label Classification:")
+
+    for label, count in grounding_results["semantic_label_counts"].items():
+        print(f"  {label}: {count}")
+
+    print("\nIndividual Claim Results:")
+
+    for item in grounding_results["claim_results"]:
+        print(f"\nClaim: {item['claim']}")
+        print(f"  Semantic Label: {item['semantic_label']}")
+        print(f"  Legacy Status: {item['status']}")
+        print(f"  Reason: {item['reason']}")
+
+        if item.get("confidence") is not None:
+            print(f"  Confidence: {item['confidence']}")
+
+        if item.get("supporting_evidence"):
+            print(f"  Supporting Evidence: {item['supporting_evidence']}")
+
+        if item.get("missing_information"):
+            print(f"  Missing Information: {item['missing_information']}")
 
 
 # ============================================================
@@ -528,8 +602,66 @@ def run_evaluation():
             "PASS" if citation_results["citation_present"] else "FAIL"
         )
 
+
         # ----------------------------------------------------
-        # F. ANSWERABILITY / ABSTENTION
+        # F. SEMANTIC CITATION GROUNDING
+        # ----------------------------------------------------
+
+        semantic_grounding_results = None
+        semantic_grounding_error = None
+
+        if ENABLE_SEMANTIC_GROUNDING:
+
+            try:
+                from evaluation.semantic_judge import judge_claim
+
+                claims = extract_cited_claims(answer)
+
+                mapped_claims = map_claims_to_sources(
+                    claims,
+                    sources
+                )
+
+                claim_counter = {"value": 0}
+
+                def semantic_evaluator(claim, source_contents):
+                    claim_counter["value"] += 1
+                    print(
+                        f"\n[Semantic Judge] Evaluating claim "
+                        f"{claim_counter['value']} for {test_id}:",
+                        flush=True
+                    )
+                    print(f"  Claim: {claim}", flush=True)
+                    result = judge_claim(
+                        case_id=test_id,
+                        claim=claim,
+                        source_contents=source_contents
+                    )
+                    print(
+                        f"  Result: {result.get('label', 'unknown')}",
+                        flush=True
+                    )
+                    return result
+
+                semantic_grounding_results = (
+                    evaluate_semantic_citation_grounding(
+                        mapped_claims,
+                        semantic_evaluator
+                    )
+                )
+
+            except Exception as error:
+                semantic_grounding_error = str(error)
+
+        display_semantic_grounding(
+            semantic_grounding_results,
+            error=semantic_grounding_error,
+            enabled=ENABLE_SEMANTIC_GROUNDING
+        )
+
+
+        # ----------------------------------------------------
+        # G. ANSWERABILITY / ABSTENTION
         # ----------------------------------------------------
 
         answerability_results = evaluate_answerability(

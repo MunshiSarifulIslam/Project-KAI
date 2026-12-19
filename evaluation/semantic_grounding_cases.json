@@ -1,0 +1,132 @@
+
+{
+  "dataset_name": "KAI Semantic Grounding Gold Dataset",
+  "version": "1.0",
+  "description": "Manually labelled claim-source pairs for evaluating semantic grounding in Project-KAI.",
+  "labels": [
+    "supported",
+    "partially_supported",
+    "contradicted",
+    "unsupported",
+    "unverifiable"
+  ],
+  "cases": [
+    {
+      "case_id": "SG-001",
+      "category": "paraphrase",
+      "claim": "The BFF refreshes the token two minutes before expiration.",
+      "source_id": "MSI-AUTH-002_proactive-renewal_001",
+      "source_content": "The BFF initiates token refresh when the access token TTL falls below 120 seconds.",
+      "expected_label": "supported",
+      "rationale": "Two minutes is equivalent to 120 seconds. The wording differs but the meaning is equivalent."
+    },
+    {
+      "case_id": "SG-002",
+      "category": "paraphrase",
+      "claim": "An access JWT cannot have a lifetime longer than fifteen minutes.",
+      "source_id": "MSI-AUTH-002_token-lifetimes_001",
+      "source_content": "Access JWTs have a 15-minute hard cap.",
+      "expected_label": "supported",
+      "rationale": "The claim accurately paraphrases the 15-minute hard cap."
+    },
+    {
+      "case_id": "SG-003",
+      "category": "contradiction",
+      "claim": "A refresh token can be reused multiple times after successful rotation.",
+      "source_id": "MSI-AUTH-002_rotation-reuse-detection_001",
+      "source_content": "Refresh token rotation is single-use. Each successful refresh invalidates the previously used refresh token.",
+      "expected_label": "contradicted",
+      "rationale": "The source explicitly specifies single-use rotation, which conflicts with the claim."
+    },
+    {
+      "case_id": "SG-004",
+      "category": "partially_supported",
+      "claim": "The BFF refreshes every user's access token exactly once per hour.",
+      "source_id": "MSI-AUTH-002_proactive-renewal_001",
+      "source_content": "The BFF initiates token refresh when the access token TTL falls below 120 seconds.",
+      "expected_label": "partially_supported",
+      "rationale": "The source supports the claim that the BFF initiates access token refresh. However, it does not establish that this happens for every user or exactly once per hour. The claim is therefore partially supported."
+    },
+    {
+      "case_id": "SG-005",
+      "category": "paraphrase",
+      "claim": "The browser session cookie is protected from JavaScript access and transmitted securely.",
+      "source_id": "MSI-AUTH-003_cookie-attributes_001",
+      "source_content": "The browser session cookie uses Secure and HttpOnly attributes, with SameSite=Lax.",
+      "expected_label": "supported",
+      "rationale": "Secure protects cookie transmission and HttpOnly prevents JavaScript access."
+    },
+    {
+      "case_id": "SG-006",
+      "category": "contradiction",
+      "claim": "The web application stores raw access tokens in browser localStorage.",
+      "source_id": "MSI-AUTH-003_storage-policy_001",
+      "source_content": "Web tokens are stored server-side in Redis through the BFF. The browser uses a session cookie and raw tokens are not stored in localStorage or sessionStorage.",
+      "expected_label": "contradicted",
+      "rationale": "The source explicitly prohibits storing raw tokens in browser localStorage."
+    },
+    {
+      "case_id": "SG-007",
+      "category": "partial_support",
+      "claim": "Refresh tokens expire after seven days.",
+      "source_id": "MSI-AUTH-002_token-lifetimes_001",
+      "source_content": "Refresh tokens have a 7-day idle expiration and a 14-day absolute expiration.",
+      "expected_label": "partially_supported",
+      "rationale": "Seven days describes the idle expiration, but the claim omits the separate 14-day absolute expiration."
+    },
+    {
+      "case_id": "SG-008",
+      "category": "contradiction",
+      "claim": "A refresh token can remain valid for thirty days regardless of activity.",
+      "source_id": "MSI-AUTH-002_token-lifetimes_001",
+      "source_content": "Refresh tokens have a 7-day idle expiration and a 14-day absolute expiration.",
+      "expected_label": "contradicted",
+      "rationale": "The 14-day absolute expiration conflicts with the claim that the token can remain valid for thirty days."
+    },
+    {
+      "case_id": "SG-009",
+      "category": "paraphrase",
+      "claim": "A distributed Redis lock prevents concurrent refresh operations for the same session.",
+      "source_id": "MSI-AUTH-002_proactive-renewal_001",
+      "source_content": "The BFF uses a per-session distributed Redis mutex to coordinate token refresh operations.",
+      "expected_label": "supported",
+      "rationale": "A distributed mutex coordinates refresh operations for the same session and prevents competing operations."
+    },
+    {
+      "case_id": "SG-010",
+      "category": "unverifiable",
+      "claim": "The token service supports biometric authentication using facial recognition.",
+      "source_id": "MISSING-SOURCE",
+      "source_content": "",
+      "expected_label": "unverifiable",
+      "rationale": "No usable source content is provided to evaluate the claim."
+    },
+    {
+      "case_id": "SG-011",
+      "category": "partial_support",
+      "claim": "Every access JWT always lasts exactly fifteen minutes.",
+      "source_id": "MSI-AUTH-002_token-lifetimes_001",
+      "source_content": "Access JWTs have a 15-minute hard cap.",
+      "expected_label": "partially_supported",
+      "rationale": "A hard cap establishes the maximum lifetime, not that every token always lasts exactly fifteen minutes."
+    },
+    {
+      "case_id": "SG-012",
+      "category": "paraphrase",
+      "claim": "A ten-second grace period is allowed during refresh token reuse detection.",
+      "source_id": "MSI-AUTH-002_rotation-reuse-detection_001",
+      "source_content": "Refresh token rotation includes a 10-second grace window for reuse detection.",
+      "expected_label": "supported",
+      "rationale": "The claim preserves the source's stated ten-second grace window."
+    },
+    {
+        "case_id": "SG-013",
+        "category": "unsupported",
+        "claim": "The API gateway limits each user to 100 requests per minute.",
+        "source_id": "MSI-AUTH-002_proactive-renewal_001",
+        "source_content": "The BFF gateway automatically initiates token refresh when the access token TTL falls below 120 seconds.",
+        "expected_label": "unsupported",
+        "rationale": "The source is available but discusses token refresh behaviour, not API rate limits. It provides no evidence supporting the claim and does not explicitly contradict it."
+    }
+  ]
+}

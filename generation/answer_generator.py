@@ -7,7 +7,7 @@ from google import genai
 from google.genai import types
 
 from retrieval.semantic_search import search_knowledge
-
+from core.gemini_client import generate_content
 
 # =========================================================
 # 1. CONFIGURATION
@@ -17,7 +17,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 load_dotenv(BASE_DIR / ".env")
 
-GENERATION_MODEL = "gemini-3.6-flash"
+GENERATION_MODEL = "gemini-3.5-flash-lite"
 
 TOP_K = 7
 
@@ -247,6 +247,35 @@ Generate the final developer-facing answer.
 """
 
 
+def build_source_metadata(retrieved_chunks: list[dict]) -> list[dict]:
+    """
+    Builds source metadata while preserving the original
+    Wiki content and retrieval diagnostics.
+    """
+
+    sources = []
+
+    for index, chunk in enumerate(retrieved_chunks, start=1):
+
+        sources.append({
+            "source_id": f"S{index}",
+            "document_title": chunk.get("document_title"),
+            "section_heading": chunk.get("section_heading"),
+            "source_url": chunk.get("source_url"),
+            "chunk_id": chunk.get("chunk_id"),
+            "content": chunk.get("content", ""),
+            "similarity_score": chunk.get("similarity_score"),
+            "semantic_similarity_score": chunk.get(
+                "semantic_similarity_score"
+            ),
+            "lexical_score": chunk.get("lexical_score"),
+            "ranking_score": chunk.get("ranking_score")
+        })
+
+    return sources
+
+
+
 # =========================================================
 # 5. GENERATE ANSWER
 # =========================================================
@@ -327,13 +356,9 @@ def generate_answer(
 
     print("KAI is generating an answer...")
 
-    response = client.models.generate_content(
-        model=GENERATION_MODEL,
-        contents=user_prompt,
-        config=types.GenerateContentConfig(
-            system_instruction=SYSTEM_PROMPT,
-            temperature=0.2
-        )
+    response = generate_content(
+        prompt=user_prompt,
+        model=GENERATION_MODEL
     )
 
     answer = response.text
@@ -349,36 +374,7 @@ def generate_answer(
 
     sources = []
 
-    for index, chunk in enumerate(
-        retrieved_chunks,
-        start=1
-    ):
-
-        sources.append({
-            "source_id": f"S{index}",
-            "document_title": chunk.get("document_title"),
-            "section_heading": chunk.get("section_heading"),
-            "source_url": chunk.get("source_url"),
-            "chunk_id": chunk.get("chunk_id"),
-
-            # Original semantic similarity
-            "similarity_score": chunk.get(
-                "similarity_score"
-            ),
-
-            # Hybrid retrieval diagnostics
-            "semantic_similarity_score": chunk.get(
-                "semantic_similarity_score"
-            ),
-
-            "lexical_score": chunk.get(
-                "lexical_score"
-            ),
-
-            "ranking_score": chunk.get(
-                "ranking_score"
-            )
-        })
+    sources = build_source_metadata(retrieved_chunks)
 
     # -----------------------------------------------------
     # STEP 6: RETURN FINAL RESULT
