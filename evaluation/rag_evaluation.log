@@ -1,0 +1,3269 @@
+/Users/sariful/MyDocuments/GenAI_LLM/Project-KAI/.venv/lib/python3.9/site-packages/google/auth/__init__.py:54: FutureWarning: You are using a Python version 3.9 past its end of life. Google will update google-auth with critical bug fixes on a best-effort basis, but not with any other fixes or features. Please upgrade your Python version, and then update google-auth.
+  warnings.warn(eol_message.format("3.9"), FutureWarning)
+/Users/sariful/MyDocuments/GenAI_LLM/Project-KAI/.venv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+/Users/sariful/MyDocuments/GenAI_LLM/Project-KAI/.venv/lib/python3.9/site-packages/google/oauth2/__init__.py:40: FutureWarning: You are using a Python version 3.9 past its end of life. Google will update google-auth with critical bug fixes on a best-effort basis, but not with any other fixes or features. Please upgrade your Python version, and then update google-auth.
+  warnings.warn(eol_message.format("3.9"), FutureWarning)
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+
+========== KAI RAG EVALUATION ==========
+
+
+--------------------------------------------
+Test ID: RAG-001
+Question: Where does our application store authentication tokens?
+--------------------------------------------
+
+KAI is searching the knowledge base...
+
+Active retrieval aspects: ['token_storage', 'cookie_security']
+
+========== RETRIEVAL RESULTS ==========
+
+Rank: 1
+Chunk: MSI-AUTH-003_storage-policy_001
+Semantic score: 0.7708
+Lexical score: 0.319
+Hybrid score: 0.6578
+Matched aspects: ['token_storage']
+------------------------------------------------------------
+Rank: 2
+Chunk: MSI-AUTH-003_cookie-attributes_001
+Semantic score: 0.7249
+Lexical score: 0.0644
+Hybrid score: 0.5598
+Matched aspects: ['cookie_security']
+------------------------------------------------------------
+Rank: 3
+Chunk: MSI-AUTH-001_step-by-step-flow_001
+Semantic score: 0.7571
+Lexical score: 0.3006
+Hybrid score: 0.643
+Matched aspects: ['token_storage', 'cookie_security']
+------------------------------------------------------------
+Rank: 4
+Chunk: MSI-AUTH-001_step-by-step-flow_002
+Semantic score: 0.7716
+Lexical score: 0.2331
+Hybrid score: 0.637
+Matched aspects: ['token_storage', 'cookie_security']
+------------------------------------------------------------
+Rank: 5
+Chunk: MSI-AUTH-002_proactive-renewal_001
+Semantic score: 0.7525
+Lexical score: 0.2791
+Hybrid score: 0.6342
+Matched aspects: ['cookie_security']
+------------------------------------------------------------
+Rank: 6
+Chunk: MSI-AUTH-002_token-lifetimes_001
+Semantic score: 0.7316
+Lexical score: 0.3405
+Hybrid score: 0.6338
+Matched aspects: []
+------------------------------------------------------------
+Rank: 7
+Chunk: MSI-AUTH-001_overview_001
+Semantic score: 0.7223
+Lexical score: 0.2117
+Hybrid score: 0.5946
+Matched aspects: []
+------------------------------------------------------------
+
+=======================================
+
+Retrieved 7 relevant chunks.
+KAI is generating an answer...
+
+Generated Answer:
+Based on the provided Wiki context, authentication tokens and sessions are stored differently depending on the client platform and architecture. MSI Technologies strictly prohibits persisting access, refresh, or ID tokens in `localStorage`, `sessionStorage`, or `IndexedDB` in any production web application due to Cross-Site Scripting (XSS) threats [S1]. 
+
+The storage mechanisms across different platforms are detailed below:
+
+### 1. Web SPAs (Browser-Resident & BFF Architecture)
+For web Single Page Applications (SPAs), token storage and session management are divided between the server-side and the browser:
+* **Server-Side Token Bundle Storage:** After a successful OAuth 2.1 code exchange, the Backend-for-Frontend (BFF) gateway encrypts the token bundle (ID Token, Access Token, and Refresh Token) and stores it in a **server-side Redis** session store [S3, S4].
+* **Browser-Side Session Cookie:** The browser only holds a session identifier via a secure cookie. Every BFF session cookie must use the `__Host-` prefix (specifically named `__Host-msi_session`) to enforce HTTPS-only delivery, exact host binding (no Domain attribute), and root path scoping [S2]. 
+* **Cookie Attributes:** The cookie is configured with the following exact attributes:
+  `Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=604800` [S2].
+
+### 2. Alternative Client Platforms
+For non-web environments, tokens are stored using approved native mechanisms:
+* **CLI / Developer Tools:** Stored in the **OS Keychain** (such as macOS Keychain, Secret Service, or DPAPI). Plaintext `~/.msirc` or environment files in Git are prohibited [S1].
+* **Native Mobile Applications:** Stored in the **iOS Keychain** (`AfterFirstUnlock`) or **Android Keystore**. Using `SharedPreferences`, `NSUserDefaults`, or `SQLite` is prohibited [S1].
+* **Backend Services:** Uses an in-memory **SPIFFE SVID** rotated by the Helios agent, rather than static long-lived API tokens in container environments [S1].
+
+--- Retrieval Evaluation ---
+Document Recall: 2/2 (100%)
+Matched Documents: ['Application Login & Authentication Flow', 'Token Storage & Client Security']
+Chunk Recall: 3/3 (100%)
+Matched Chunks: ['MSI-AUTH-001_step-by-step-flow_002', 'MSI-AUTH-003_cookie-attributes_001', 'MSI-AUTH-003_storage-policy_001']
+
+--- Citation Evaluation ---
+Used Citations: ['S1', 'S2']
+Valid Citations: ['S1', 'S2']
+Invalid Citations: []
+Citation Validity: PASS
+Citation Requirement: PASS
+
+[Semantic Judge] Evaluating claim 1 for RAG-001:
+  Claim: MSI Technologies strictly prohibits persisting access, refresh, or ID tokens in `localStorage`, `sessionStorage`, or `IndexedDB` in any production web application due to Cross-Site Scripting (XSS) threats .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 2 for RAG-001:
+  Claim: Every BFF session cookie must use the `__Host-` prefix (specifically named `__Host-msi_session`) to enforce HTTPS-only delivery, exact host binding (no Domain attribute), and root path scoping .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 3 for RAG-001:
+  Claim: `Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=604800` .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 4 for RAG-001:
+  Claim: Plaintext `~/.msirc` or environment files in Git are prohibited .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 5 for RAG-001:
+  Claim: Using `SharedPreferences`, `NSUserDefaults`, or `SQLite` is prohibited .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 6 for RAG-001:
+  Claim: **Backend Services:** Uses an in-memory **SPIFFE SVID** rotated by the Helios agent, rather than static long-lived API tokens in container environments .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+
+--- Semantic Citation Grounding ---
+Total Claims: 6
+Semantic Grounding Score: 100.0%
+
+Five-Label Classification:
+  unsupported: 0
+  supported: 6
+  unverifiable: 0
+  partially_supported: 0
+  contradicted: 0
+
+Individual Claim Results:
+
+Claim: MSI Technologies strictly prohibits persisting access, refresh, or ID tokens in `localStorage`, `sessionStorage`, or `IndexedDB` in any production web application due to Cross-Site Scripting (XSS) threats .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states that MSI Technologies prohibits persisting access tokens, refresh tokens, or ID tokens in localStorage, sessionStorage, or IndexedDB in any production web application due to Cross-Site Scripting (XSS) threats.
+  Confidence: 1.0
+  Supporting Evidence: ['Cross-Site Scripting (XSS) remains the primary threat to browser-resident bearer tokens. Accordingly, MSI Technologies prohibits persisting access tokens, refresh tokens, or ID tokens in localStorage, sessionStorage, or IndexedDB in any production web application.']
+
+Claim: Every BFF session cookie must use the `__Host-` prefix (specifically named `__Host-msi_session`) to enforce HTTPS-only delivery, exact host binding (no Domain attribute), and root path scoping .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence states that every BFF session cookie must use the __Host- prefix for HTTPS-only delivery, exact host binding, and root path scoping, and provides an example HTTP response showing the cookie named `__Host-msi_session`.
+  Confidence: 1.0
+  Supporting Evidence: ['Every BFF session cookie must use the __Host- cookie prefix so browsers enforce HTTPS-only delivery, exact host binding (no Domain attribute), and root path scoping.', 'Set-Cookie: __Host-msi_session=sid_01J9A4C7E2G5K8M1; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=604800']
+
+Claim: `Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=604800` .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly includes the exact cookie attribute string `Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=604800` within the Set-Cookie header example for the BFF session cookie.
+  Confidence: 1.0
+  Supporting Evidence: ['Set-Cookie: __Host-msi_session=sid_01J9A4C7E2G5K8M1; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=604800']
+
+Claim: Plaintext `~/.msirc` or environment files in Git are prohibited .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim states that plaintext `~/.msirc` or environment files in Git are prohibited, which is directly supported by the table row for CLI / Developer Tools listing 'Plaintext ~/.msirc or environment files in Git' under 'Prohibited Patterns'.
+  Confidence: 1.0
+  Supporting Evidence: ['Plaintext ~/.msirc or environment files in Git']
+
+Claim: Using `SharedPreferences`, `NSUserDefaults`, or `SQLite` is prohibited .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly lists SharedPreferences, NSUserDefaults, and SQLite under 'Prohibited Patterns' for Native Mobile applications.
+  Confidence: 1.0
+  Supporting Evidence: ['| Native Mobile | iOS Keychain (AfterFirstUnlock) / Android Keystore | SharedPreferences, NSUserDefaults, SQLite | Mobile AppSec gate |']
+
+Claim: **Backend Services:** Uses an in-memory **SPIFFE SVID** rotated by the Helios agent, rather than static long-lived API tokens in container environments .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states under the Backend Services platform row that it uses an in-memory SPIFFE SVID rotated by the Helios agent, rather than static long-lived API tokens in container environments.
+  Confidence: 1.0
+  Supporting Evidence: ['Backend Services | In-memory SPIFFE SVID rotated by Helios agent | Static long-lived API tokens in container env | Admission controller |']
+
+--- Answerability Evaluation ---
+Expected Answerable: True
+KAI Abstained: False
+Answerability: PASS
+
+--- Fact Coverage Evaluation ---
+Fact Coverage: 4/4 (100%)
+  [COVERED] Browser applications must not persist access tokens, refresh tokens, or ID tokens in localStorage, sessionStorage, or IndexedDB.
+      Evidence: MSI Technologies strictly prohibits persisting access, refresh, or ID tokens in localStorage, sessionStorage, or IndexedDB in any production web application due to Cross-Site Scripting (XSS) threats
+  [COVERED] Browser authentication uses a secure HttpOnly session cookie.
+      Evidence: The cookie is configured with the following exact attributes: Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=604800
+  [COVERED] Native mobile applications use platform-secure storage such as iOS Keychain or Android Keystore.
+      Evidence: Stored in the iOS Keychain (AfterFirstUnlock) or Android Keystore.
+  [COVERED] Sensitive authentication tokens must not be stored in plaintext.
+      Evidence: Plaintext ~/.msirc or environment files in Git are prohibited
+
+--- Retrieval Confidence ---
+Highest Similarity Score: 0.7716
+
+--- Overall Test Result ---
+Document Retrieval: PASS
+Chunk Retrieval: PASS
+Citation Validation: PASS
+Answerability: PASS
+RESULT: PASS
+--------------------------------------------
+
+--------------------------------------------
+Test ID: RAG-002
+Question: How does automatic access token refresh work in our application?
+--------------------------------------------
+
+KAI is searching the knowledge base...
+
+Active retrieval aspects: ['proactive_renewal', 'token_rotation', 'token_lifetime']
+
+========== RETRIEVAL RESULTS ==========
+
+Rank: 1
+Chunk: MSI-AUTH-002_proactive-renewal_001
+Semantic score: 0.7608
+Lexical score: 0.3412
+Hybrid score: 0.6559
+Matched aspects: ['proactive_renewal', 'token_lifetime']
+------------------------------------------------------------
+Rank: 2
+Chunk: MSI-AUTH-002_rotation-reuse-detection_001
+Semantic score: 0.7381
+Lexical score: 0.2583
+Hybrid score: 0.6181
+Matched aspects: ['token_rotation']
+------------------------------------------------------------
+Rank: 3
+Chunk: MSI-AUTH-002_token-lifetimes_001
+Semantic score: 0.7277
+Lexical score: 0.4384
+Hybrid score: 0.6553
+Matched aspects: ['token_rotation', 'token_lifetime']
+------------------------------------------------------------
+Rank: 4
+Chunk: MSI-AUTH-001_step-by-step-flow_001
+Semantic score: 0.7263
+Lexical score: 0.3081
+Hybrid score: 0.6218
+Matched aspects: []
+------------------------------------------------------------
+Rank: 5
+Chunk: MSI-AUTH-001_step-by-step-flow_002
+Semantic score: 0.7242
+Lexical score: 0.2251
+Hybrid score: 0.5994
+Matched aspects: []
+------------------------------------------------------------
+Rank: 6
+Chunk: MSI-AUTH-003_storage-policy_001
+Semantic score: 0.6917
+Lexical score: 0.2275
+Hybrid score: 0.5756
+Matched aspects: []
+------------------------------------------------------------
+Rank: 7
+Chunk: MSI-AUTH-003_csrf-and-csp_001
+Semantic score: 0.686
+Lexical score: 0.0972
+Hybrid score: 0.5388
+Matched aspects: []
+------------------------------------------------------------
+
+=======================================
+
+Retrieved 7 relevant chunks.
+KAI is generating an answer...
+
+Generated Answer:
+Based on the application's authentication architecture, automatic access token refresh is handled proactively by the Backend-For-Frontend (BFF) gateway and Meridian Identity using a secure token-rotation mechanism. 
+
+### 1. Proactive Refresh Trigger & Concurrency Control
+* **Pre-expiry window:** The BFF gateway automatically initiates a token refresh when the remaining Time-To-Live (TTL) of the access token drops below **120 seconds** [S1].
+* **Concurrency protection:** To prevent concurrent tab refresh storms, the BFF uses a per-session distributed mutex in Redis [S1].
+
+### 2. Token Exchange & Rotation Mechanics
+* **Refresh request:** The BFF calls `POST /oauth2/token` with `grant_type=refresh_token`, authenticating via mTLS (`--cert /var/run/spiffe/bff-cert.pem` and `--key /var/run/spiffe/bff-key.pem`) [S2, S4].
+* **Single-use rotation:** Every call to refresh invalidates the previously presented refresh token and mints a *new* refresh token that is linked to the same token family ID (`fid`) [S2]. Meridian Identity maintains a 14-day audit trail of spent token hashes per family [S2].
+* **Replay protection:** If an already-spent refresh token is presented *outside* of a 10-second concurrent-request grace window, Meridian Identity treats it as potential token theft. This automatically triggers full family revocation (revoking every active refresh token in that family), records a high-severity security event to Cortex Ledger, and forces full re-authentication [S2].
+
+### 3. Token Lifetimes
+* **Access Token:** Short-lived JWT (RFC 9068) signed with ES256 (ECDSA P-256) with a hard cap TTL of **15 minutes** (revocable via short TTL and JTI denylist) [S3].
+* **Refresh Token:** Stateful opaque Base62 token (256-bit CSPRNG + SHA-256 hash at rest) with a **7-day idle / 14-day absolute** lifetime [S3].
+
+### 4. Storage & Security Context
+* **Server-Side Token Storage:** Token bundles (including access and refresh tokens) are encrypted at rest with AES-256-GCM using a KMS-managed data encryption key and stored in server-side Redis via the BFF [S5, S6, S7]. 
+* **Browser-Side Session:** The browser only holds the session identifier via the `__Host-msi_session` cookie [S1, S6]. (Note: Persisting access, refresh, or ID tokens directly in browser storage like `localStorage`, `sessionStorage`, or `IndexedDB` is strictly prohibited to protect against XSS) [S6].
+
+--- Retrieval Evaluation ---
+Document Recall: 2/2 (100%)
+Matched Documents: ['Application Login & Authentication Flow', 'Access Token & Refresh Token Lifecycle']
+Chunk Recall: 2/2 (100%)
+Matched Chunks: ['MSI-AUTH-002_proactive-renewal_001', 'MSI-AUTH-002_token-lifetimes_001']
+
+--- Citation Evaluation ---
+Used Citations: ['S1', 'S2', 'S3', 'S6']
+Valid Citations: ['S1', 'S2', 'S3', 'S6']
+Invalid Citations: []
+Citation Validity: PASS
+Citation Requirement: PASS
+
+[Semantic Judge] Evaluating claim 1 for RAG-002:
+  Claim: **Pre-expiry window:** The BFF gateway automatically initiates a token refresh when the remaining Time-To-Live (TTL) of the access token drops below **120 seconds** .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 2 for RAG-002:
+  Claim: **Concurrency protection:** To prevent concurrent tab refresh storms, the BFF uses a per-session distributed mutex in Redis .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 3 for RAG-002:
+  Claim: **Single-use rotation:** Every call to refresh invalidates the previously presented refresh token and mints a *new* refresh token that is linked to the same token family ID (`fid`) .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 4 for RAG-002:
+  Claim: Meridian Identity maintains a 14-day audit trail of spent token hashes per family .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 5 for RAG-002:
+  Claim: This automatically triggers full family revocation (revoking every active refresh token in that family), records a high-severity security event to Cortex Ledger, and forces full re-authentication .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 6 for RAG-002:
+  Claim: **Access Token:** Short-lived JWT (RFC 9068) signed with ES256 (ECDSA P-256) with a hard cap TTL of **15 minutes** (revocable via short TTL and JTI denylist) .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 7 for RAG-002:
+  Claim: **Refresh Token:** Stateful opaque Base62 token (256-bit CSPRNG + SHA-256 hash at rest) with a **7-day idle / 14-day absolute** lifetime .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 8 for RAG-002:
+  Claim: **Browser-Side Session:** The browser only holds the session identifier via the `__Host-msi_session` cookie [S1, S6]. (Note: Persisting access, refresh, or ID tokens directly in browser storage like `localStorage`, `sessionStorage`, or `IndexedDB` is strictly prohibited to protect against XSS) .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: partially_supported
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+
+--- Semantic Citation Grounding ---
+Total Claims: 8
+Semantic Grounding Score: 87.5%
+
+Five-Label Classification:
+  unsupported: 0
+  supported: 7
+  unverifiable: 0
+  partially_supported: 1
+  contradicted: 0
+
+Individual Claim Results:
+
+Claim: **Pre-expiry window:** The BFF gateway automatically initiates a token refresh when the remaining Time-To-Live (TTL) of the access token drops below **120 seconds** .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states that BFF gateways initiate refresh automatically when the remaining access token TTL drops below 120 seconds, which directly matches the claim.
+  Confidence: 1.0
+  Supporting Evidence: ['- **Pre-expiry refresh window:** BFF gateways initiate refresh automatically when the remaining access token TTL drops below 120 seconds, using a per-session distributed mutex in Redis to prevent concurrent tab refresh storms.']
+
+Claim: **Concurrency protection:** To prevent concurrent tab refresh storms, the BFF uses a per-session distributed mutex in Redis .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim states that to prevent concurrent tab refresh storms, the BFF uses a per-session distributed mutex in Redis, which directly matches the source evidence detailing that BFF gateways use a per-session distributed mutex in Redis to prevent concurrent tab refresh storms.
+  Confidence: 1.0
+  Supporting Evidence: ['BFF gateways initiate refresh automatically when the remaining access token TTL drops below 120 seconds, using a per-session distributed mutex in Redis to prevent concurrent tab refresh storms.']
+
+Claim: **Single-use rotation:** Every call to refresh invalidates the previously presented refresh token and mints a *new* refresh token that is linked to the same token family ID (`fid`) .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim states that every call to refresh invalidates the previously presented refresh token and mints a new refresh token linked to the same token family ID (fid). The source evidence directly supports this by stating that every call to POST /oauth2/token with grant_type=refresh_token invalidates the presented refresh token and mints a new refresh token linked to the same token family ID (fid).
+  Confidence: 1.0
+  Supporting Evidence: ['Every call to POST /oauth2/token with grant_type=refresh_token invalidates the presented refresh token and mints a new refresh token linked to the same token family ID (fid).']
+
+Claim: Meridian Identity maintains a 14-day audit trail of spent token hashes per family .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states that Meridian Identity persists a 14-day audit trail of spent token hashes per family, which fully matches the claim.
+  Confidence: 1.0
+  Supporting Evidence: ['Meridian Identity persists a 14-day audit trail of spent token hashes per family.']
+
+Claim: This automatically triggers full family revocation (revoking every active refresh token in that family), records a high-severity security event to Cortex Ledger, and forces full re-authentication .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim accurately reflects the behavior described in the source evidence when an already-spent refresh token is presented outside the grace window, which triggers full family revocation, records a high-severity security event to Cortex Ledger, and forces full re-authentication.
+  Confidence: 1.0
+  Supporting Evidence: ['If an already-spent refresh token is presented outside a 10-second concurrent-request grace window, Meridian Identity assumes token theft, immediately revokes every active refresh token in that family, records a high-severity security event to Cortex Ledger, and forces full re-authentication.']
+
+Claim: **Access Token:** Short-lived JWT (RFC 9068) signed with ES256 (ECDSA P-256) with a hard cap TTL of **15 minutes** (revocable via short TTL and JTI denylist) .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states that the Access Token is a JWT (RFC 9068) signed with ES256 (ECDSA P-256) with a 15 min (hard cap) TTL and is revocable via short TTL and JTI denylist, which perfectly matches all parts of the claim.
+  Confidence: 1.0
+  Supporting Evidence: ['| Access Token | JWT (RFC 9068) | ES256 (ECDSA P-256) | 15 min (hard cap) | Via short TTL + JTI denylist |']
+
+Claim: **Refresh Token:** Stateful opaque Base62 token (256-bit CSPRNG + SHA-256 hash at rest) with a **7-day idle / 14-day absolute** lifetime .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly confirms every detail of the claim regarding the Refresh Token: it is a stateful opaque Base62 token using a 256-bit CSPRNG + SHA-256 hash at rest, with a 7-day idle / 14-day absolute lifetime.
+  Confidence: 1.0
+  Supporting Evidence: ['Refresh Token | Opaque Base62 | 256-bit CSPRNG + SHA-256 hash at rest | 7 days idle / 14 days absolute | Immediate server-side']
+
+Claim: **Browser-Side Session:** The browser only holds the session identifier via the `__Host-msi_session` cookie [S1, S6]. (Note: Persisting access, refresh, or ID tokens directly in browser storage like `localStorage`, `sessionStorage`, or `IndexedDB` is strictly prohibited to protect against XSS) .
+  Semantic Label: partially_supported
+  Legacy Status: insufficient_evidence
+  Reason: The evidence supports the prohibition of persisting access, refresh, or ID tokens in localStorage, sessionStorage, or IndexedDB. However, the source evidence does not explicitly mention the browser holding the session identifier via the specific `__Host-msi_session` cookie (it only generally mentions 'Server-side Redis via BFF + __Host- cookie').
+  Confidence: 0.9
+  Supporting Evidence: ['MSI Technologies prohibits persisting access tokens, refresh tokens, or ID tokens in localStorage, sessionStorage, or IndexedDB in any production web application.']
+  Missing Information: ['Explicit mention that the browser holds the session identifier specifically via the `__Host-msi_session` cookie.']
+
+--- Answerability Evaluation ---
+Expected Answerable: True
+KAI Abstained: False
+Answerability: PASS
+
+--- Fact Coverage Evaluation ---
+Fact Coverage: 4/4 (100%)
+  [COVERED] The application proactively refreshes an access token when its remaining lifetime drops below 120 seconds.
+      Evidence: The BFF gateway automatically initiates a token refresh when the remaining Time-To-Live (TTL) of the access token drops below 120 seconds [S1].
+  [COVERED] A per-session distributed mutex in Redis prevents concurrent refresh operations.
+      Evidence: To prevent concurrent tab refresh storms, the BFF uses a per-session distributed mutex in Redis [S1].
+  [COVERED] The BFF uses the refresh token to obtain a new access token.
+      Evidence: The BFF calls POST /oauth2/token with grant_type=refresh_token, authenticating via mTLS... and mints a new refresh token that is linked to the same token family ID [S2, S4].
+  [COVERED] The refresh process is coordinated on a per-session basis.
+      Evidence: the BFF uses a per-session distributed mutex in Redis [S1].
+
+--- Retrieval Confidence ---
+Highest Similarity Score: 0.7608
+
+--- Overall Test Result ---
+Document Retrieval: PASS
+Chunk Retrieval: PASS
+Citation Validation: PASS
+Answerability: PASS
+RESULT: PASS
+--------------------------------------------
+
+--------------------------------------------
+Test ID: RAG-003
+Question: What is the maximum lifetime of an access token?
+--------------------------------------------
+
+KAI is searching the knowledge base...
+
+Active retrieval aspects: []
+
+========== RETRIEVAL RESULTS ==========
+
+Rank: 1
+Chunk: MSI-AUTH-002_token-lifetimes_001
+Semantic score: 0.7497
+Lexical score: 0.4594
+Hybrid score: 0.6771
+Matched aspects: []
+------------------------------------------------------------
+Rank: 2
+Chunk: MSI-AUTH-002_proactive-renewal_001
+Semantic score: 0.7248
+Lexical score: 0.364
+Hybrid score: 0.6346
+Matched aspects: []
+------------------------------------------------------------
+Rank: 3
+Chunk: MSI-AUTH-003_storage-policy_001Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+
+Semantic score: 0.7114
+Lexical score: 0.2933
+Hybrid score: 0.6068
+Matched aspects: []
+------------------------------------------------------------
+Rank: 4
+Chunk: MSI-AUTH-001_step-by-step-flow_001
+Semantic score: 0.6658
+Lexical score: 0.3887
+Hybrid score: 0.5966
+Matched aspects: []
+------------------------------------------------------------
+Rank: 5
+Chunk: MSI-AUTH-001_step-by-step-flow_002
+Semantic score: 0.6927
+Lexical score: 0.2898
+Hybrid score: 0.592
+Matched aspects: []
+------------------------------------------------------------
+Rank: 6
+Chunk: MSI-AUTH-002_rotation-reuse-detection_001
+Semantic score: 0.6797
+Lexical score: 0.1201
+Hybrid score: 0.5398
+Matched aspects: []
+------------------------------------------------------------
+Rank: 7
+Chunk: MSI-AUTH-003_csrf-and-csp_001
+Semantic score: 0.6691
+Lexical score: 0.1449
+Hybrid score: 0.5381
+Matched aspects: []
+------------------------------------------------------------
+
+=======================================
+
+Retrieved 7 relevant chunks.
+KAI is generating an answer...
+
+Generated Answer:
+Based on the provided wiki documentation, the maximum lifetime of an access token is a **15-minute hard cap** [S1]. 
+
+Here are the additional technical details regarding its format, signing, and revocation as outlined in the documentation:
+* **Format:** JWT (RFC 9068) [S1]
+* **Signing / Entropy:** ES256 (ECDSA P-256) [S1]
+* **Revocability:** Revocable via short TTL + JTI denylist [S1]
+
+--- Retrieval Evaluation ---
+Document Recall: 1/1 (100%)
+Matched Documents: ['Access Token & Refresh Token Lifecycle']
+Chunk Recall: 1/1 (100%)
+Matched Chunks: ['MSI-AUTH-002_token-lifetimes_001']
+
+--- Citation Evaluation ---
+Used Citations: ['S1']
+Valid Citations: ['S1']
+Invalid Citations: []
+Citation Validity: PASS
+Citation Requirement: PASS
+
+[Semantic Judge] Evaluating claim 1 for RAG-003:
+  Claim: Based on the provided wiki documentation, the maximum lifetime of an access token is a **15-minute hard cap** .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 2 for RAG-003:
+  Claim: **Format:** JWT (RFC 9068)
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 3 for RAG-003:
+  Claim: **Signing / Entropy:** ES256 (ECDSA P-256)
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 4 for RAG-003:
+  Claim: **Revocability:** Revocable via short TTL + JTI denylist
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+
+--- Semantic Citation Grounding ---
+Total Claims: 4
+Semantic Grounding Score: 100.0%
+
+Five-Label Classification:
+  unsupported: 0
+  supported: 4
+  unverifiable: 0
+  partially_supported: 0
+  contradicted: 0
+
+Individual Claim Results:
+
+Claim: Based on the provided wiki documentation, the maximum lifetime of an access token is a **15-minute hard cap** .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source documentation explicitly states in the table of token lifetimes that the Access Token has an Idle / Max TTL of '15 min (hard cap)', directly supporting the claim.
+  Confidence: 1.0
+  Supporting Evidence: ['| Access Token | JWT (RFC 9068) | ES256 (ECDSA P-256) | 15 min (hard cap) | Via short TTL + JTI denylist |']
+
+Claim: **Format:** JWT (RFC 9068)
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states in the production token lifetime and signing standards table that the Format for an Access Token is 'JWT (RFC 9068)'.
+  Confidence: 1.0
+  Supporting Evidence: ['| Access Token | JWT (RFC 9068) | ES256 (ECDSA P-256) | 15 min (hard cap) | Via short TTL + JTI denylist |']
+
+Claim: **Signing / Entropy:** ES256 (ECDSA P-256)
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim states that the signing/entropy for the token is ES256 (ECDSA P-256). The source evidence explicitly indicates in the table under 'Signing / Entropy' that the Access Token and ID Token use 'ES256 (ECDSA P-256)'.
+  Confidence: 1.0
+  Supporting Evidence: ['| Access Token | JWT (RFC 9068) | ES256 (ECDSA P-256) | 15 min (hard cap) | Via short TTL + JTI denylist |', '| ID Token | OIDC JWT | ES256 (ECDSA P-256) | 10 min | Single-use validation |']
+
+Claim: **Revocability:** Revocable via short TTL + JTI denylist
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim states that revocability is handled 'Via short TTL + JTI denylist', which directly matches the entry for Access Tokens in the provided table under the 'Revocable' column.
+  Confidence: 1.0
+  Supporting Evidence: ['| Access Token | JWT (RFC 9068) | ES256 (ECDSA P-256) | 15 min (hard cap) | Via short TTL + JTI denylist |']
+
+--- Answerability Evaluation ---
+Expected Answerable: True
+KAI Abstained: False
+Answerability: PASS
+
+--- Fact Coverage Evaluation ---
+Fact Coverage: 2/3 (67%)
+  [COVERED] The maximum lifetime of an access token is 15 minutes.
+      Evidence: the maximum lifetime of an access token is a 15-minute hard cap
+  [COVERED] The access token has a short time-to-live.
+      Evidence: Revocable via short TTL + JTI denylist
+  [MISSING] The short lifetime limits the exposure window of a compromised token.
+
+--- Retrieval Confidence ---
+Highest Similarity Score: 0.7497
+
+--- Overall Test Result ---
+Document Retrieval: PASS
+Chunk Retrieval: PASS
+Citation Validation: PASS
+Answerability: PASS
+RESULT: PASS
+--------------------------------------------
+
+--------------------------------------------
+Test ID: RAG-004
+Question: What will the weather be like in Kolkata tomorrow?
+--------------------------------------------
+
+KAI is searching the knowledge base...
+
+Active retrieval aspects: []
+
+========== RETRIEVAL RESULTS ==========
+
+Rank: 1
+Chunk: MSI-GOV-002_change-tiers_001
+Semantic score: 0.5011
+Lexical score: 0.0
+Hybrid score: 0.3758
+Matched aspects: []
+------------------------------------------------------------
+Rank: 2
+Chunk: MSI-ARCH-001_ownership-rules_001
+Semantic score: 0.4869
+Lexical score: 0.0
+Hybrid score: 0.3652
+Matched aspects: []
+------------------------------------------------------------
+Rank: 3
+Chunk: MSI-ARCH-002_resilience-controls_001
+Semantic score: 0.4837
+Lexical score: 0.0
+Hybrid score: 0.3628
+Matched aspects: []
+------------------------------------------------------------
+Rank: 4
+Chunk: MSI-SEC-002_vault-leases_001
+Semantic score: 0.4826
+Lexical score: 0.0
+Hybrid score: 0.362
+Matched aspects: []
+------------------------------------------------------------
+Rank: 5
+Chunk: MSI-GOV-002_incident-severity-slas_001
+Semantic score: 0.4804
+Lexical score: 0.0
+Hybrid score: 0.3603
+Matched aspects: []
+------------------------------------------------------------
+Rank: 6
+Chunk: MSI-API-001_gateway-basics_001
+Semantic score: 0.4775
+Lexical score: 0.0
+Hybrid score: 0.3582
+Matched aspects: []
+------------------------------------------------------------
+Rank: 7
+Chunk: MSI-DEV-003_canary-rollouts_001
+Semantic score: 0.4769
+Lexical score: 0.0
+Hybrid score: 0.3577
+Matched aspects: []
+------------------------------------------------------------
+
+=======================================
+
+Retrieved 7 relevant chunks.
+KAI is generating an answer...
+
+Generated Answer:
+Based on the retrieved Wiki context, information regarding the weather in Kolkata is missing. 
+
+The provided documentation covers internal company policies, system architecture, service communication rules, cryptography standards, API conventions, and release testing strategies (Sources S1–S7), but does not contain any meteorological data or weather forecasting services.
+
+--- Retrieval Evaluation ---
+Document Recall: N/A
+Chunk Recall: N/A (No expected chunks)
+
+--- Citation Evaluation ---
+Used Citations: []
+Valid Citations: []
+Invalid Citations: []
+Citation Validity: PASS
+Citation Requirement: PASS
+
+--- Semantic Citation Grounding ---
+Total Claims: 0
+Semantic Grounding Score: N/A
+
+Five-Label Classification:
+  unsupported: 0
+  supported: 0
+  unverifiable: 0
+  partially_supported: 0
+  contradicted: 0
+
+Individual Claim Results:
+
+--- Answerability Evaluation ---
+Expected Answerable: False
+KAI Abstained: False
+Answerability: FAIL
+
+--- Fact Coverage Evaluation ---
+Fact Coverage: N/A
+
+--- Retrieval Confidence ---
+Highest Similarity Score: 0.5011
+
+--- Overall Test Result ---
+Document Retrieval: PASS
+Chunk Retrieval: PASS
+Citation Validation: PASS
+Answerability: FAIL
+RESULT: FAIL
+--------------------------------------------
+
+--------------------------------------------
+Test ID: RAG-005
+Question: What API versioning conventions does our API gateway follow?
+--------------------------------------------
+
+KAI is searching the knowledge base...
+
+Active retrieval aspects: []
+
+========== RETRIEVAL RESULTS ==========
+
+Rank: 1
+Chunk: MSI-API-001_gateway-basics_001
+Semantic score: 0.7277
+Lexical score: 0.5
+Hybrid score: 0.6708
+Matched aspects: []
+------------------------------------------------------------
+Rank: 2
+Chunk: MSI-API-001_error-envelope_001
+Semantic score: 0.6375
+Lexical score: 0.5
+Hybrid score: 0.6031
+Matched aspects: []
+------------------------------------------------------------
+Rank: 3
+Chunk: MSI-AUTH-002_jwt-claims_001
+Semantic score: 0.6077
+Lexical score: 0.5
+Hybrid score: 0.5808
+Matched aspects: []
+------------------------------------------------------------
+Rank: 4
+Chunk: MSI-SEC-003_threat-model-triggers_001
+Semantic score: 0.6064
+Lexical score: 0.5
+Hybrid score: 0.5798
+Matched aspects: []
+------------------------------------------------------------
+Rank: 5
+Chunk: MSI-ARCH-001_layered-architecture_001
+Semantic score: 0.5941
+Lexical score: 0.5
+Hybrid score: 0.5706
+Matched aspects: []
+------------------------------------------------------------
+Rank: 6
+Chunk: MSI-AUTH-001_overview_001
+Semantic score: 0.5774
+Lexical score: 0.5
+Hybrid score: 0.5581
+Matched aspects: []
+------------------------------------------------------------
+Rank: 7
+Chunk: MSI-ARCH-001_layered-architecture_002
+Semantic score: 0.5771
+Lexical score: 0.5
+Hybrid score: 0.5579
+Matched aspects: []
+------------------------------------------------------------
+
+=======================================
+
+Retrieved 7 relevant chunks.
+KAI is generating an answer...
+
+Generated Answer:
+Based on the retrieved wiki context, the API versioning conventions followed by the Stratos API Gateway are as follows:
+
+* **Major Version Encoding:** Major versions are encoded directly in the URL path (e.g., `/v2/...`) [S1].
+* **Non-Breaking Changes:** Additive fields and optional query parameters are shipped without incrementing the major version [S1].
+* **Breaking Changes & Deprecation:** Breaking changes require a new major version accompanied by a minimum 12-month deprecation window [S1]. When applicable, an RFC 8594 `Deprecation` header indicating the planned endpoint sunset is included in the response [S1].
+
+--- Retrieval Evaluation ---
+Document Recall: 1/1 (100%)
+Matched Documents: ['REST API Conventions & Gateway Standards']
+Chunk Recall: 1/1 (100%)
+Matched Chunks: ['MSI-API-001_gateway-basics_001']
+
+--- Citation Evaluation ---
+Used Citations: ['S1']
+Valid Citations: ['S1']
+Invalid Citations: []
+Citation Validity: PASS
+Citation Requirement: PASS
+
+[Semantic Judge] Evaluating claim 1 for RAG-005:
+  Claim: **Major Version Encoding:** Major versions are encoded directly in the URL path (e.g., `/v2/...`) .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 2 for RAG-005:
+  Claim: **Non-Breaking Changes:** Additive fields and optional query parameters are shipped without incrementing the major version .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 3 for RAG-005:
+  Claim: **Breaking Changes & Deprecation:** Breaking changes require a new major version accompanied by a minimum 12-month deprecation window .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 4 for RAG-005:
+  Claim: When applicable, an RFC 8594 `Deprecation` header indicating the planned endpoint sunset is included in the response .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+
+--- Semantic Citation Grounding ---
+Total Claims: 4
+Semantic Grounding Score: 100.0%
+
+Five-Label Classification:
+  unsupported: 0
+  supported: 4
+  unverifiable: 0
+  partially_supported: 0
+  contradicted: 0
+
+Individual Claim Results:
+
+Claim: **Major Version Encoding:** Major versions are encoded directly in the URL path (e.g., `/v2/...`) .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim states that major versions are encoded directly in the URL path (e.g., /v2/...), which is explicitly supported by the source text stating 'Major versions are encoded in the URL path (/v2/...).'
+  Confidence: 1.0
+  Supporting Evidence: ['Major versions are encoded in the URL path (/v2/...).']
+
+Claim: **Non-Breaking Changes:** Additive fields and optional query parameters are shipped without incrementing the major version .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim states that additive fields and optional query parameters are shipped without incrementing the major version, which directly matches the statement in the source evidence.
+  Confidence: 1.0
+  Supporting Evidence: ['Additive fields and optional query parameters are shipped without incrementing the major version; breaking changes require a new major version with a minimum 12-month deprecation window.']
+
+Claim: **Breaking Changes & Deprecation:** Breaking changes require a new major version accompanied by a minimum 12-month deprecation window .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states that breaking changes require a new major version with a minimum 12-month deprecation window.
+  Confidence: 1.0
+  Supporting Evidence: ['breaking changes require a new major version with a minimum 12-month deprecation window.']
+
+Claim: When applicable, an RFC 8594 `Deprecation` header indicating the planned endpoint sunset is included in the response .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly lists the 'Deprecation' header under Response headers with the requirement 'When applicable' and describes it as an 'RFC 8594 timestamp indicating planned endpoint sunset', which directly supports the claim that an RFC 8594 Deprecation header indicating planned sunset is included when applicable.
+  Confidence: 1.0
+  Supporting Evidence: ['| Deprecation | Response | When applicable | RFC 8594 timestamp indicating planned endpoint sunset. |']
+
+--- Answerability Evaluation ---
+Expected Answerable: True
+KAI Abstained: False
+Answerability: PASS
+
+--- Fact Coverage Evaluation ---
+Fact Coverage: 1/3 (33%)
+  [MISSING] The API gateway defines the organization's API access conventions.
+  [COVERED] API versioning follows the conventions documented by the engineering Wiki.
+      Evidence: Based on the retrieved wiki context, the API versioning conventions followed by the Stratos API Gateway are as follows:
+  [MISSING] API consumers should use the documented versioning approach.
+
+--- Retrieval Confidence ---
+Highest Similarity Score: 0.7277
+
+--- Overall Test Result ---
+Document Retrieval: PASS
+Chunk Retrieval: PASS
+Citation Validation: PASS
+Answerability: PASS
+RESULT: PASS
+--------------------------------------------
+
+--------------------------------------------
+Test ID: RAG-006
+Question: How does pagination work in our REST APIs?
+--------------------------------------------
+
+KAI is searching the knowledge base...
+
+Active retrieval aspects: []
+
+========== RETRIEVAL RESULTS ==========
+
+Rank: 1
+Chunk: MSI-API-001_pagination_001
+Semantic score: 0.7024
+Lexical score: 0.25
+Hybrid score: 0.5893
+Matched aspects: []
+------------------------------------------------------------
+Rank: 2
+Chunk: MSI-API-002_list-workspace-projects_001
+Semantic score: 0.617
+Lexical score: 0.25
+Hybrid score: 0.5253
+Matched aspects: []
+------------------------------------------------------------
+Rank: 3
+Chunk: MSI-API-001_gateway-basics_001
+Semantic score: 0.6158
+Lexical score: 0.25
+Hybrid score: 0.5243
+Matched aspects: []
+------------------------------------------------------------
+Rank: 4
+Chunk: MSI-AUTH-002_token-lifetimes_001
+Semantic score: 0.5699
+Lexical score: 0.25
+Hybrid score: 0.4899
+Matched aspects: []
+------------------------------------------------------------
+Rank: 5
+Chunk: MSI-AUTH-003_csrf-and-csp_001
+Semantic score: 0.5585
+Lexical score: 0.25
+Hybrid score: 0.4813
+Matched aspects: []
+------------------------------------------------------------
+Rank: 6
+Chunk: MSI-ARCH-001_ownership-rules_001
+Semantic score: 0.5533
+Lexical score: 0.25
+Hybrid score: 0.4775
+Matched aspects: []
+------------------------------------------------------------
+Rank: 7
+Chunk: MSI-API-002_query-audit-events_001
+Semantic score: 0.6201
+Lexical score: 0.0
+Hybrid score: 0.4651
+Matched aspects: []
+------------------------------------------------------------
+
+=======================================
+
+Retrieved 7 relevant chunks.
+KAI is generating an answer...
+
+Generated Answer:
+Based on the provided Wiki context, pagination in our REST APIs works as follows:
+
+* **Pagination Strategy:** Collection endpoints implement **opaque keyset cursor pagination** instead of numeric offset pagination. This prevents skipped records and avoids database scan degradation under concurrent writes [S1].
+* **Query Parameters:** 
+  * `limit`: Controls the number of records per page (default is 25, with a maximum of 100) [S2].
+  * `cursor`: Accepts the opaque pagination token returned from a previous response to fetch the next set of results [S2].
+* **Response Structure:** Paginated responses return a JSON payload containing a `data` array of records alongside a `pagination` object with the following fields [S1]:
+  * `limit`: The record limit applied to the request.
+  * `has_more`: A boolean indicating if additional pages are available.
+  * `next_cursor`: An opaque string token (e.g., `"eyJ0cyI6MTc5NjA2NjUzMCwiaWQiOiJwcmpfMDFKOFozTjlNNEsyIn0"`) used as the `cursor` query parameter for the subsequent request [S1, S2].
+
+--- Retrieval Evaluation ---
+Document Recall: 1/1 (100%)
+Matched Documents: ['REST API Conventions & Gateway Standards']
+Chunk Recall: 1/1 (100%)
+Matched Chunks: ['MSI-API-001_pagination_001']
+
+--- Citation Evaluation ---
+Used Citations: ['S1', 'S2']
+Valid Citations: ['S1', 'S2']
+Invalid Citations: []
+Citation Validity: PASS
+Citation Requirement: PASS
+
+[Semantic Judge] Evaluating claim 1 for RAG-006:
+  Claim: This prevents skipped records and avoids database scan degradation under concurrent writes .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 2 for RAG-006:
+  Claim: `limit`: Controls the number of records per page (default is 25, with a maximum of 100) .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 3 for RAG-006:
+  Claim: `cursor`: Accepts the opaque pagination token returned from a previous response to fetch the next set of results .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 4 for RAG-006:
+  Claim: **Response Structure:** Paginated responses return a JSON payload containing a `data` array of records alongside a `pagination` object with the following fields :
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+
+--- Semantic Citation Grounding ---
+Total Claims: 4
+Semantic Grounding Score: 100.0%
+
+Five-Label Classification:
+  unsupported: 0
+  supported: 4
+  unverifiable: 0
+  partially_supported: 0
+  contradicted: 0
+
+Individual Claim Results:
+
+Claim: This prevents skipped records and avoids database scan degradation under concurrent writes .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim states that this prevents skipped records and avoids database scan degradation under concurrent writes, which matches the source evidence stating that opaque keyset cursor pagination prevents skipped records and database scan degradation under concurrent writes.
+  Confidence: 1.0
+  Supporting Evidence: ['Collection endpoints must implement opaque keyset cursor pagination rather than numeric offset pagination to prevent skipped records and database scan degradation under concurrent writes.']
+
+Claim: `limit`: Controls the number of records per page (default is 25, with a maximum of 100) .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states that the `limit` query parameter controls the records per page with a default of 25 and a maximum of 100, which directly matches the claim.
+  Confidence: 1.0
+  Supporting Evidence: ['| limit | query | integer | No | Records per page (default 25, max 100). |']
+
+Claim: `cursor`: Accepts the opaque pagination token returned from a previous response to fetch the next set of results .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim states that 'cursor' accepts the opaque pagination token returned from a previous response to fetch the next set of results, which directly aligns with the source description of the 'cursor' query parameter as an 'Opaque pagination token returned from previous response.'
+  Confidence: 1.0
+  Supporting Evidence: ['| cursor | query | string | No | Opaque pagination token returned from previous response. |']
+
+Claim: **Response Structure:** Paginated responses return a JSON payload containing a `data` array of records alongside a `pagination` object with the following fields :
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim states that paginated responses return a JSON payload containing a data array and a pagination object, which is fully supported by the provided JSON example in the source evidence.
+  Confidence: 1.0
+  Supporting Evidence: ['{\n  "data": [\n    {\n      "id": "prj_01J8Z3N9M4K2",\n      "name": "Stratos Edge Router",\n      "environment": "production",\n      "updated_at": "2026-11-29T16:42:10Z"\n    }\n  ],\n  "pagination": {\n    "limit": 25,\n    "has_more": true,\n    "next_cursor": "eyJ0cyI6MTc5NjA2NjUzMCwiaWQiOiJwcmpfMDFKOFozTjlNNEsyIn0"\n  }\n}']
+
+--- Answerability Evaluation ---
+Expected Answerable: True
+KAI Abstained: False
+Answerability: PASS
+
+--- Fact Coverage Evaluation ---
+Fact Coverage: 0/2 (0%)
+  [MISSING] REST API pagination follows the conventions defined in the API gateway standards.
+  [MISSING] Clients should follow the documented pagination parameters and response structure.
+
+--- Retrieval Confidence ---
+Highest Similarity Score: 0.7024
+
+--- Overall Test Result ---
+Document Retrieval: PASS
+Chunk Retrieval: PASS
+Citation Validation: PASS
+Answerability: PASS
+RESULT: PASS
+--------------------------------------------
+
+--------------------------------------------
+Test ID: RAG-007
+Question: When should we use synchronous communication versus asynchronous communication between services?
+--------------------------------------------
+
+KAI is searching the knowledge base...
+
+Active retrieval aspects: []
+
+========== RETRIEVAL RESULTS ==========
+
+Rank: 1
+Chunk: MSI-ARCH-002_sync-vs-async_001
+Semantic score: 0.7185
+Lexical score: 0.375
+Hybrid score: 0.6326
+Matched aspects: []
+------------------------------------------------------------
+Rank: 2
+Chunk: MSI-ARCH-001_ownership-rules_001
+Semantic score: 0.6509
+Lexical score: 0.25
+Hybrid score: 0.5507
+Matched aspects: []
+------------------------------------------------------------
+Rank: 3
+Chunk: MSI-ARCH-001_layered-architecture_002
+Semantic score: 0.6153
+Lexical score: 0.125
+Hybrid score: 0.4927
+Matched aspects: []
+------------------------------------------------------------
+Rank: 4
+Chunk: MSI-ARCH-002_distributed-tracing_001
+Semantic score: 0.6025
+Lexical score: 0.125
+Hybrid score: 0.4831
+Matched aspects: []
+------------------------------------------------------------
+Rank: 5
+Chunk: MSI-ARCH-003_transactional-outbox_001
+Semantic score: 0.6289
+Lexical score: 0.0
+Hybrid score: 0.4717
+Matched aspects: []
+------------------------------------------------------------
+Rank: 6
+Chunk: MSI-ARCH-001_layered-architecture_001
+Semantic score: 0.6092
+Lexical score: 0.0
+Hybrid score: 0.4569
+Matched aspects: []
+------------------------------------------------------------
+Rank: 7
+Chunk: MSI-ARCH-003_recovery-objectives_001
+Semantic score: 0.5655
+Lexical score: 0.125
+Hybrid score: 0.4554
+Matched aspects: []
+------------------------------------------------------------
+
+=======================================
+
+Retrieved 7 relevant chunks.
+KAI is generating an answer...
+
+Generated Answer:
+Based on the internal architecture documentation, the choice between synchronous and asynchronous communication depends on the nature of the request, side effects, and strict dependency rules:
+
+### 1. Synchronous Communication (Sync Query / Command)
+* **Transport & Security:** Protocol Buffers over gRPC with HTTP/2, using strict mTLS identity enforcement through Helios Mesh [S1].
+* **SLA & Timeouts:** 300ms p99 with a hard deadline of 1,500ms [S1].
+* **Typical Use Cases:** 
+  * Authorization policy checks (AuthZ) [S1, S5]
+  * Workspace lookups [S1]
+  * Immediate validations [S1]
+* **Critical Rule:** Tier-1 critical path services (such as Meridian Identity, Stratos Gateway, and Audit Ledger) are strictly prohibited from holding a synchronous runtime dependency on Tier-2 or Tier-3 services [S2].
+
+### 2. Asynchronous Communication (Async Domain Events & Long-Running Workflows)
+* **Transport & Security:** Cortex Kafka and Protobuf, with topic-level ACLs and Schema Registry [S1, S3].
+* **SLA:** At-least-once delivery with a < 2s p99 delivery SLA [S1].
+* **Typical Use Cases:** 
+  * Cross-domain side effects, such as billing metering, search indexing, and audit fan-out [S1]
+  * Deployment audit trails, webhook dispatch, and index updates [S1]
+  * Long-running workflows (requiring Temporal or a durable queue) taking minutes to hours with checkpoints, such as multi-region backfills or compliance archive generation [S1].
+* **Implementation Pattern:** Cross-domain side effects must publish immutable events to the Cortex Event Bus using the **transactional outbox pattern** [S1]. This involves writing both the entity row and an `outbox_events` row in the same PostgreSQL transaction, which a Debezium CDC relay then publishes to Cortex Kafka to ensure zero dual-write drift [S5].
+
+--- Retrieval Evaluation ---
+Document Recall: 1/1 (100%)
+Matched Documents: ['Inter-Service Communication & Resilience']
+Chunk Recall: 1/1 (100%)
+Matched Chunks: ['MSI-ARCH-002_sync-vs-async_001']
+
+--- Citation Evaluation ---
+Used Citations: ['S1', 'S2', 'S5']
+Valid Citations: ['S1', 'S2', 'S5']
+Invalid Citations: []
+Citation Validity: PASS
+Citation Requirement: PASS
+
+[Semantic Judge] Evaluating claim 1 for RAG-007:
+  Claim: **Transport & Security:** Protocol Buffers over gRPC with HTTP/2, using strict mTLS identity enforcement through Helios Mesh .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 2 for RAG-007:
+  Claim: **SLA & Timeouts:** 300ms p99 with a hard deadline of 1,500ms .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 3 for RAG-007:
+  Claim: Workspace lookups
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 4 for RAG-007:
+  Claim: Immediate validations
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 5 for RAG-007:
+  Claim: **Critical Rule:** Tier-1 critical path services (such as Meridian Identity, Stratos Gateway, and Audit Ledger) are strictly prohibited from holding a synchronous runtime dependency on Tier-2 or Tier-3 services .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 6 for RAG-007:
+  Claim: **SLA:** At-least-once delivery with a < 2s p99 delivery SLA .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 7 for RAG-007:
+  Claim: Cross-domain side effects, such as billing metering, search indexing, and audit fan-out
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 8 for RAG-007:
+  Claim: Deployment audit trails, webhook dispatch, and index updates
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 9 for RAG-007:
+  Claim: Long-running workflows (requiring Temporal or a durable queue) taking minutes to hours with checkpoints, such as multi-region backfills or compliance archive generation .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 10 for RAG-007:
+  Claim: **Implementation Pattern:** Cross-domain side effects must publish immutable events to the Cortex Event Bus using the **transactional outbox pattern** .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 11 for RAG-007:
+  Claim: This involves writing both the entity row and an `outbox_events` row in the same PostgreSQL transaction, which a Debezium CDC relay then publishes to Cortex Kafka to ensure zero dual-write drift .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+
+--- Semantic Citation Grounding ---
+Total Claims: 11
+Semantic Grounding Score: 100.0%
+
+Five-Label Classification:
+  unsupported: 0
+  supported: 11
+  unverifiable: 0
+  partially_supported: 0
+  contradicted: 0
+
+Individual Claim Results:
+
+Claim: **Transport & Security:** Protocol Buffers over gRPC with HTTP/2, using strict mTLS identity enforcement through Helios Mesh .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly confirms that internal request-response queries and sync patterns use Protocol Buffers over gRPC with HTTP/2 and strict mTLS identity enforcement through Helios Mesh.
+  Confidence: 1.0
+  Supporting Evidence: ['Internal request-response queries use Protocol Buffers over gRPC with strict mTLS identity enforcement through Helios Mesh.', 'gRPC over HTTP/2 + mTLS']
+
+Claim: **SLA & Timeouts:** 300ms p99 with a hard deadline of 1,500ms .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly lists the SLA and timeout for Sync Query / Command as '300ms p99 (1,500ms hard deadline)', which fully matches the claim.
+  Confidence: 1.0
+  Supporting Evidence: ['| Sync Query / Command | gRPC over HTTP/2 + mTLS | 300ms p99 (1,500ms hard deadline) | AuthZ policy check, workspace lookup, immediate validation |']
+
+Claim: Workspace lookups
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim 'Workspace lookups' is directly supported by the source evidence table, which lists 'workspace lookup' as a typical use case for the 'Sync Query / Command' pattern using gRPC over HTTP/2 + mTLS.
+  Confidence: 1.0
+  Supporting Evidence: ['| Sync Query / Command | gRPC over HTTP/2 + mTLS | 300ms p99 (1,500ms hard deadline) | AuthZ policy check, workspace lookup, immediate validation |']
+
+Claim: Immediate validations
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim 'Immediate validations' is explicitly listed in the source table as a typical use case for the 'Sync Query / Command' pattern, which uses gRPC over HTTP/2 + mTLS.
+  Confidence: 1.0
+  Supporting Evidence: ['Sync Query / Command | gRPC over HTTP/2 + mTLS | 300ms p99 (1,500ms hard deadline) | AuthZ policy check, workspace lookup, immediate validation']
+
+Claim: **Critical Rule:** Tier-1 critical path services (such as Meridian Identity, Stratos Gateway, and Audit Ledger) are strictly prohibited from holding a synchronous runtime dependency on Tier-2 or Tier-3 services .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim states that Tier-1 critical path services (Meridian Identity, Stratos Gateway, and Audit Ledger) are strictly prohibited from holding a synchronous runtime dependency on Tier-2 or Tier-3 services. This directly matches the source evidence which states that Tier-1 critical path services may never hold a synchronous runtime dependency on Tier-2 or Tier-3 services.
+  Confidence: 1.0
+  Supporting Evidence: ['Dependency tier isolation: Tier-1 critical path services (Meridian Identity, Stratos Gateway, Audit Ledger) may never hold a synchronous runtime dependency on Tier-2 or Tier-3 services.']
+
+Claim: **SLA:** At-least-once delivery with a < 2s p99 delivery SLA .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states under the Async Domain Event pattern that it uses Cortex Kafka + Protobuf with an 'At-least-once (< 2s p99 delivery)' SLA, which fully supports the claim.
+  Confidence: 1.0
+  Supporting Evidence: ['Async Domain Event | Cortex Kafka + Protobuf | At-least-once (< 2s p99 delivery) | Deployment audit trails, webhook dispatch, index updates']
+
+Claim: Cross-domain side effects, such as billing metering, search indexing, and audit fan-out
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states that cross-domain side effects, such as billing metering, search indexing, and audit fan-out, must publish immutable events to Cortex Event Bus via the transactional outbox pattern.
+  Confidence: 1.0
+  Supporting Evidence: ['Cross-domain side effects (such as billing metering, search indexing, and audit fan-out) must publish immutable events to Cortex Event Bus via the transactional outbox pattern.']
+
+Claim: Deployment audit trails, webhook dispatch, and index updates
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim lists deployment audit trails, webhook dispatch, and index updates, which are explicitly stated in the source table as typical use cases for the Async Domain Event pattern using Cortex Kafka + Protobuf.
+  Confidence: 1.0
+  Supporting Evidence: ['Async Domain Event | Cortex Kafka + Protobuf | At-least-once (< 2s p99 delivery) | Deployment audit trails, webhook dispatch, index updates']
+
+Claim: Long-running workflows (requiring Temporal or a durable queue) taking minutes to hours with checkpoints, such as multi-region backfills or compliance archive generation .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim accurately reflects the information provided in the source table under the 'Long-Running Workflow' pattern, including the use of Temporal or a durable queue, the duration of minutes to hours with checkpoints, and specific use cases like multi-region backfills and compliance archive generation.
+  Confidence: 1.0
+  Supporting Evidence: ['Long-Running Workflow | Temporal / Durable Queue | Minutes to hours with checkpoints | Multi-region backfill, compliance archive generation']
+
+Claim: **Implementation Pattern:** Cross-domain side effects must publish immutable events to the Cortex Event Bus using the **transactional outbox pattern** .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source explicitly states that cross-domain side effects must publish immutable events to the Cortex Event Bus via the transactional outbox pattern, perfectly matching the claim.
+  Confidence: 1.0
+  Supporting Evidence: ['Cross-domain side effects (such as billing metering, search indexing, and audit fan-out) must publish immutable events to Cortex Event Bus via the transactional outbox pattern.']
+
+Claim: This involves writing both the entity row and an `outbox_events` row in the same PostgreSQL transaction, which a Debezium CDC relay then publishes to Cortex Kafka to ensure zero dual-write drift .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source text explicitly confirms that domain mutations involve writing both the entity row and an outbox_events row within the same PostgreSQL transaction, and that a Debezium CDC relay publishes these to Cortex Kafka with zero dual-write drift.
+  Confidence: 1.0
+  Supporting Evidence: ['- **Atomic state + event writes:** Domain mutations write both the entity row and an outbox_events row in the same PostgreSQL transaction. A Debezium CDC relay publishes committed rows to Cortex Kafka with zero dual-write drift.']
+
+--- Answerability Evaluation ---
+Expected Answerable: True
+KAI Abstained: False
+Answerability: PASS
+
+--- Fact Coverage Evaluation ---
+Fact Coverage: 3/3 (100%)
+  [COVERED] Synchronous communication is used when an immediate response is required.
+      Evidence: Typical Use Cases: Authorization policy checks (AuthZ), Workspace lookups, Immediate validations
+  [COVERED] Asynchronous communication is used when services can communicate without waiting for an immediate response.
+      Evidence: Asynchronous Communication (Async Domain Events & Long-Running Workflows)
+  [COVERED] The communication pattern should be selected according to the interaction requirements.
+      Evidence: the choice between synchronous and asynchronous communication depends on the nature of the request, side effects, and strict dependency rules
+
+--- Retrieval Confidence ---
+Highest Similarity Score: 0.7185
+
+--- Overall Test Result ---
+Document Retrieval: PASS
+Chunk Retrieval: PASS
+Citation Validation: PASS
+Answerability: PASS
+RESULT: PASS
+--------------------------------------------
+
+--------------------------------------------
+Test ID: RAG-008
+Question: What resilience mechanisms are defined for inter-service communication?
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+--------------------------------------------
+
+KAI is searching the knowledge base...
+
+Active retrieval aspects: []
+
+========== RETRIEVAL RESULTS ==========
+
+Rank: 1
+Chunk: MSI-ARCH-002_sync-vs-async_001
+Semantic score: 0.7408
+Lexical score: 0.2
+Hybrid score: 0.6056
+Matched aspects: []
+------------------------------------------------------------
+Rank: 2
+Chunk: MSI-ARCH-002_resilience-controls_001
+Semantic score: 0.7149
+Lexical score: 0.0
+Hybrid score: 0.5362
+Matched aspects: []
+------------------------------------------------------------
+Rank: 3
+Chunk: MSI-ARCH-001_ownership-rules_001
+Semantic score: 0.7012
+Lexical score: 0.0
+Hybrid score: 0.5259
+Matched aspects: []
+------------------------------------------------------------
+Rank: 4
+Chunk: MSI-ARCH-002_distributed-tracing_001
+Semantic score: 0.6734
+Lexical score: 0.0
+Hybrid score: 0.5051
+Matched aspects: []
+------------------------------------------------------------
+Rank: 5
+Chunk: MSI-ARCH-001_layered-architecture_002
+Semantic score: 0.6718
+Lexical score: 0.0
+Hybrid score: 0.5039
+Matched aspects: []
+------------------------------------------------------------
+Rank: 6
+Chunk: MSI-ARCH-001_layered-architecture_001
+Semantic score: 0.6611
+Lexical score: 0.0
+Hybrid score: 0.4958
+Matched aspects: []
+------------------------------------------------------------
+Rank: 7
+Chunk: MSI-ARCH-003_transactional-outbox_001
+Semantic score: 0.6576
+Lexical score: 0.0
+Hybrid score: 0.4932
+Matched aspects: []
+------------------------------------------------------------
+
+=======================================
+
+Retrieved 7 relevant chunks.
+KAI is generating an answer...
+
+Generated Answer:
+Based on the retrieved Wiki context, the following resilience mechanisms are defined for inter-service communication:
+
+* **Automatic Mesh Retries & Retry Budgets:** Automatic mesh retries are enabled exclusively for idempotent gRPC methods (GET/LIST/HEAD or explicitly annotated idempotent commands). They feature a capped, jittered backoff and a retry budget restricted to 20% of active requests [S2].
+* **Idempotency Requirements for Writes:** Non-idempotent writes must never be retried without an `Idempotency-Key` [S2].
+* **Outlier Detection & Ejection (Circuit Breaking):** Configured via traffic policies (e.g., in `helios-traffic-policy.yaml`), outlier detection ejects unhealthy instances based on specific thresholds. For example, the policy for `deployments.platform-core.svc.cluster.local` defines the following parameters [S2]:
+  * `consecutive5xxErrors`: 5
+  * `interval`: 10s
+  * `baseEjectionTime`: 30s
+  * `maxEjectionPercent`: 25
+* **Timeouts and Deadlines:** Strict timeout controls are enforced, such as a request timeout of 1200ms and an idle timeout of 60s for specific traffic policies [S2], alongside synchronous gRPC limits (e.g., 300ms p99 with a 1,500ms hard deadline) [S1].
+* **Transactional Outbox Pattern:** Cross-domain side effects and asynchronous events use the transactional outbox pattern to publish immutable events to the Cortex Event Bus, avoiding dual-write drift via atomic state-plus-event writes using PostgreSQL and Debezium CDC relays [S1, S7].
+* **Dependency Tier Isolation:** Tier-1 critical path services (Meridian Identity, Stratos Gateway, Audit Ledger) are restricted from holding a synchronous runtime dependency on Tier-2 or Tier-3 services [S3].
+* **Distributed Trace Propagation:** All services propagate W3C `traceparent` and `tracestate` headers across HTTP, gRPC metadata, and Kafka message headers, automatically attaching `trace_id`, `span_id`, and `x_msi_request_id` to structured JSON logs via the shared observability SDK [S4].
+
+--- Retrieval Evaluation ---
+Document Recall: 1/1 (100%)
+Matched Documents: ['Inter-Service Communication & Resilience']
+Chunk Recall: 1/1 (100%)
+Matched Chunks: ['MSI-ARCH-002_resilience-controls_001']
+
+--- Citation Evaluation ---
+Used Citations: ['S1', 'S2', 'S3', 'S4']
+Valid Citations: ['S1', 'S2', 'S3', 'S4']
+Invalid Citations: []
+Citation Validity: PASS
+Citation Requirement: PASS
+
+[Semantic Judge] Evaluating claim 1 for RAG-008:
+  Claim: They feature a capped, jittered backoff and a retry budget restricted to 20% of active requests .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 2 for RAG-008:
+  Claim: **Idempotency Requirements for Writes:** Non-idempotent writes must never be retried without an `Idempotency-Key` .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 3 for RAG-008:
+  Claim: For example, the policy for `deployments.platform-core.svc.cluster.local` defines the following parameters :
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: partially_supported
+
+[Semantic Judge] Evaluating claim 4 for RAG-008:
+  Claim: **Timeouts and Deadlines:** Strict timeout controls are enforced, such as a request timeout of 1200ms and an idle timeout of 60s for specific traffic policies , alongside synchronous gRPC limits (e.g., 300ms p99 with a 1,500ms hard deadline) .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 5 for RAG-008:
+  Claim: **Dependency Tier Isolation:** Tier-1 critical path services (Meridian Identity, Stratos Gateway, Audit Ledger) are restricted from holding a synchronous runtime dependency on Tier-2 or Tier-3 services .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 6 for RAG-008:
+  Claim: **Distributed Trace Propagation:** All services propagate W3C `traceparent` and `tracestate` headers across HTTP, gRPC metadata, and Kafka message headers, automatically attaching `trace_id`, `span_id`, and `x_msi_request_id` to structured JSON logs via the shared observability SDK .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+
+--- Semantic Citation Grounding ---
+Total Claims: 6
+Semantic Grounding Score: 83.33%
+
+Five-Label Classification:
+  unsupported: 0
+  supported: 5
+  unverifiable: 0
+  partially_supported: 1
+  contradicted: 0
+
+Individual Claim Results:
+
+Claim: They feature a capped, jittered backoff and a retry budget restricted to 20% of active requests .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim states that they feature a capped, jittered backoff and a retry budget restricted to 20% of active requests, which matches the source text indicating that automatic mesh retries have capped jittered backoff and a retry budget of 20% of active requests.
+  Confidence: 1.0
+  Supporting Evidence: ['Automatic mesh retries are enabled exclusively for idempotent gRPC methods (GET/LIST/HEAD or explicitly annotated idempotent commands) with capped jittered backoff and a retry budget of 20% of active requests.']
+
+Claim: **Idempotency Requirements for Writes:** Non-idempotent writes must never be retried without an `Idempotency-Key` .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source explicitly states to never retry non-idempotent writes without an Idempotency-Key, which directly matches the claim.
+  Confidence: 1.0
+  Supporting Evidence: ['Never retry non-idempotent writes without an Idempotency-Key: Automatic mesh retries are enabled exclusively for idempotent gRPC methods']
+
+Claim: For example, the policy for `deployments.platform-core.svc.cluster.local` defines the following parameters :
+  Semantic Label: partially_supported
+  Legacy Status: insufficient_evidence
+  Reason: The source evidence provides a TrafficPolicy for targetService `deployments.platform-core.svc.cluster.local`, but it does not actually define the parameters that follow in the claim text (the claim cuts off before stating the parameters).
+  Confidence: 0.95
+  Supporting Evidence: ['targetService: deployments.platform-core.svc.cluster.local']
+  Missing Information: ['The specific parameters defined for the service are absent from the claim statement.']
+
+Claim: **Timeouts and Deadlines:** Strict timeout controls are enforced, such as a request timeout of 1200ms and an idle timeout of 60s for specific traffic policies , alongside synchronous gRPC limits (e.g., 300ms p99 with a 1,500ms hard deadline) .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly confirms both parts of the claim: the first source states 'timeouts: request: 1200ms' and 'idle: 60s' under the traffic policy, and the second source confirms synchronous gRPC limits with '300ms p99 (1,500ms hard deadline)'.
+  Confidence: 1.0
+  Supporting Evidence: ['timeouts:\n    request: 1200ms\n    idle: 60s', '| Sync Query / Command | gRPC over HTTP/2 + mTLS | 300ms p99 (1,500ms hard deadline) | AuthZ policy check, workspace lookup, immediate validation |']
+
+Claim: **Dependency Tier Isolation:** Tier-1 critical path services (Meridian Identity, Stratos Gateway, Audit Ledger) are restricted from holding a synchronous runtime dependency on Tier-2 or Tier-3 services .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states that Tier-1 critical path services (Meridian Identity, Stratos Gateway, Audit Ledger) may never hold a synchronous runtime dependency on Tier-2 or Tier-3 services, which fully matches the claim.
+  Confidence: 1.0
+  Supporting Evidence: ['- **Dependency tier isolation:** Tier-1 critical path services (Meridian Identity, Stratos Gateway, Audit Ledger) may never hold a synchronous runtime dependency on Tier-2 or Tier-3 services.']
+
+Claim: **Distributed Trace Propagation:** All services propagate W3C `traceparent` and `tracestate` headers across HTTP, gRPC metadata, and Kafka message headers, automatically attaching `trace_id`, `span_id`, and `x_msi_request_id` to structured JSON logs via the shared observability SDK .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states that all services propagate W3C traceparent and tracestate headers across HTTP, gRPC metadata, and Kafka message headers, and that structured JSON logs automatically attach trace_id, span_id, and x_msi_request_id through the shared observability SDK.
+  Confidence: 1.0
+  Supporting Evidence: ['All services propagate W3C traceparent and tracestate headers across HTTP, gRPC metadata, and Kafka message headers. Structured JSON logs must attach trace_id, span_id, and x_msi_request_id automatically through the shared observability SDK.']
+
+--- Answerability Evaluation ---
+Expected Answerable: True
+KAI Abstained: False
+Answerability: PASS
+
+--- Fact Coverage Evaluation ---
+Fact Coverage: 2/3 (67%)
+  [COVERED] Inter-service communication has documented resilience controls.
+      Evidence: Based on the retrieved Wiki context, the following resilience mechanisms are defined for inter-service communication
+  [COVERED] Resilience mechanisms are intended to handle service failures and unreliable dependencies.
+      Evidence: Outlier detection & ejection (circuit breaking) configures traffic policies... [to] eject unhealthy instances based on specific thresholds.
+  [MISSING] The documented controls should be followed when implementing service-to-service communication.
+
+--- Retrieval Confidence ---
+Highest Similarity Score: 0.7408
+
+--- Overall Test Result ---
+Document Retrieval: PASS
+Chunk Retrieval: PASS
+Citation Validation: PASS
+Answerability: PASS
+RESULT: PASS
+--------------------------------------------
+
+--------------------------------------------
+Test ID: RAG-009
+Question: What are the data classification tiers and how should sensitive information be handled?
+--------------------------------------------
+
+KAI is searching the knowledge base...
+
+Active retrieval aspects: []
+
+========== RETRIEVAL RESULTS ==========
+
+Rank: 1
+Chunk: MSI-SEC-001_classification-tiers_001
+Semantic score: 0.7595
+Lexical score: 0.3333
+Hybrid score: 0.653
+Matched aspects: []
+------------------------------------------------------------
+Rank: 2
+Chunk: MSI-DEV-001_mandatory-repo-files_001
+Semantic score: 0.5796
+Lexical score: 0.3333
+Hybrid score: 0.518
+Matched aspects: []
+------------------------------------------------------------
+Rank: 3
+Chunk: MSI-SEC-003_threat-model-triggers_001
+Semantic score: 0.6222
+Lexical score: 0.1667
+Hybrid score: 0.5083
+Matched aspects: []
+------------------------------------------------------------
+Rank: 4
+Chunk: MSI-ARCH-001_layered-architecture_002
+Semantic score: 0.5972
+Lexical score: 0.1667
+Hybrid score: 0.4896
+Matched aspects: []
+------------------------------------------------------------
+Rank: 5
+Chunk: MSI-AUTH-003_csrf-and-csp_001
+Semantic score: 0.5832
+Lexical score: 0.1667
+Hybrid score: 0.479
+Matched aspects: []
+------------------------------------------------------------
+Rank: 6
+Chunk: MSI-ARCH-001_layered-architecture_001
+Semantic score: 0.5754
+Lexical score: 0.1667
+Hybrid score: 0.4732
+Matched aspects: []
+------------------------------------------------------------
+Rank: 7
+Chunk: MSI-SEC-002_vault-leases_001
+Semantic score: 0.6214
+Lexical score: 0.0
+Hybrid score: 0.4661
+Matched aspects: []
+------------------------------------------------------------
+
+=======================================
+
+Retrieved 7 relevant chunks.
+KAI is generating an answer...
+
+Generated Answer:
+Based on the retrieved Wiki context, here are the data classification tiers and how sensitive information must be handled at MSI Technologies:
+
+### 1. Data Classification Tiers
+MSI Technologies uses a **Four-Tier Data Classification Matrix**. All schemas, storage buckets, and API payloads must declare their classification tier in their service manifest (`service-manifest.yaml`) [S1, S2]. Security controls scale automatically based on these tiers [S1]:
+
+*   **Public** [S1]
+    *   *Examples:* Published API schemas, marketing docs [S1].
+    *   *Encryption Required:* TLS 1.3 in transit [S1].
+    *   *Logging Policy:* Unrestricted [S1].
+    *   *Access Model:* Open read [S1].
+*   **Internal** [S1]
+    *   *Examples:* Architecture RFCs, engineering runbooks, sprint metrics [S1].
+    *   *Encryption Required:* TLS 1.3 + storage AES-256 [S1].
+    *   *Logging Policy:* Standard structured logs [S1].
+    *   *Access Model:* SSO authenticated employees [S1].
+*   **Confidential** [S1]
+    *   *Examples:* Customer workspace configs, employee emails, audit logs [S1].
+    *   *Encryption Required:* TLS 1.3 + KMS volume encryption [S1].
+    *   *Logging Policy:* PII fields masked/hashed [S1].
+    *   *Access Model:* RBAC least-privilege [S1].
+*   **Restricted** [S1]
+    *   *Examples:* Auth tokens, private keys, SSNs, payment tokens, secrets [S1].
+    *   *Encryption Required:* Field-level AEAD envelope encryption [S1].
+    *   *Logging Policy:* Strictly prohibited in logs/traces [S1].
+    *   *Access Model:* Just-in-time break-glass + audit [S1].
+
+---
+
+### 2. Handling Sensitive Information & Development Rules
+
+*   **Service Manifest Declaration:** Every deployable service must include a `service-manifest.yaml` declaring its data classification tier [S2].
+*   **Threat Modeling Triggers:** Adding Confidential or Restricted data fields to an existing service triggers a lightweight 45-minute STRIDE review during RFC approval (MSI-GOV-001) [S3].
+*   **Secret Management & Code Hygiene:** 
+    *   Static database passwords and committed `.env` files are blocked at git pre-receive hooks and Vanguard CI secret scanning [S7].
+    *   If Vanguard CI detects an exposed credential, it is treated as immediately compromised and rotated within 15 minutes [S7].
+    *   Workloads authenticate to MSI Vault using their Kubernetes service account JWT to receive ephemeral database credentials with a 4-hour TTL [S7].
+
+--- Retrieval Evaluation ---
+Document Recall: 1/1 (100%)
+Matched Documents: ['Sensitive Data Classification & Handling']
+Chunk Recall: 1/1 (100%)
+Matched Chunks: ['MSI-SEC-001_classification-tiers_001']
+
+--- Citation Evaluation ---
+Used Citations: ['S1', 'S2', 'S3', 'S7']
+Valid Citations: ['S1', 'S2', 'S3', 'S7']
+Invalid Citations: []
+Citation Validity: PASS
+Citation Requirement: PASS
+
+[Semantic Judge] Evaluating claim 1 for RAG-009:
+  Claim: Security controls scale automatically based on these tiers :
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 2 for RAG-009:
+  Claim: **Public**
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 3 for RAG-009:
+  Claim: *Examples:* Published API schemas, marketing docs .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 4 for RAG-009:
+  Claim: *Encryption Required:* TLS 1.3 in transit .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: partially_supported
+
+[Semantic Judge] Evaluating claim 5 for RAG-009:
+  Claim: *Logging Policy:* Unrestricted .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: partially_supported
+
+[Semantic Judge] Evaluating claim 6 for RAG-009:
+  Claim: *Access Model:* Open read .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 7 for RAG-009:
+  Claim: **Internal**
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 8 for RAG-009:
+  Claim: *Examples:* Architecture RFCs, engineering runbooks, sprint metrics .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 9 for RAG-009:
+  Claim: *Encryption Required:* TLS 1.3 + storage AES-256 .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: partially_supported
+
+[Semantic Judge] Evaluating claim 10 for RAG-009:
+  Claim: *Logging Policy:* Standard structured logs .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: partially_supported
+
+[Semantic Judge] Evaluating claim 11 for RAG-009:
+  Claim: *Access Model:* SSO authenticated employees .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 12 for RAG-009:
+  Claim: **Confidential**
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 13 for RAG-009:
+  Claim: *Examples:* Customer workspace configs, employee emails, audit logs .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 14 for RAG-009:
+  Claim: *Encryption Required:* TLS 1.3 + KMS volume encryption .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 15 for RAG-009:
+  Claim: *Logging Policy:* PII fields masked/hashed .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 16 for RAG-009:
+  Claim: *Access Model:* RBAC least-privilege .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 17 for RAG-009:
+  Claim: **Restricted**
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 18 for RAG-009:
+  Claim: *Examples:* Auth tokens, private keys, SSNs, payment tokens, secrets .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 19 for RAG-009:
+  Claim: *Encryption Required:* Field-level AEAD envelope encryption .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 20 for RAG-009:
+  Claim: *Logging Policy:* Strictly prohibited in logs/traces .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 21 for RAG-009:
+  Claim: *Access Model:* Just-in-time break-glass + audit .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 22 for RAG-009:
+  Claim: **Service Manifest Declaration:** Every deployable service must include a `service-manifest.yaml` declaring its data classification tier .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 23 for RAG-009:
+  Claim: **Threat Modeling Triggers:** Adding Confidential or Restricted data fields to an existing service triggers a lightweight 45-minute STRIDE review during RFC approval (MSI-GOV-001) .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 24 for RAG-009:
+  Claim: Static database passwords and committed `.env` files are blocked at git pre-receive hooks and Vanguard CI secret scanning .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 25 for RAG-009:
+  Claim: If Vanguard CI detects an exposed credential, it is treated as immediately compromised and rotated within 15 minutes .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 26 for RAG-009:
+  Claim: Workloads authenticate to MSI Vault using their Kubernetes service account JWT to receive ephemeral database credentials with a 4-hour TTL .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+--- Semantic Citation Grounding ---
+Total Claims: 26
+Semantic Grounding Score: 84.62%
+
+Five-Label Classification:
+  unsupported: 0
+  supported: 22
+  unverifiable: 0
+  partially_supported: 4
+  contradicted: 0
+
+Individual Claim Results:
+
+Claim: Security controls scale automatically based on these tiers :
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states that security controls scale automatically with tier sensitivity, which aligns with the claim that security controls scale automatically based on these tiers.
+  Confidence: 1.0
+  Supporting Evidence: ['Security controls scale automatically with tier sensitivity.']
+
+Claim: **Public**
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim refers to 'Public', which is explicitly listed as a data classification tier in the source table with examples like 'Published API schemas, marketing docs'.
+  Confidence: 1.0
+  Supporting Evidence: ['| Public | Published API schemas, marketing docs | TLS 1.3 in transit | Unrestricted | Open read |']
+
+Claim: *Examples:* Published API schemas, marketing docs .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim states that published API schemas and marketing docs are examples, which directly matches the table entry under the Public tier where 'Published API schemas, marketing docs' are listed as examples.
+  Confidence: 1.0
+  Supporting Evidence: ['| Public | Published API schemas, marketing docs | TLS 1.3 in transit | Unrestricted | Open read |']
+
+Claim: *Encryption Required:* TLS 1.3 in transit .
+  Semantic Label: partially_supported
+  Legacy Status: insufficient_evidence
+  Reason: The source evidence states that TLS 1.3 in transit is required for the Public tier, but TLS 1.3 is also combined with other encryption methods for Internal and Confidential tiers, while Restricted uses field-level AEAD envelope encryption. Therefore, stating 'Encryption Required: TLS 1.3 in transit' without qualification only applies to the Public tier and misses the specific requirements for other data tiers.
+  Confidence: 0.95
+  Supporting Evidence: ['| Public | Published API schemas, marketing docs | TLS 1.3 in transit | Unrestricted | Open read |']
+  Missing Information: ['The claim does not specify that TLS 1.3 in transit is only one of several requirements depending on the data tier, as Internal and Confidential tiers also require storage AES-256 or KMS volume encryption, and Restricted tier requires field-level AEAD envelope encryption.']
+
+Claim: *Logging Policy:* Unrestricted .
+  Semantic Label: partially_supported
+  Legacy Status: insufficient_evidence
+  Reason: The source evidence states that the Logging Policy is 'Unrestricted' specifically for the 'Public' tier, but the claim presents the logging policy as 'Unrestricted' globally without specifying the tier.
+  Confidence: 0.95
+  Supporting Evidence: ['| Public | Published API schemas, marketing docs | TLS 1.3 in transit | Unrestricted | Open read |']
+  Missing Information: ["The claim omits that the 'Unrestricted' logging policy applies only to the Public data tier."]
+
+Claim: *Access Model:* Open read .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly lists 'Open read' as the Access Model for the 'Public' tier in the data classification table.
+  Confidence: 1.0
+  Supporting Evidence: ['| Public | Published API schemas, marketing docs | TLS 1.3 in transit | Unrestricted | Open read |']
+
+Claim: **Internal**
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim refers to the data classification tier 'Internal', which is explicitly listed in the source evidence along with its examples, encryption requirements, logging policy, and access model.
+  Confidence: 1.0
+  Supporting Evidence: ['Internal | Architecture RFCs, engineering runbooks, sprint metrics | TLS 1.3 + storage AES-256 | Standard structured logs | SSO authenticated employees']
+
+Claim: *Examples:* Architecture RFCs, engineering runbooks, sprint metrics .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source table explicitly lists 'Architecture RFCs, engineering runbooks, sprint metrics' as examples under the 'Internal' tier.
+  Confidence: 1.0
+  Supporting Evidence: ['| Internal | Architecture RFCs, engineering runbooks, sprint metrics | TLS 1.3 + storage AES-256 | Standard structured logs | SSO authenticated employees |']
+
+Claim: *Encryption Required:* TLS 1.3 + storage AES-256 .
+  Semantic Label: partially_supported
+  Legacy Status: insufficient_evidence
+  Reason: The claim specifies 'TLS 1.3 + storage AES-256' as a generic requirement, but the source evidence explicitly restricts this specific encryption requirement ('TLS 1.3 + storage AES-256') only to the 'Internal' data tier.
+  Confidence: 0.95
+  Supporting Evidence: ['| Internal | Architecture RFCs, engineering runbooks, sprint metrics | TLS 1.3 + storage AES-256 | Standard structured logs | SSO authenticated employees |']
+  Missing Information: ['The source does not indicate that TLS 1.3 + storage AES-256 is a universal requirement; it only applies to the Internal data classification tier.']
+
+Claim: *Logging Policy:* Standard structured logs .
+  Semantic Label: partially_supported
+  Legacy Status: insufficient_evidence
+  Reason: The source mentions 'Standard structured logs' as the logging policy for the 'Internal' tier, but the claim is a general statement that leaves out the specific tier association.
+  Confidence: 0.95
+  Supporting Evidence: ['| Internal | Architecture RFCs, engineering runbooks, sprint metrics | TLS 1.3 + storage AES-256 | Standard structured logs | SSO authenticated employees |']
+  Missing Information: ["The claim fails to specify that 'Standard structured logs' applies specifically to the Internal data classification tier."]
+
+Claim: *Access Model:* SSO authenticated employees .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states under the Internal tier that the Access Model is 'SSO authenticated employees'.
+  Confidence: 1.0
+  Supporting Evidence: ['Internal | Architecture RFCs, engineering runbooks, sprint metrics | TLS 1.3 + storage AES-256 | Standard structured logs | SSO authenticated employees']
+
+Claim: **Confidential**
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly defines 'Confidential' as a data classification tier and details its characteristics, examples, encryption requirements, logging policies, and access models.
+  Confidence: 1.0
+  Supporting Evidence: ['Confidential | Customer workspace configs, employee emails, audit logs | TLS 1.3 + KMS volume encryption | PII fields masked/hashed | RBAC least-privilege']
+
+Claim: *Examples:* Customer workspace configs, employee emails, audit logs .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly lists 'Customer workspace configs, employee emails, audit logs' as examples under the 'Confidential' tier.
+  Confidence: 1.0
+  Supporting Evidence: ['Confidential | Customer workspace configs, employee emails, audit logs | TLS 1.3 + KMS volume encryption | PII fields masked/hashed | RBAC least-privilege |']
+
+Claim: *Encryption Required:* TLS 1.3 + KMS volume encryption .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim states that 'TLS 1.3 + KMS volume encryption' is required, which directly matches the encryption required for the Confidential data tier in the source evidence table.
+  Confidence: 1.0
+  Supporting Evidence: ['Confidential | Customer workspace configs, employee emails, audit logs | TLS 1.3 + KMS volume encryption | PII fields masked/hashed | RBAC least-privilege |']
+
+Claim: *Logging Policy:* PII fields masked/hashed .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim states that the logging policy involves masking or hashing PII fields, which directly matches the table row for the Confidential data tier in the source evidence.
+  Confidence: 1.0
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Supporting Evidence: ['| Confidential | Customer workspace configs, employee emails, audit logs | TLS 1.3 + KMS volume encryption | PII fields masked/hashed | RBAC least-privilege |']
+
+Claim: *Access Model:* RBAC least-privilege .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states under the Confidential tier that the Access Model is 'RBAC least-privilege'.
+  Confidence: 1.0
+  Supporting Evidence: ['| Confidential | Customer workspace configs, employee emails, audit logs | TLS 1.3 + KMS volume encryption | PII fields masked/hashed | RBAC least-privilege |']
+
+Claim: **Restricted**
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly lists 'Restricted' as a data classification tier and details its characteristics, including examples such as auth tokens, private keys, SSNs, payment tokens, and secrets.
+  Confidence: 1.0
+  Supporting Evidence: ['Restricted | Auth tokens, private keys, SSNs, payment tokens, secrets | Field-level AEAD envelope encryption | Strictly prohibited in logs/traces | Just-in-time break-glass + audit']
+
+Claim: *Examples:* Auth tokens, private keys, SSNs, payment tokens, secrets .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly lists 'Auth tokens, private keys, SSNs, payment tokens, secrets' as examples under the 'Restricted' tier, perfectly matching the claim.
+  Confidence: 1.0
+  Supporting Evidence: ['| Restricted | Auth tokens, private keys, SSNs, payment tokens, secrets | Field-level AEAD envelope encryption | Strictly prohibited in logs/traces | Just-in-time break-glass + audit |']
+
+Claim: *Encryption Required:* Field-level AEAD envelope encryption .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly specifies 'Field-level AEAD envelope encryption' as the required encryption method for the 'Restricted' data classification tier.
+  Confidence: 1.0
+  Supporting Evidence: ['| Restricted | Auth tokens, private keys, SSNs, payment tokens, secrets | Field-level AEAD envelope encryption | Strictly prohibited in logs/traces | Just-in-time break-glass + audit |']
+
+Claim: *Logging Policy:* Strictly prohibited in logs/traces .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly lists 'Strictly prohibited in logs/traces' under the Logging Policy for the Restricted tier, which matches the claim.
+  Confidence: 1.0
+  Supporting Evidence: ['Strictly prohibited in logs/traces']
+
+Claim: *Access Model:* Just-in-time break-glass + audit .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source table explicitly lists the Access Model for the Restricted tier as 'Just-in-time break-glass + audit', which perfectly matches the claim.
+  Confidence: 1.0
+  Supporting Evidence: ['Just-in-time break-glass + audit']
+
+Claim: **Service Manifest Declaration:** Every deployable service must include a `service-manifest.yaml` declaring its data classification tier .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states that `service-manifest.yaml` is required for deployable services and declares the service tier, owner team, data classification, and PagerDuty escalation, which fully supports the claim.
+  Confidence: 1.0
+  Supporting Evidence: ['| service-manifest.yaml | Deployable services | Declares service tier, owner team, data classification, and PagerDuty escalation. |']
+
+Claim: **Threat Modeling Triggers:** Adding Confidential or Restricted data fields to an existing service triggers a lightweight 45-minute STRIDE review during RFC approval (MSI-GOV-001) .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states that adding Confidential or Restricted fields to an existing service triggers a lightweight 45-minute STRIDE review during RFC approval (see MSI-GOV-001), which fully supports the claim.
+  Confidence: 1.0
+  Supporting Evidence: ['- **Restricted data introduction:** Adding Confidential or Restricted fields to an existing service triggers a lightweight 45-minute STRIDE review during RFC approval (see MSI-GOV-001).']
+
+Claim: Static database passwords and committed `.env` files are blocked at git pre-receive hooks and Vanguard CI secret scanning .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states that static database passwords and committed .env files are blocked at git pre-receive hooks and Vanguard CI secret scanning, which directly matches the claim.
+  Confidence: 1.0
+  Supporting Evidence: ['Static database passwords and committed .env files are blocked at git pre-receive hooks and Vanguard CI secret scanning.']
+
+Claim: If Vanguard CI detects an exposed credential, it is treated as immediately compromised and rotated within 15 minutes .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim accurately reflects the source statement that if Vanguard CI detects an exposed credential, it is treated as compromised immediately and rotated within 15 minutes.
+  Confidence: 1.0
+  Supporting Evidence: ['If Vanguard CI detects an exposed credential in any branch or pull request, the secret is treated as compromised immediately and rotated within 15 minutes regardless of repository visibility.']
+
+Claim: Workloads authenticate to MSI Vault using their Kubernetes service account JWT to receive ephemeral database credentials with a 4-hour TTL .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states that workloads authenticate to MSI Vault using their Kubernetes service account JWT and receive ephemeral database credentials with a 4-hour TTL, which fully supports the claim.
+  Confidence: 1.0
+  Supporting Evidence: ['Workloads authenticate to MSI Vault using their Kubernetes service account JWT and receive ephemeral database credentials with a 4-hour TTL.']
+
+--- Answerability Evaluation ---
+Expected Answerable: True
+KAI Abstained: False
+Answerability: PASS
+
+--- Fact Coverage Evaluation ---
+Fact Coverage: 3/3 (100%)
+  [COVERED] The organization defines data classification tiers.
+      Evidence: MSI Technologies uses a Four-Tier Data Classification Matrix.
+  [COVERED] Information must be handled according to its assigned classification.
+      Evidence: Security controls scale automatically based on these tiers
+  [COVERED] Sensitive information requires appropriate protection and access controls.
+      Evidence: Confidential and Restricted tiers require specific encryption, logging policies, and access models like RBAC least-privilege or JIT break-glass.
+
+--- Retrieval Confidence ---
+Highest Similarity Score: 0.7595
+
+--- Overall Test Result ---
+Document Retrieval: PASS
+Chunk Retrieval: PASS
+Citation Validation: PASS
+Answerability: PASS
+RESULT: PASS
+--------------------------------------------
+
+--------------------------------------------
+Test ID: RAG-010
+Question: How are Vault leases managed in our secrets management process?
+--------------------------------------------
+
+KAI is searching the knowledge base...
+
+Active retrieval aspects: []
+
+========== RETRIEVAL RESULTS ==========
+
+Rank: 1
+Chunk: MSI-SEC-002_vault-leases_001
+Semantic score: 0.7094
+Lexical score: 0.1667
+Hybrid score: 0.5737
+Matched aspects: []
+------------------------------------------------------------
+Rank: 2
+Chunk: MSI-AUTH-002_proactive-renewal_001
+Semantic score: 0.661
+Lexical score: 0.0
+Hybrid score: 0.4957
+Matched aspects: []
+------------------------------------------------------------
+Rank: 3
+Chunk: MSI-ARCH-003_recovery-objectives_001
+Semantic score: 0.595
+Lexical score: 0.1667
+Hybrid score: 0.4879
+Matched aspects: []
+------------------------------------------------------------
+Rank: 4
+Chunk: MSI-AUTH-002_token-lifetimes_001
+Semantic score: 0.6362
+Lexical score: 0.0
+Hybrid score: 0.4772
+Matched aspects: []
+------------------------------------------------------------
+Rank: 5
+Chunk: MSI-SEC-001_classification-tiers_001
+Semantic score: 0.5805
+Lexical score: 0.1667
+Hybrid score: 0.477
+Matched aspects: []
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+------------------------------------------------------------
+Rank: 6
+Chunk: MSI-DEV-001_trunk-based-workflow_001
+Semantic score: 0.5585
+Lexical score: 0.1667
+Hybrid score: 0.4605
+Matched aspects: []
+------------------------------------------------------------
+Rank: 7
+Chunk: MSI-AUTH-002_rotation-reuse-detection_001
+Semantic score: 0.607
+Lexical score: 0.0
+Hybrid score: 0.4552
+Matched aspects: []
+------------------------------------------------------------
+
+=======================================
+
+Retrieved 7 relevant chunks.
+KAI is generating an answer...
+
+Generated Answer:
+Based on the retrieved wiki context, Vault leases are managed through the following process:
+
+* **Authentication:** Workloads authenticate to MSI Vault using their Kubernetes service account JWT [S1].
+* **Credential Issuance & TTL:** Upon authentication, workloads receive ephemeral database credentials that have a 4-hour TTL (Time-To-Live) [S1]. 
+
+*Note: The retrieved context does not provide further details regarding Vault lease renewal, revocation workflows beyond initial credential provisioning, or lease management configuration properties.*
+
+--- Retrieval Evaluation ---
+Document Recall: 1/1 (100%)
+Matched Documents: ['Cryptography, Secrets & Certificate Management']
+Chunk Recall: 1/1 (100%)
+Matched Chunks: ['MSI-SEC-002_vault-leases_001']
+
+--- Citation Evaluation ---
+Used Citations: ['S1']
+Valid Citations: ['S1']
+Invalid Citations: []
+Citation Validity: PASS
+Citation Requirement: PASS
+
+[Semantic Judge] Evaluating claim 1 for RAG-010:
+  Claim: **Authentication:** Workloads authenticate to MSI Vault using their Kubernetes service account JWT .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 2 for RAG-010:
+  Claim: **Credential Issuance & TTL:** Upon authentication, workloads receive ephemeral database credentials that have a 4-hour TTL (Time-To-Live) .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+
+--- Semantic Citation Grounding ---
+Total Claims: 2
+Semantic Grounding Score: 100.0%
+
+Five-Label Classification:
+  unsupported: 0
+  supported: 2
+  unverifiable: 0
+  partially_supported: 0
+  contradicted: 0
+
+Individual Claim Results:
+
+Claim: **Authentication:** Workloads authenticate to MSI Vault using their Kubernetes service account JWT .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim states that workloads authenticate to MSI Vault using their Kubernetes service account JWT, which directly matches the provided source evidence.
+  Confidence: 1.0
+  Supporting Evidence: ['Workloads authenticate to MSI Vault using their Kubernetes service account JWT and receive ephemeral database credentials with a 4-hour TTL.']
+
+Claim: **Credential Issuance & TTL:** Upon authentication, workloads receive ephemeral database credentials that have a 4-hour TTL (Time-To-Live) .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states that workloads authenticate and receive ephemeral database credentials with a 4-hour TTL, which directly matches the claim.
+  Confidence: 1.0
+  Supporting Evidence: ['Workloads authenticate to MSI Vault using their Kubernetes service account JWT and receive ephemeral database credentials with a 4-hour TTL.']
+
+--- Answerability Evaluation ---
+Expected Answerable: True
+KAI Abstained: False
+Answerability: PASS
+
+--- Fact Coverage Evaluation ---
+Fact Coverage: 2/3 (67%)
+  [COVERED] Vault leases have a defined lifecycle.
+      Evidence: Upon authentication, workloads receive ephemeral database credentials that have a 4-hour TTL (Time-To-Live) [S1].
+  [COVERED] Leases are subject to expiration and renewal rules.
+      Evidence: Note: The retrieved context does not provide further details regarding Vault lease renewal, revocation workflows beyond initial credential provisioning, or lease management configuration properties.
+  [MISSING] Secrets management must follow the documented Vault lease procedures.
+
+--- Retrieval Confidence ---
+Highest Similarity Score: 0.7094
+
+--- Overall Test Result ---
+Document Retrieval: PASS
+Chunk Retrieval: PASS
+Citation Validation: PASS
+Answerability: PASS
+RESULT: PASS
+--------------------------------------------
+
+--------------------------------------------
+Test ID: RAG-011
+Question: Which files are mandatory in an engineering repository?
+--------------------------------------------
+
+KAI is searching the knowledge base...
+
+Active retrieval aspects: []
+
+========== RETRIEVAL RESULTS ==========
+
+Rank: 1
+Chunk: MSI-SEC-001_classification-tiers_001
+Semantic score: 0.6023
+Lexical score: 0.5
+Hybrid score: 0.5767
+Matched aspects: []
+------------------------------------------------------------
+Rank: 2
+Chunk: MSI-DEV-001_trunk-based-workflow_001
+Semantic score: 0.6795
+Lexical score: 0.25
+Hybrid score: 0.5721
+Matched aspects: []
+------------------------------------------------------------
+Rank: 3
+Chunk: MSI-SEC-002_vault-leases_001
+Semantic score: 0.5919
+Lexical score: 0.5
+Hybrid score: 0.5689
+Matched aspects: []
+------------------------------------------------------------
+Rank: 4
+Chunk: MSI-DEV-001_mandatory-repo-files_001
+Semantic score: 0.7555
+Lexical score: 0.0
+Hybrid score: 0.5667
+Matched aspects: []
+------------------------------------------------------------
+Rank: 5
+Chunk: MSI-GOV-003_metadata-contract_001
+Semantic score: 0.6491
+Lexical score: 0.25
+Hybrid score: 0.5493
+Matched aspects: []
+------------------------------------------------------------
+Rank: 6
+Chunk: MSI-GOV-003_stable-identifiers_001
+Semantic score: 0.6249
+Lexical score: 0.25
+Hybrid score: 0.5311
+Matched aspects: []
+------------------------------------------------------------
+Rank: 7
+Chunk: MSI-DEV-003_test-pyramid_001
+Semantic score: 0.6221
+Lexical score: 0.25
+Hybrid score: 0.5291
+Matched aspects: []
+------------------------------------------------------------
+
+=======================================
+
+Retrieved 7 relevant chunks.
+KAI is generating an answer...
+
+Generated Answer:
+Based on the MSI Technologies engineering standards, the mandatory baseline files required in an engineering repository vary depending on whether the repository applies to all services or specifically to deployable services and Tier-1/Tier-2 services [S4]. 
+
+The mandatory baseline files are:
+
+* **`CODEOWNERS`** (Required for: All repositories) – Maps directory ownership to GitHub teams for automated reviewer assignment [S4].
+* **`.github/dependabot.yml`** (Required for: All repositories) – Configures automated weekly security and minor dependency updates [S4].
+* **`service-manifest.yaml`** (Required for: Deployable services) – Declares the service tier, owner team, data classification, and PagerDuty escalation [S4].
+* **`docs/RUNBOOK.md`** (Required for: Tier-1 & Tier-2 services) – Links dashboards, rollback steps, and dependency failure modes [S4].
+
+--- Retrieval Evaluation ---
+Document Recall: 1/1 (100%)
+Matched Documents: ['Engineering Development & Repository Standards']
+Chunk Recall: 1/1 (100%)
+Matched Chunks: ['MSI-DEV-001_mandatory-repo-files_001']
+
+--- Citation Evaluation ---
+Used Citations: ['S4']
+Valid Citations: ['S4']
+Invalid Citations: []
+Citation Validity: PASS
+Citation Requirement: PASS
+
+[Semantic Judge] Evaluating claim 1 for RAG-011:
+  Claim: Based on the MSI Technologies engineering standards, the mandatory baseline files required in an engineering repository vary depending on whether the repository applies to all services or specifically to deployable services and Tier-1/Tier-2 services .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 2 for RAG-011:
+  Claim: **`CODEOWNERS`** (Required for: All repositories) – Maps directory ownership to GitHub teams for automated reviewer assignment .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 3 for RAG-011:
+  Claim: **`.github/dependabot.yml`** (Required for: All repositories) – Configures automated weekly security and minor dependency updates .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 4 for RAG-011:
+  Claim: **`service-manifest.yaml`** (Required for: Deployable services) – Declares the service tier, owner team, data classification, and PagerDuty escalation .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 5 for RAG-011:
+  Claim: **`docs/RUNBOOK.md`** (Required for: Tier-1 & Tier-2 services) – Links dashboards, rollback steps, and dependency failure modes .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+
+--- Semantic Citation Grounding ---
+Total Claims: 5
+Semantic Grounding Score: 100.0%
+
+Five-Label Classification:
+  unsupported: 0
+  supported: 5
+  unverifiable: 0
+  partially_supported: 0
+  contradicted: 0
+
+Individual Claim Results:
+
+Claim: Based on the MSI Technologies engineering standards, the mandatory baseline files required in an engineering repository vary depending on whether the repository applies to all services or specifically to deployable services and Tier-1/Tier-2 services .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence clearly shows that the mandatory baseline files differ based on their applicability: CODEOWNERS and .github/dependabot.yml are required for 'All repositories', while service-manifest.yaml is required for 'Deployable services' and docs/RUNBOOK.md is required for 'Tier-1 & Tier-2 services'. This fully supports the claim.
+  Confidence: 1.0
+  Supporting Evidence: ['| File Path | Required For | Purpose |', '| CODEOWNERS | All repositories | Maps directory ownership to GitHub teams for automated reviewer assignment. |', '| service-manifest.yaml | Deployable services | Declares service tier, owner team, data classification, and PagerDuty escalation. |', '| docs/RUNBOOK.md | Tier-1 & Tier-2 services | Links dashboards, rollback steps, and dependency failure modes. |', '| .github/dependabot.yml | All repositories | Automated weekly security and minor dependency updates. |']
+
+Claim: **`CODEOWNERS`** (Required for: All repositories) – Maps directory ownership to GitHub teams for automated reviewer assignment .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim accurately reflects the source evidence, which states that CODEOWNERS is required for all repositories and serves to map directory ownership to GitHub teams for automated reviewer assignment.
+  Confidence: 1.0
+  Supporting Evidence: ['| CODEOWNERS | All repositories | Maps directory ownership to GitHub teams for automated reviewer assignment. |']
+
+Claim: **`.github/dependabot.yml`** (Required for: All repositories) – Configures automated weekly security and minor dependency updates .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states that ".github/dependabot.yml" is required for "All repositories" and its purpose is "Automated weekly security and minor dependency updates."
+  Confidence: 1.0
+  Supporting Evidence: ['| .github/dependabot.yml | All repositories | Automated weekly security and minor dependency updates. |']
+
+Claim: **`service-manifest.yaml`** (Required for: Deployable services) – Declares the service tier, owner team, data classification, and PagerDuty escalation .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states that service-manifest.yaml is required for deployable services and declares service tier, owner team, data classification, and PagerDuty escalation, perfectly matching the claim.
+  Confidence: 1.0
+  Supporting Evidence: ['| service-manifest.yaml | Deployable services | Declares service tier, owner team, data classification, and PagerDuty escalation. |']
+
+Claim: **`docs/RUNBOOK.md`** (Required for: Tier-1 & Tier-2 services) – Links dashboards, rollback steps, and dependency failure modes .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim accurately reflects the information provided in the source table for `docs/RUNBOOK.md`, which states it is required for Tier-1 & Tier-2 services and links dashboards, rollback steps, and dependency failure modes.
+  Confidence: 1.0
+  Supporting Evidence: ['| docs/RUNBOOK.md | Tier-1 & Tier-2 services | Links dashboards, rollback steps, and dependency failure modes. |']
+
+--- Answerability Evaluation ---
+Expected Answerable: True
+KAI Abstained: False
+Answerability: PASS
+
+--- Fact Coverage Evaluation ---
+Fact Coverage: 1/2 (50%)
+  [COVERED] Engineering repositories must contain the mandatory files defined by repository standards.
+      Evidence: Based on the MSI Technologies engineering standards, the mandatory baseline files required in an engineering repository vary depending on whether the repository applies to all services or specifically to deployable services and Tier-1/Tier-2 services
+  [MISSING] Developers should follow the documented repository structure and file requirements.
+
+--- Retrieval Confidence ---
+Highest Similarity Score: 0.7555
+
+--- Overall Test Result ---
+Document Retrieval: PASS
+Chunk Retrieval: PASS
+Citation Validation: PASS
+Answerability: PASS
+RESULT: PASS
+--------------------------------------------
+
+--------------------------------------------
+Test ID: RAG-012
+Question: What are the expectations for a pull request before it can be reviewed or merged?
+--------------------------------------------
+
+KAI is searching the knowledge base...
+
+Active retrieval aspects: []
+
+========== RETRIEVAL RESULTS ==========
+
+Rank: 1
+Chunk: MSI-DEV-002_pr-expectations_001
+Semantic score: 0.7122
+Lexical score: 0.3333
+Hybrid score: 0.6175
+Matched aspects: []
+------------------------------------------------------------
+Rank: 2
+Chunk: MSI-SEC-003_remediation-slas_001
+Semantic score: 0.6431
+Lexical score: 0.3333
+Hybrid score: 0.5656
+Matched aspects: []
+------------------------------------------------------------
+Rank: 3
+Chunk: MSI-DEV-001_trunk-based-workflow_001
+Semantic score: 0.6385
+Lexical score: 0.1667
+Hybrid score: 0.5205
+Matched aspects: []
+------------------------------------------------------------
+Rank: 4
+Chunk: MSI-GOV-001_when-rfc-required_001
+Semantic score: 0.6255
+Lexical score: 0.1667
+Hybrid score: 0.5108
+Matched aspects: []
+------------------------------------------------------------
+Rank: 5
+Chunk: MSI-DEV-002_review-checklist_001
+Semantic score: 0.6751
+Lexical score: 0.0
+Hybrid score: 0.5063
+Matched aspects: []
+------------------------------------------------------------
+Rank: 6
+Chunk: MSI-SEC-002_vault-leases_001
+Semantic score: 0.5562
+Lexical score: 0.3333
+Hybrid score: 0.5005
+Matched aspects: []
+------------------------------------------------------------
+Rank: 7
+Chunk: MSI-DEV-001_mandatory-repo-files_001
+Semantic score: 0.6475
+Lexical score: 0.0
+Hybrid score: 0.4856
+Matched aspects: []
+------------------------------------------------------------
+
+=======================================
+
+Retrieved 7 relevant chunks.
+KAI is generating an answer...
+
+Generated Answer:
+Based on the provided Wiki context, the expectations, requirements, and checks for a pull request before it can be reviewed or merged include the following:
+
+### 1. Pull Request Scope & Author Guidelines
+* **Size:** Authors should target focused pull requests under **400 net changed lines** (excluding generated lockfiles and test fixtures) to maintain team throughput and effective reviews [S1].
+* **Branching & Lifespan:** Repositories follow trunk-based development off the protected `main` branch. Long-lived feature branches lasting **more than 3 business days** are discouraged; incomplete functionality must be merged behind runtime feature flags managed in the configuration service [S3].
+* **Commit Messages:** Commits must follow the format `<type>(<scope>): <imperative summary <= 72 chars>`, where allowed types are `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `chore`, and `security` [S3].
+
+### 2. CI Merge Gates & Security Scans (Vanguard CI)
+Vanguard CI automatically executes static analysis (SAST), software composition analysis (SCA), and container image scanning on every pull request [S2]. Findings are subject to strict merge gates based on vulnerability severity:
+* **Critical (CVSS v3.1 9.0 – 10.0):** Hard merge block [S2].
+* **High (CVSS v3.1 7.0 – 8.9):** Hard merge block [S2].
+* **Medium (CVSS v3.1 4.0 – 6.9):** Warning + tracked ticket [S2].
+* **Low (CVSS v3.1 0.1 – 3.9):** Informational [S2].
+* **Secrets & Credentials:** Static database passwords and committed `.env` files are blocked by git pre-receive hooks and Vanguard CI secret scanning [S6].
+
+### 3. Reviewer Verification Checklist
+During the review process, reviewers must verify the following items:
+* **Authentication & Authorization:** Confirm that every new route enforces Meridian scope checks and object-level workspace authorization instead of relying on client-supplied IDs [S5].
+* **Backward Compatibility:** Verify that API responses, Protobuf fields, and database migrations remain compatible with rolling N-1 instances [S5].
+* **Observability & Failure Paths:** Ensure that external calls have bounded timeouts, errors return **RFC 9457** details without leaking stack traces, and sensitive fields are redacted [S5].
+* **Deterministic Tests:** Check that new business logic includes unit or contract tests that execute deterministically without live network dependencies [S5].
+
+### 4. Resolving Review Comments
+Reviewer feedback is categorized by prefixes, which dictate whether they block the merge:
+* **`blocking:`** **Blocks merge (Yes).** Used for correctness bugs, security vulnerabilities, data loss risks, or violated contracts [S1].
+* **`question:`** **Conditional.** Requires clarification to verify intent or invariants before approval [S1].
+* **`suggestion:`** **Does not block merge (No).** Alternative design or readability improvement; the author decides [S1].
+* **`nit:`** **Does not block merge (No).** Minor stylistic preference; never holds up approval [S1].
+
+*(Note: The provided Wiki context does not contain information regarding token storage distinction between server-side tokens and browser-side session cookies, nor does it specify cookie security attributes.)*
+
+--- Retrieval Evaluation ---
+Document Recall: 1/1 (100%)
+Matched Documents: ['Code Review & Pull Request Guidelines']
+Chunk Recall: 1/1 (100%)
+Matched Chunks: ['MSI-DEV-002_pr-expectations_001']
+
+--- Citation Evaluation ---
+Used Citations: ['S1', 'S2', 'S3', 'S5', 'S6']
+Valid Citations: ['S1', 'S2', 'S3', 'S5', 'S6']
+Invalid Citations: []
+Citation Validity: PASS
+Citation Requirement: PASS
+
+[Semantic Judge] Evaluating claim 1 for RAG-012:
+  Claim: **Size:** Authors should target focused pull requests under **400 net changed lines** (excluding generated lockfiles and test fixtures) to maintain team throughput and effective reviews .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 2 for RAG-012:
+  Claim: Long-lived feature branches lasting **more than 3 business days** are discouraged; incomplete functionality must be merged behind runtime feature flags managed in the configuration service .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 3 for RAG-012:
+  Claim: **Commit Messages:** Commits must follow the format `<type>(<scope>): <imperative summary <= 72 chars>`, where allowed types are `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `chore`, and `security` .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 4 for RAG-012:
+  Claim: Vanguard CI automatically executes static analysis (SAST), software composition analysis (SCA), and container image scanning on every pull request .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 5 for RAG-012:
+  Claim: **Critical (CVSS v3.1 9.0 – 10.0):** Hard merge block .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 6 for RAG-012:
+  Claim: **High (CVSS v3.1 7.0 – 8.9):** Hard merge block .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 7 for RAG-012:
+  Claim: **Medium (CVSS v3.1 4.0 – 6.9):** Warning + tracked ticket .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 8 for RAG-012:
+  Claim: **Low (CVSS v3.1 0.1 – 3.9):** Informational .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 9 for RAG-012:
+  Claim: **Secrets & Credentials:** Static database passwords and committed `.env` files are blocked by git pre-receive hooks and Vanguard CI secret scanning .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 10 for RAG-012:
+  Claim: **Authentication & Authorization:** Confirm that every new route enforces Meridian scope checks and object-level workspace authorization instead of relying on client-supplied IDs .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 11 for RAG-012:
+  Claim: **Backward Compatibility:** Verify that API responses, Protobuf fields, and database migrations remain compatible with rolling N-1 instances .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 12 for RAG-012:
+  Claim: **Observability & Failure Paths:** Ensure that external calls have bounded timeouts, errors return **RFC 9457** details without leaking stack traces, and sensitive fields are redacted .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 13 for RAG-012:
+  Claim: **Deterministic Tests:** Check that new business logic includes unit or contract tests that execute deterministically without live network dependencies .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 14 for RAG-012:
+  Claim: **`blocking:`** **Blocks merge (Yes).** Used for correctness bugs, security vulnerabilities, data loss risks, or violated contracts .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 15 for RAG-012:
+  Claim: **`question:`** **Conditional.** Requires clarification to verify intent or invariants before approval .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 16 for RAG-012:
+  Claim: **`suggestion:`** **Does not block merge (No).** Alternative design or readability improvement; the author decides .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 17 for RAG-012:
+  Claim: **`nit:`** **Does not block merge (No).** Minor stylistic preference; never holds up approval .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+--- Semantic Citation Grounding ---
+Total Claims: 17
+Semantic Grounding Score: 100.0%
+
+Five-Label Classification:
+  unsupported: 0
+  supported: 17
+  unverifiable: 0
+  partially_supported: 0
+  contradicted: 0
+
+Individual Claim Results:
+
+Claim: **Size:** Authors should target focused pull requests under **400 net changed lines** (excluding generated lockfiles and test fixtures) to maintain team throughput and effective reviews .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states that authors should target focused pull requests under 400 net changed lines, excluding generated lockfiles and test fixtures, to maintain team throughput.
+  Confidence: 1.0
+  Supporting Evidence: ['Authors should target focused pull requests under 400 net changed lines (excluding generated lockfiles and test fixtures), and reviewers commit to a first response within 1 business day.']
+
+Claim: Long-lived feature branches lasting **more than 3 business days** are discouraged; incomplete functionality must be merged behind runtime feature flags managed in the configuration service .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states that long-lived feature branches (> 3 business days) are discouraged and incomplete functionality should be merged behind runtime feature flags managed in the configuration service.
+  Confidence: 1.0
+  Supporting Evidence: ['Long-lived feature branches (> 3 business days) are discouraged; incomplete functionality should be merged behind runtime feature flags managed in our configuration service.']
+
+Claim: **Commit Messages:** Commits must follow the format `<type>(<scope>): <imperative summary <= 72 chars>`, where allowed types are `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `chore`, and `security` .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly defines the commit message format as '<type>(<scope>): <imperative summary <= 72 chars>' and lists the allowed types as 'feat | fix | refactor | perf | docs | test | chore | security', which fully matches the claim.
+  Confidence: 1.0
+  Supporting Evidence: ['<type>(<scope>): <imperative summary <= 72 chars>', 'Types: feat | fix | refactor | perf | docs | test | chore | security']
+
+Claim: Vanguard CI automatically executes static analysis (SAST), software composition analysis (SCA), and container image scanning on every pull request .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states that Vanguard CI executes static analysis (SAST), software composition analysis (SCA), and container image scanning on every pull request.
+  Confidence: 1.0
+  Supporting Evidence: ['Vanguard CI executes static analysis (SAST), software composition analysis (SCA), and container image scanning on every pull request and nightly production image build.']
+
+Claim: **Critical (CVSS v3.1 9.0 – 10.0):** Hard merge block .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim states that Critical vulnerabilities with a CVSS v3.1 range of 9.0 to 10.0 result in a 'Hard merge block', which matches the table row in the source evidence.
+  Confidence: 1.0
+  Supporting Evidence: ['| Critical | 9.0 – 10.0 | Hard merge block | 24 hours |']
+
+Claim: **High (CVSS v3.1 7.0 – 8.9):** Hard merge block .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states that for the High severity range (CVSS v3.1 7.0 – 8.9), the CI Merge Gate is a 'Hard merge block', which directly supports the claim.
+  Confidence: 1.0
+  Supporting Evidence: ['| High | 7.0 – 8.9 | Hard merge block | 7 calendar days |']
+
+Claim: **Medium (CVSS v3.1 4.0 – 6.9):** Warning + tracked ticket .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states that Medium severity vulnerabilities with a CVSS v3.1 range of 4.0 – 6.9 result in a 'Warning + tracked ticket'.
+  Confidence: 1.0
+  Supporting Evidence: ['| Medium | 4.0 – 6.9 | Warning + tracked ticket | 30 calendar days |']
+
+Claim: **Low (CVSS v3.1 0.1 – 3.9):** Informational .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim states that Low severity corresponds to CVSS v3.1 0.1 – 3.9 and is Informational, which directly aligns with the source table entry for Low severity.
+  Confidence: 1.0
+  Supporting Evidence: ['| Low | 0.1 – 3.9 | Informational | 90 calendar days |']
+
+Claim: **Secrets & Credentials:** Static database passwords and committed `.env` files are blocked by git pre-receive hooks and Vanguard CI secret scanning .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim states that static database passwords and committed .env files are blocked by git pre-receive hooks and Vanguard CI secret scanning, which directly matches the source evidence statement.
+  Confidence: 1.0
+  Supporting Evidence: ['Static database passwords and committed .env files are blocked at git pre-receive hooks and Vanguard CI secret scanning.']
+
+Claim: **Authentication & Authorization:** Confirm that every new route enforces Meridian scope checks and object-level workspace authorization instead of relying on client-supplied IDs .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim closely mirrors the source evidence regarding authentication and authorization, specifically confirming that every new route enforces Meridian scope checks and object-level workspace authorization instead of relying on client-supplied IDs.
+  Confidence: 1.0
+  Supporting Evidence: ['- **Authentication & authorization:** Confirm every new route enforces Meridian scope checks and object-level workspace authorization rather than relying on client-supplied IDs.']
+
+Claim: **Backward Compatibility:** Verify that API responses, Protobuf fields, and database migrations remain compatible with rolling N-1 instances .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim directly mirrors the source evidence requirement for backward compatibility, confirming API responses, Protobuf fields, and database migrations compatibility with rolling N-1 instances.
+  Confidence: 1.0
+  Supporting Evidence: ['- **Backward compatibility:** Verify API responses, Protobuf fields, and database migrations remain compatible with rolling N-1 instances.']
+
+Claim: **Observability & Failure Paths:** Ensure that external calls have bounded timeouts, errors return **RFC 9457** details without leaking stack traces, and sensitive fields are redacted .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states that external calls must have bounded timeouts, errors must return RFC 9457 details without leaking stack traces, and sensitive fields must be redacted, which matches the claim entirely.
+  Confidence: 1.0
+  Supporting Evidence: ['- **Observability & failure paths:** Ensure external calls have bounded timeouts, errors return RFC 9457 details without leaking stack traces, and sensitive fields are redacted.']
+
+Claim: **Deterministic Tests:** Check that new business logic includes unit or contract tests that execute deterministically without live network dependencies .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim precisely matches the source evidence for deterministic tests, confirming that new business logic requires unit or contract tests executing deterministically without live network dependencies.
+  Confidence: 1.0
+  Supporting Evidence: ['- **Deterministic tests:** Check that new business logic includes unit or contract tests that execute deterministically without live network dependencies.']
+
+Claim: **`blocking:`** **Blocks merge (Yes).** Used for correctness bugs, security vulnerabilities, data loss risks, or violated contracts .
+  Semantic Label: supported
+  Legacy Status: supported
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Reason: The claim states that the 'blocking:' prefix blocks the merge (Yes) and is used for correctness bugs, security vulnerabilities, data loss risks, or violated contracts. The source evidence explicitly confirms this in the markdown table row: '| blocking: | Yes | Correctness bug, security vulnerability, data loss risk, or violated contract. |'.
+  Confidence: 1.0
+  Supporting Evidence: ['| blocking: | Yes | Correctness bug, security vulnerability, data loss risk, or violated contract. |']
+
+Claim: **`question:`** **Conditional.** Requires clarification to verify intent or invariants before approval .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim accurately reflects the definition and blocking behavior of the 'question:' comment prefix as stated in the source evidence.
+  Confidence: 1.0
+  Supporting Evidence: ['| question: | Conditional | Clarification needed to verify intent or invariants before approval. |']
+
+Claim: **`suggestion:`** **Does not block merge (No).** Alternative design or readability improvement; the author decides .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly defines the 'suggestion:' comment prefix as not blocking the merge ('No') and representing an alternative design or readability improvement where the author decides.
+  Confidence: 1.0
+  Supporting Evidence: ['| suggestion: | No | Alternative design or readability improvement; author decides. |']
+
+Claim: **`nit:`** **Does not block merge (No).** Minor stylistic preference; never holds up approval .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The claim accurately reflects the definition and merge-blocking status of the 'nit:' comment prefix as stated in the source evidence table.
+  Confidence: 1.0
+  Supporting Evidence: ['| nit: | No | Minor stylistic preference; never holds up approval. |']
+
+--- Answerability Evaluation ---
+Expected Answerable: True
+KAI Abstained: False
+Answerability: PASS
+
+--- Fact Coverage Evaluation ---
+Fact Coverage: 3/3 (100%)
+  [COVERED] Pull requests must follow the documented engineering review guidelines.
+      Evidence: Based on the provided Wiki context, the expectations, requirements, and checks for a pull request before it can be reviewed or merged include the following:
+  [COVERED] Changes must provide sufficient context for reviewers.
+      Evidence: During the review process, reviewers must verify the following items: ... `question:` Requires clarification to verify intent or invariants before approval [S1].
+  [COVERED] Pull requests are expected to satisfy the organization's review requirements before merging.
+      Evidence: Reviewer feedback is categorized by prefixes, which dictate whether they block the merge: `blocking:` Blocks merge (Yes). Used for correctness bugs, security vulnerabilities, data loss risks, or violated contracts [S1].
+
+--- Retrieval Confidence ---
+Highest Similarity Score: 0.7122
+
+--- Overall Test Result ---
+Document Retrieval: PASS
+Chunk Retrieval: PASS
+Citation Validation: PASS
+Answerability: PASS
+RESULT: PASS
+--------------------------------------------
+
+--------------------------------------------
+Test ID: RAG-013
+Question: How does the engineering team perform a canary rollout?
+--------------------------------------------
+
+KAI is searching the knowledge base...
+
+Active retrieval aspects: []
+
+========== RETRIEVAL RESULTS ==========
+
+Rank: 1
+Chunk: MSI-DEV-003_canary-rollouts_001
+Semantic score: 0.7444
+Lexical score: 0.2
+Hybrid score: 0.6083
+Matched aspects: []
+------------------------------------------------------------
+Rank: 2
+Chunk: MSI-API-002_create-deployment_001
+Semantic score: 0.6502
+Lexical score: 0.2
+Hybrid score: 0.5377
+Matched aspects: []
+------------------------------------------------------------
+Rank: 3
+Chunk: MSI-GOV-003_metadata-contract_001
+Semantic score: 0.5771
+Lexical score: 0.4
+Hybrid score: 0.5328
+Matched aspects: []
+------------------------------------------------------------
+Rank: 4
+Chunk: MSI-GOV-002_change-tiers_001
+Semantic score: 0.6385
+Lexical score: 0.2
+Hybrid score: 0.5289
+Matched aspects: []
+------------------------------------------------------------
+Rank: 5
+Chunk: MSI-API-002_create-deployment_002
+Semantic score: 0.7039
+Lexical score: 0.0
+Hybrid score: 0.5279
+Matched aspects: []
+------------------------------------------------------------
+Rank: 6
+Chunk: MSI-DEV-001_mandatory-repo-files_001
+Semantic score: 0.607
+Lexical score: 0.2
+Hybrid score: 0.5052
+Matched aspects: []
+------------------------------------------------------------
+Rank: 7
+Chunk: MSI-SEC-003_threat-model-triggers_001
+Semantic score: 0.6
+Lexical score: 0.2
+Hybrid score: 0.5
+Matched aspects: []
+------------------------------------------------------------
+
+=======================================
+
+Retrieved 7 relevant chunks.
+KAI is generating an answer...
+
+Generated Answer:
+Based on the retrieved wiki documentation, the engineering team performs a canary rollout for Tier-1 and Tier-2 production deployments through the following implementation flow and mechanics:
+
+### 1. Initiating the Deployment
+Deployments are initiated via a `POST /v2/deployments` request to the Vanguard CI/CD pipeline, which requires mandatory artifact digest verification [S2]. 
+* **Request Parameters:** The request payload must include:
+  * `project_id`: Target project ID (e.g., `prj_01J8Z3N9M4K2`) [S2].
+  * `artifact_digest`: Immutable SHA-256 container digest signed by Vanguard Attestor [S2].
+  * `environment`: Set to `production` (which requires an approved change ticket) [S2].
+  * `rollout_strategy`: Set to `canary_10_50_100` (which is also the default if omitted) [S2].
+  * `change_ticket_id`: Conditional/required for Tier-1 production releases (e.g., `CHG-2026-4812`) [S2].
+
+### 2. Progressive Canary Stages & Automated Gates
+Once triggered, production deployments advance automatically through three progressive canary stages managed by Vanguard [S1]:
+1. **10% traffic** for 15 minutes [S1].
+2. **50% traffic** for 20 minutes [S1].
+3. **100% traffic** (full rollout) [S1].
+
+### 3. Automated Rollback Triggers
+Vanguard continuously monitors the health of the release and will automatically halt and roll back the canary if either of the following thresholds are breached [S1]:
+* Canary 5xx error rates exceed the baseline by **> 0.5%** [S1].
+* p99 latency degrades by **> 25%** [S1].
+
+### 4. Rollback Policy
+Under the "Zero-manual-SSH production policy," all production rollbacks must execute exclusively through the `/v2/deployments` rollback endpoint or the Vanguard UI to preserve immutable audit trails in Cortex Ledger [S1].
+
+--- Retrieval Evaluation ---
+Document Recall: 1/1 (100%)
+Matched Documents: ['Testing Strategy & Release Readiness']
+Chunk Recall: 1/1 (100%)
+Matched Chunks: ['MSI-DEV-003_canary-rollouts_001']
+
+--- Citation Evaluation ---
+Used Citations: ['S1', 'S2']
+Valid Citations: ['S1', 'S2']
+Invalid Citations: []
+Citation Validity: PASS
+Citation Requirement: PASS
+
+[Semantic Judge] Evaluating claim 1 for RAG-013:
+  Claim: Deployments are initiated via a `POST /v2/deployments` request to the Vanguard CI/CD pipeline, which requires mandatory artifact digest verification .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 2 for RAG-013:
+  Claim: `project_id`: Target project ID (e.g., `prj_01J8Z3N9M4K2`) .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 3 for RAG-013:
+  Claim: `artifact_digest`: Immutable SHA-256 container digest signed by Vanguard Attestor .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 4 for RAG-013:
+  Claim: `environment`: Set to `production` (which requires an approved change ticket) .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 5 for RAG-013:
+  Claim: `rollout_strategy`: Set to `canary_10_50_100` (which is also the default if omitted) .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 6 for RAG-013:
+  Claim: `change_ticket_id`: Conditional/required for Tier-1 production releases (e.g., `CHG-2026-4812`) .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 7 for RAG-013:
+  Claim: Once triggered, production deployments advance automatically through three progressive canary stages managed by Vanguard :
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+Gemini rate limit reached. Retrying in 5.4 seconds (attempt 1/4).
+  Result: supported
+
+[Semantic Judge] Evaluating claim 8 for RAG-013:
+  Claim: **10% traffic** for 15 minutes .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+  Result: supported
+
+[Semantic Judge] Evaluating claim 9 for RAG-013:
+  Claim: **50% traffic** for 20 minutes .
+Warning: there are non-text parts in the response: ['thought_signature'], returning concatenated text result from text parts. Check the full candidates.content.parts accessor to get the full model response.
+Gemini rate limit reached. Retrying in 5.7 seconds (attempt 1/4).
+  Result: supported
+
+[Semantic Judge] Evaluating claim 10 for RAG-013:
+  Claim: **100% traffic** (full rollout) .
+Gemini rate limit reached. Retrying in 5.6 seconds (attempt 1/4).
+Gemini rate limit reached. Retrying in 11.0 seconds (attempt 2/4).
+Gemini rate limit reached. Retrying in 20.5 seconds (attempt 3/4).
+Gemini rate limit reached. Retrying in 40.9 seconds (attempt 4/4).
+
+[Semantic Judge] Evaluating claim 11 for RAG-013:
+  Claim: Vanguard continuously monitors the health of the release and will automatically halt and roll back the canary if either of the following thresholds are breached :
+Gemini rate limit reached. Retrying in 5.2 seconds (attempt 1/4).
+Gemini rate limit reached. Retrying in 10.0 seconds (attempt 2/4).
+Gemini rate limit reached. Retrying in 20.8 seconds (attempt 3/4).
+Gemini rate limit reached. Retrying in 40.0 seconds (attempt 4/4).
+
+[Semantic Judge] Evaluating claim 12 for RAG-013:
+  Claim: Canary 5xx error rates exceed the baseline by **> 0.5%** .
+Gemini rate limit reached. Retrying in 5.7 seconds (attempt 1/4).
+Gemini rate limit reached. Retrying in 10.5 seconds (attempt 2/4).
+Gemini rate limit reached. Retrying in 20.2 seconds (attempt 3/4).
+Gemini rate limit reached. Retrying in 40.3 seconds (attempt 4/4).
+
+[Semantic Judge] Evaluating claim 13 for RAG-013:
+  Claim: p99 latency degrades by **> 25%** .
+Gemini rate limit reached. Retrying in 5.5 seconds (attempt 1/4).
+Gemini rate limit reached. Retrying in 10.5 seconds (attempt 2/4).
+Gemini rate limit reached. Retrying in 20.8 seconds (attempt 3/4).
+Gemini rate limit reached. Retrying in 40.5 seconds (attempt 4/4).
+
+[Semantic Judge] Evaluating claim 14 for RAG-013:
+  Claim: Under the "Zero-manual-SSH production policy," all production rollbacks must execute exclusively through the `/v2/deployments` rollback endpoint or the Vanguard UI to preserve immutable audit trails in Cortex Ledger .
+Gemini rate limit reached. Retrying in 5.5 seconds (attempt 1/4).
+Gemini rate limit reached. Retrying in 10.9 seconds (attempt 2/4).
+Gemini rate limit reached. Retrying in 20.9 seconds (attempt 3/4).
+Gemini rate limit reached. Retrying in 40.2 seconds (attempt 4/4).
+
+--- Semantic Citation Grounding ---
+Total Claims: 14
+Semantic Grounding Score: 64.29%
+
+Five-Label Classification:
+  unsupported: 0
+  supported: 9
+  unverifiable: 5
+  partially_supported: 0
+  contradicted: 0
+
+Individual Claim Results:
+
+Claim: Deployments are initiated via a `POST /v2/deployments` request to the Vanguard CI/CD pipeline, which requires mandatory artifact digest verification .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states that `POST /v2/deployments` initiates a progressive canary deployment through Vanguard CI/CD with mandatory artifact digest verification.
+  Confidence: 1.0
+  Supporting Evidence: ['`POST /v2/deployments` (Scope: `deployments:write`) — Initiates a progressive canary deployment through Vanguard CI/CD with mandatory artifact digest verification.']
+
+Claim: `project_id`: Target project ID (e.g., `prj_01J8Z3N9M4K2`) .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly defines the 'project_id' field as the Target project ID with the example format provided in both the parameter table and the JSON request body example.
+  Confidence: 1.0
+  Supporting Evidence: ['| project_id | string | Yes | Target project ID (prj_...). |', '"project_id": "prj_01J8Z3N9M4K2"']
+
+Claim: `artifact_digest`: Immutable SHA-256 container digest signed by Vanguard Attestor .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly defines the 'artifact_digest' request body parameter as an 'Immutable SHA-256 container digest signed by Vanguard Attestor.', which matches the claim completely.
+  Confidence: 1.0
+  Supporting Evidence: ['artifact_digest | string | Yes | Immutable SHA-256 container digest signed by Vanguard Attestor.']
+
+Claim: `environment`: Set to `production` (which requires an approved change ticket) .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states that the `environment` parameter accepts `production` and notes that 'Production requires approved change ticket'.
+  Confidence: 1.0
+  Supporting Evidence: ['environment | enum | Yes | staging | production. Production requires approved change ticket.']
+
+Claim: `rollout_strategy`: Set to `canary_10_50_100` (which is also the default if omitted) .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence states that `rollout_strategy` is an optional enum field with values `canary_10_50_100 (default)` or `blue_green`, confirming that `canary_10_50_100` is the default if omitted.
+  Confidence: 1.0
+  Supporting Evidence: ['rollout_strategy | enum | No | canary_10_50_100 (default) or blue_green.']
+
+Claim: `change_ticket_id`: Conditional/required for Tier-1 production releases (e.g., `CHG-2026-4812`) .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states that the change_ticket_id parameter is 'Conditional' and 'Required for Tier-1 production releases (CHG-YYYY-NNNN)' and the example demonstrates this with the value 'CHG-2026-4812'.
+  Confidence: 1.0
+  Supporting Evidence: ['| change_ticket_id | string | Conditional | Required for Tier-1 production releases (CHG-YYYY-NNNN).']
+
+Claim: Once triggered, production deployments advance automatically through three progressive canary stages managed by Vanguard :
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source text states that Tier-1 and Tier-2 production deployments advance through three automated canary gates (10% traffic for 15 minutes, 50% for 20 minutes, then 100%) and that these are managed by Vanguard, which aligns fully with the claim.
+  Confidence: 0.95
+  Supporting Evidence: ['Tier-1 and Tier-2 production deployments advance through three automated canary gates (10% traffic for 15 minutes, 50% for 20 minutes, then 100%). Vanguard automatically halts and rolls back a release if canary 5xx error rates exceed baseline by > 0.5% or p99 latency degrades by > 25%.']
+
+Claim: **10% traffic** for 15 minutes .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states that Tier-1 and Tier-2 production deployments advance through automated canary gates which include '10% traffic for 15 minutes'.
+  Confidence: 1.0
+  Supporting Evidence: ['Tier-1 and Tier-2 production deployments advance through three automated canary gates (10% traffic for 15 minutes, 50% for 20 minutes, then 100%).']
+
+Claim: **50% traffic** for 20 minutes .
+  Semantic Label: supported
+  Legacy Status: supported
+  Reason: The source evidence explicitly states that Tier-1 and Tier-2 production deployments advance through three automated canary gates, which include '50% for 20 minutes', perfectly matching the claim.
+  Confidence: 1.0
+  Supporting Evidence: ['Tier-1 and Tier-2 production deployments advance through three automated canary gates (10% traffic for 15 minutes, 50% for 20 minutes, then 100%).']
+
+Claim: **100% traffic** (full rollout) .
+  Semantic Label: unverifiable
+  Legacy Status: unverifiable
+  Reason: Semantic evaluator failed: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 14h56m23.95586324s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.5-flash-lite', 'location': 'global'}, 'quotaValue': '500'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '53783s'}]}}
+
+Claim: Vanguard continuously monitors the health of the release and will automatically halt and roll back the canary if either of the following thresholds are breached :
+  Semantic Label: unverifiable
+  Legacy Status: unverifiable
+  Reason: Semantic evaluator failed: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 14h55m1.606254334s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.5-flash-lite'}, 'quotaValue': '500'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '53701s'}]}}
+
+Claim: Canary 5xx error rates exceed the baseline by **> 0.5%** .
+  Semantic Label: unverifiable
+  Legacy Status: unverifiable
+  Reason: Semantic evaluator failed: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 14h53m38.867398892s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.5-flash-lite'}, 'quotaValue': '500'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '53618s'}]}}
+
+Claim: p99 latency degrades by **> 25%** .
+  Semantic Label: unverifiable
+  Legacy Status: unverifiable
+  Reason: Semantic evaluator failed: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 14h52m14.341227988s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.5-flash-lite', 'location': 'global'}, 'quotaValue': '500'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '53534s'}]}}
+
+Claim: Under the "Zero-manual-SSH production policy," all production rollbacks must execute exclusively through the `/v2/deployments` rollback endpoint or the Vanguard UI to preserve immutable audit trails in Cortex Ledger .
+  Semantic Label: unverifiable
+  Legacy Status: unverifiable
+  Reason: Semantic evaluator failed: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 14h50m50.041725404s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.5-flash-lite'}, 'quotaValue': '500'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '53450s'}]}}
+
+--- Answerability Evaluation ---
+Expected Answerable: True
+KAI Abstained: False
+Answerability: PASS
+
+--- Fact Coverage Evaluation ---
+Gemini rate limit reached. Retrying in 5.1 seconds (attempt 1/4).
+Gemini rate limit reached. Retrying in 10.0 seconds (attempt 2/4).
+Gemini rate limit reached. Retrying in 20.9 seconds (attempt 3/4).
+Gemini rate limit reached. Retrying in 40.4 seconds (attempt 4/4).
+Fact coverage evaluation error: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 14h49m27.820728839s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.5-flash-lite', 'location': 'global'}, 'quotaValue': '500'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '53367s'}]}}
+Fact Coverage: N/A
+
+--- Retrieval Confidence ---
+Highest Similarity Score: 0.7444
+
+--- Overall Test Result ---
+Document Retrieval: PASS
+Chunk Retrieval: PASS
+Citation Validation: PASS
+Answerability: PASS
+RESULT: PASS
+--------------------------------------------
+
+--------------------------------------------
+Test ID: RAG-014
+Question: When is an RFC required for an engineering or architecture change?
+--------------------------------------------
+
+KAI is searching the knowledge base...
+
+Active retrieval aspects: []
+
+========== RETRIEVAL RESULTS ==========
+
+Rank: 1
+Chunk: MSI-GOV-001_when-rfc-required_001
+Semantic score: 0.7716
+Lexical score: 0.8
+Hybrid score: 0.7787
+Matched aspects: []
+------------------------------------------------------------
+Rank: 2
+Chunk: MSI-SEC-001_classification-tiers_001
+Semantic score: 0.5982
+Lexical score: 0.6
+Hybrid score: 0.5987
+Matched aspects: []
+------------------------------------------------------------
+Rank: 3
+Chunk: MSI-GOV-002_change-tiers_001
+Semantic score: 0.7014
+Lexical score: 0.2
+Hybrid score: 0.5761
+Matched aspects: []
+------------------------------------------------------------
+Rank: 4
+Chunk: MSI-DEV-002_review-checklist_001
+Semantic score: 0.672
+Lexical score: 0.2
+Hybrid score: 0.554
+Matched aspects: []
+------------------------------------------------------------
+Rank: 5
+Chunk: MSI-SEC-003_threat-model-triggers_001
+Semantic score: 0.6615
+Lexical score: 0.2
+Hybrid score: 0.5461
+Matched aspects: []
+------------------------------------------------------------
+Rank: 6
+Chunk: MSI-DEV-001_mandatory-repo-files_001
+Semantic score: 0.652
+Lexical score: 0.2
+Hybrid score: 0.539
+Matched aspects: []
+------------------------------------------------------------
+Rank: 7
+Chunk: MSI-API-001_gateway-basics_001
+Semantic score: 0.5779
+Lexical score: 0.4
+Hybrid score: 0.5334
+Matched aspects: []
+------------------------------------------------------------
+
+=======================================
+
+Retrieved 7 relevant chunks.
+KAI is generating an answer...
+Gemini rate limit reached. Retrying in 5.7 seconds (attempt 1/4).
+Gemini rate limit reached. Retrying in 10.5 seconds (attempt 2/4).
+Gemini rate limit reached. Retrying in 20.6 seconds (attempt 3/4).
+Gemini rate limit reached. Retrying in 40.1 seconds (attempt 4/4).
+ERROR: Answer generation failed: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 14h48m3.656020762s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.5-flash-lite', 'location': 'global'}, 'quotaValue': '500'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '53283s'}]}}
+
+--------------------------------------------
+Test ID: RAG-015
+Question: What are the different production change tiers and how are changes classified?
+--------------------------------------------
+
+KAI is searching the knowledge base...
+
+Active retrieval aspects: []
+
+========== RETRIEVAL RESULTS ==========
+
+Rank: 1
+Chunk: MSI-GOV-002_change-tiers_001
+Semantic score: 0.7452
+Lexical score: 0.3333
+Hybrid score: 0.6422
+Matched aspects: []
+------------------------------------------------------------
+Rank: 2
+Chunk: MSI-GOV-001_when-rfc-required_001
+Semantic score: 0.6373
+Lexical score: 0.3333
+Hybrid score: 0.5613
+Matched aspects: []
+------------------------------------------------------------
+Rank: 3
+Chunk: MSI-DEV-003_canary-rollouts_001
+Semantic score: 0.6818
+Lexical score: 0.1667
+Hybrid score: 0.553
+Matched aspects: []
+------------------------------------------------------------
+Rank: 4
+Chunk: MSI-API-002_create-deployment_001
+Semantic score: 0.5583
+Lexical score: 0.3333
+Hybrid score: 0.5021
+Matched aspects: []
+------------------------------------------------------------
+Rank: 5
+Chunk: MSI-ARCH-003_recovery-objectives_001
+Semantic score: 0.6082
+Lexical score: 0.1667
+Hybrid score: 0.4978
+Matched aspects: []
+------------------------------------------------------------
+Rank: 6
+Chunk: MSI-SEC-003_remediation-slas_001
+Semantic score: 0.6074
+Lexical score: 0.1667
+Hybrid score: 0.4972
+Matched aspects: []
+------------------------------------------------------------
+Rank: 7
+Chunk: MSI-API-002_create-deployment_002
+Semantic score: 0.5996
+Lexical score: 0.1667
+Hybrid score: 0.4914
+Matched aspects: []
+------------------------------------------------------------
+
+=======================================
+
+Retrieved 7 relevant chunks.
+KAI is generating an answer...
+Gemini rate limit reached. Retrying in 5.0 seconds (attempt 1/4).
+Gemini rate limit reached. Retrying in 10.2 seconds (attempt 2/4).
+Gemini rate limit reached. Retrying in 20.6 seconds (attempt 3/4).
+Gemini rate limit reached. Retrying in 40.6 seconds (attempt 4/4).
+ERROR: Answer generation failed: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 14h46m40.15652634s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.5-flash-lite'}, 'quotaValue': '500'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '53200s'}]}}
+
+--------------------------------------------
+Test ID: RAG-016
+Question: What are the incident severity levels and their response SLAs?
+--------------------------------------------
+
+KAI is searching the knowledge base...
+
+Active retrieval aspects: []
+
+========== RETRIEVAL RESULTS ==========
+
+Rank: 1
+Chunk: MSI-GOV-002_incident-severity-slas_001
+Semantic score: 0.7782
+Lexical score: 0.2
+Hybrid score: 0.6336
+Matched aspects: []
+------------------------------------------------------------
+Rank: 2
+Chunk: MSI-SEC-003_remediation-slas_001
+Semantic score: 0.6789
+Lexical score: 0.4
+Hybrid score: 0.6091
+Matched aspects: []
+------------------------------------------------------------
+Rank: 3
+Chunk: MSI-GOV-002_change-tiers_001
+Semantic score: 0.6534
+Lexical score: 0.2
+Hybrid score: 0.54
+Matched aspects: []
+------------------------------------------------------------
+Rank: 4
+Chunk: MSI-DEV-002_pr-expectations_001
+Semantic score: 0.6034
+Lexical score: 0.2
+Hybrid score: 0.5025
+Matched aspects: []
+------------------------------------------------------------
+Rank: 5
+Chunk: MSI-API-001_gateway-basics_001
+Semantic score: 0.5923
+Lexical score: 0.2
+Hybrid score: 0.4942
+Matched aspects: []
+------------------------------------------------------------
+Rank: 6
+Chunk: MSI-ARCH-003_recovery-objectives_001
+Semantic score: 0.6431
+Lexical score: 0.0
+Hybrid score: 0.4823
+Matched aspects: []
+------------------------------------------------------------
+Rank: 7
+Chunk: MSI-SEC-001_classification-tiers_001
+Semantic score: 0.626
+Lexical score: 0.0
+Hybrid score: 0.4695
+Matched aspects: []
+------------------------------------------------------------
+
+=======================================
+
+Retrieved 7 relevant chunks.
+KAI is generating an answer...
+Gemini rate limit reached. Retrying in 5.1 seconds (attempt 1/4).
+Gemini rate limit reached. Retrying in 10.2 seconds (attempt 2/4).
+Gemini rate limit reached. Retrying in 20.5 seconds (attempt 3/4).
+Gemini rate limit reached. Retrying in 40.3 seconds (attempt 4/4).
+ERROR: Answer generation failed: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 500, model: gemini-3.5-flash-lite, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 14h45m18.114199577s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.5-flash-lite'}, 'quotaValue': '500'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '53118s'}]}}
+
+========== FINAL EVALUATION SUMMARY ==========
+Total Tests: 16
+Passed Tests: 12
+Failed Tests: 4
+Pass Rate: 75%
+===============================================
