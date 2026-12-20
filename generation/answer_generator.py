@@ -1,6 +1,7 @@
 
 import os
 from pathlib import Path
+from typing import Optional, List
 
 from dotenv import load_dotenv
 from google import genai
@@ -21,6 +22,8 @@ load_dotenv(BASE_DIR / ".env")
 GENERATION_MODEL = "gemini-3.5-flash-lite"
 
 TOP_K = 7
+CANDIDATE_K = 7
+RRF_K = 60
 
 SUPPORTED_RETRIEVAL_STRATEGIES = {
     "semantic",
@@ -254,7 +257,7 @@ def build_source_metadata(
     Builds source metadata while preserving the original
     Wiki content and retrieval diagnostics.
 
-    Supports both semantic and BM25 retrieval scores.
+    Supports semantic, BM25 and multi-query BM25 retrieval.
     """
 
     sources = []
@@ -288,6 +291,11 @@ def build_source_metadata(
             # BM25 retrieval diagnostics
             "bm25_score": chunk.get("bm25_score"),
 
+            # Multi-query RRF diagnostics
+            "rrf_score": chunk.get("rrf_score"),
+
+            "matched_queries": chunk.get("matched_queries", []),
+
             # Additional retrieval information
             "matched_aspects": chunk.get("matched_aspects", [])
         })
@@ -296,13 +304,133 @@ def build_source_metadata(
 
 
 # =========================================================
-# 6. RETRIEVAL ROUTER
+# 6. MULTI-QUERY BM25 RETRIEVAL WITH RRF
+# =========================================================
+
+def retrieve_multi_query_bm25(
+    question: str,
+    search_queries: List[str],
+    top_k: int = TOP_K,
+    candidate_k: int = CANDIDATE_K,
+    rrf_k: int = RRF_K
+) -> list[dict]:
+    """
+    Retrieves Wiki chunks using the original developer
+    question and query-analysis search queries.
+
+    Combines individual BM25 rankings using
+    Reciprocal Rank Fusion (RRF).
+
+    RRF score = sum(1 / (rrf_k + rank))
+
+    Duplicate chunks are merged using chunk_id.
+    """
+
+    if not question or not question.strip():
+        raise ValueError("Question cannot be empty.")
+
+    if top_k < 1 or candidate_k < 1 or rrf_k < 1:
+        raise ValueError(
+            "top_k, candidate_k and rrf_k must be at least 1."
+        )
+
+    # Original question is always included.
+    queries = []
+    seen_queries = set()
+
+    for query in [question, *(search_queries or [])]:
+
+        if not isinstance(query, str) or not query.strip():
+            continue
+
+        normalized_query = query.strip().lower()
+
+        if normalized_query not in seen_queries:
+            seen_queries.add(normalized_query)
+            queries.append(query.strip())
+
+    if not queries:
+        return []
+
+    fused_results = {}
+
+    print("\nMulti-query BM25 retrieval started.")
+    print(f"Unique retrieval queries: {len(queries)}")
+
+    for query in queries:
+
+        print(f"Searching: {query}")
+
+        results = search_knowledge_bm25(
+            question=query,
+            top_k=candidate_k
+        )
+
+        for rank, chunk in enumerate(results, start=1):
+
+            chunk_id = chunk.get("chunk_id")
+
+            # A stable chunk identifier is required
+            # to merge duplicate retrieval results.
+            if not chunk_id:
+                continue
+
+            if chunk_id not in fused_results:
+
+                fused_results[chunk_id] = chunk.copy()
+
+                fused_results[chunk_id]["rrf_score"] = 0.0
+
+                fused_results[chunk_id]["matched_queries"] = []
+
+                fused_results[chunk_id]["bm25_score"] = (
+                    chunk.get("bm25_score", 0.0)
+                )
+
+            entry = fused_results[chunk_id]
+
+            # Reciprocal Rank Fusion
+            entry["rrf_score"] += 1.0 / (rrf_k + rank)
+
+            # Preserve the highest individual BM25 score
+            entry["bm25_score"] = max(
+                entry["bm25_score"],
+                chunk.get("bm25_score", 0.0)
+            )
+
+            if query not in entry["matched_queries"]:
+                entry["matched_queries"].append(query)
+
+    # Sort by fused RRF score.
+    ranked_chunks = sorted(
+        fused_results.values(),
+        key=lambda item: item["rrf_score"],
+        reverse=True
+    )
+
+    final_results = ranked_chunks[:top_k]
+
+    print(
+        f"Multi-query retrieval completed. "
+        f"Unique chunks: {len(fused_results)}"
+    )
+
+    print(
+        f"Final chunks selected: {len(final_results)}"
+    )
+
+    return final_results
+
+
+# =========================================================
+# 7. RETRIEVAL ROUTER
 # =========================================================
 
 def retrieve_knowledge(
     question: str,
     top_k: int = TOP_K,
-    retrieval_strategy: str = "semantic"
+    retrieval_strategy: str = "semantic",
+    search_queries: Optional[List[str]] = None
 ) -> list[dict]:
     """
     Selects the retrieval strategy for KAI.
@@ -314,6 +442,9 @@ def retrieve_knowledge(
 
     bm25:
         Expanded BM25 retrieval.
+
+        If search_queries are supplied, multi-query BM25
+        with RRF is used.
 
     Semantic remains the default strategy.
     """
@@ -339,24 +470,37 @@ def retrieve_knowledge(
 
     elif strategy == "bm25":
 
-        print("Retrieval strategy: Expanded BM25")
+        if search_queries:
 
-        retrieved_chunks = search_knowledge_bm25(
-            question=question,
-            top_k=top_k
-        )
+            print("Retrieval strategy: Multi-query BM25 with RRF")
+
+            retrieved_chunks = retrieve_multi_query_bm25(
+                question=question,
+                search_queries=search_queries,
+                top_k=top_k
+            )
+
+        else:
+
+            print("Retrieval strategy: Expanded BM25")
+
+            retrieved_chunks = search_knowledge_bm25(
+                question=question,
+                top_k=top_k
+            )
 
     return retrieved_chunks
 
 
 # =========================================================
-# 7. GENERATE ANSWER
+# 8. GENERATE ANSWER
 # =========================================================
 
 def generate_answer(
     question: str,
     top_k: int = TOP_K,
-    retrieval_strategy: str = "semantic"
+    retrieval_strategy: str = "semantic",
+    search_queries: Optional[List[str]] = None
 ) -> dict:
     """
     Retrieves relevant Wiki chunks and generates
@@ -394,7 +538,8 @@ def generate_answer(
     retrieved_chunks = retrieve_knowledge(
         question=question,
         top_k=top_k,
-        retrieval_strategy=retrieval_strategy
+        retrieval_strategy=retrieval_strategy,
+        search_queries=search_queries
     )
 
     if not retrieved_chunks:
@@ -406,7 +551,8 @@ def generate_answer(
                 "in the available Wiki knowledge base."
             ),
             "sources": [],
-            "retrieval_strategy": retrieval_strategy
+            "retrieval_strategy": retrieval_strategy.lower().strip(),
+            "search_queries": search_queries or []
         }
 
     print(
@@ -465,12 +611,13 @@ def generate_answer(
         "question": question,
         "answer": answer,
         "sources": sources,
-        "retrieval_strategy": retrieval_strategy.lower().strip()
+        "retrieval_strategy": retrieval_strategy.lower().strip(),
+        "search_queries": search_queries or []
     }
 
 
 # =========================================================
-# 8. TEST EXECUTION
+# 9. TEST EXECUTION
 # =========================================================
 
 if __name__ == "__main__":
@@ -483,10 +630,11 @@ if __name__ == "__main__":
     result = generate_answer(
         question=developer_question,
         top_k=TOP_K,
-
-        # Change to "semantic" to use the existing
-        # semantic retrieval pipeline.
-        retrieval_strategy="bm25"
+        retrieval_strategy="bm25",
+        search_queries=[
+            "authentication flow and session management",
+            "token storage and refresh lifecycle"
+        ]
     )
 
     print("\n========== KAI RAG ANSWER ==========\n")
@@ -499,6 +647,11 @@ if __name__ == "__main__":
         result["retrieval_strategy"]
     )
 
+    print(
+        "\nSearch Queries:",
+        result["search_queries"]
+    )
+
     print("\nKAI Answer:\n")
     print(result["answer"])
 
@@ -508,41 +661,19 @@ if __name__ == "__main__":
 
         print(f"Source ID: {source['source_id']}")
 
-        print(
-            f"Document: {source['document_title']}"
-        )
+        print(f"Document: {source['document_title']}")
 
-        print(
-            f"Section: {source['section_heading']}"
-        )
+        print(f"Section: {source['section_heading']}")
 
-        print(
-            f"Chunk ID: {source['chunk_id']}"
-        )
+        print(f"Chunk ID: {source['chunk_id']}")
 
-        print(
-            f"Semantic Similarity: "
-            f"{source['semantic_similarity_score']}"
-        )
+        print(f"BM25 Score: {source['bm25_score']}")
 
-        print(
-            f"Lexical Score: "
-            f"{source['lexical_score']}"
-        )
+        print(f"RRF Score: {source['rrf_score']}")
 
-        print(
-            f"Hybrid Ranking Score: "
-            f"{source['ranking_score']}"
-        )
+        print(f"Matched Queries: {source['matched_queries']}")
 
-        print(
-            f"BM25 Score: "
-            f"{source['bm25_score']}"
-        )
-
-        print(
-            f"URL: {source['source_url']}"
-        )
+        print(f"URL: {source['source_url']}")
 
         print("-" * 55)
 
