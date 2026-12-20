@@ -1,16 +1,17 @@
 
 import os
-import time
 
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from generation.answer_generator import generate_answer
 
-# ==========================================
-# 1. LOAD ENVIRONMENT VARIABLES
-# ==========================================
+
+# ============================================================
+# 1. CONFIGURATION
+# ============================================================
 
 load_dotenv()
 
@@ -19,21 +20,20 @@ api_key = os.getenv("GEMINI_API_KEY")
 if not api_key:
     raise ValueError("GEMINI_API_KEY is missing from .env")
 
+client = genai.Client(api_key=api_key)
 
-# ==========================================
-# 2. INITIALIZE GEMINI CLIENT
-# ==========================================
+QUERY_ANALYSIS_MODEL = "gemini-3.5-flash-lite"
 
-client = genai.Client(
-    api_key=api_key
-)
+# BM25 is selected based on our current offline retrieval
+# evaluation. Semantic remains available in answer_generator.py.
+RETRIEVAL_STRATEGY = "bm25"
 
-MODEL = "gemini-3.5-flash-lite"
+TOP_K = 7
 
 
-# ==========================================
-# 3. PYDANTIC RESPONSE MODEL
-# ==========================================
+# ============================================================
+# 2. QUERY ANALYSIS RESPONSE MODEL
+# ============================================================
 
 class QueryAnalysis(BaseModel):
 
@@ -53,53 +53,54 @@ class QueryAnalysis(BaseModel):
     reason: str = Field(min_length=1)
 
 
-# ==========================================
-# 4. KAI SYSTEM INSTRUCTION
-# ==========================================
+# ============================================================
+# 3. KAI QUERY ANALYSIS INSTRUCTION
+# ============================================================
 
-system_instruction = """
+QUERY_ANALYSIS_INSTRUCTION = """
 You are KAI (Knowledge AI Intelligence).
 
-KAI is an intelligent Wiki assistant designed to help developers
-quickly find information from project documentation.
+KAI is an intelligent Wiki assistant designed to help
+developers quickly find information from project documentation.
 
-Your task is to analyze developer questions.
+Analyze developer questions and determine:
 
-Determine:
 1. The intent of the question.
-2. Whether the project Wiki needs to be searched.
+2. Whether project Wiki information is required.
 3. Useful search keywords for finding relevant Wiki documents.
-4. Whether the question can be answered without project-specific documentation.
+4. Whether the question can be answered without
+   project-specific documentation.
 
 Rules:
+
 - Do not invent project information.
 - Project-specific questions require Wiki information.
-- Generate relevant search keywords, not answers invented from assumptions.
+- Generate relevant search keywords, not answers.
 - Return only valid JSON matching the requested structure.
 """
 
 
-# ==========================================
-# 5. DEVELOPER QUESTION
-# ==========================================
+# ============================================================
+# 4. ANALYZE DEVELOPER QUESTION
+# ============================================================
 
-question = """
-How does authentication work in our application?
-Where do we store tokens and how do we refresh them?
-"""
+def analyze_query(question: str) -> QueryAnalysis:
+    """
+    Analyze the developer question using Gemini.
 
+    Returns a validated QueryAnalysis object.
+    """
 
-# ==========================================
-# 6. PREPARE QUERY ANALYSIS PROMPT
-# ==========================================
+    if not question or not question.strip():
+        raise ValueError("Developer question cannot be empty.")
 
-prompt = f"""
+    prompt = f"""
 Analyze the following developer question for KAI.
 
 Developer Question:
 {question}
 
-Return a JSON object with the following fields:
+Return a JSON object with these fields:
 
 {{
     "intent": "string",
@@ -110,82 +111,172 @@ Return a JSON object with the following fields:
 }}
 
 Do not answer the developer's question yet.
-Your job is only to analyze the question and prepare it for Wiki search.
+Only analyze the question and prepare it for Wiki search.
 """
 
-
-# ==========================================
-# 7. ANALYZE DEVELOPER QUESTION
-# ==========================================
-
-print("KAI is analyzing the query...", flush=True)
-
-start_time = time.time()
-
-try:
+    print("\nKAI is analyzing the query...", flush=True)
 
     response = client.models.generate_content(
-        model=MODEL,
+        model=QUERY_ANALYSIS_MODEL,
         contents=prompt,
         config=types.GenerateContentConfig(
-            system_instruction=system_instruction,
+            system_instruction=QUERY_ANALYSIS_INSTRUCTION,
             temperature=0.2,
             response_mime_type="application/json",
             max_output_tokens=1024
         )
     )
 
-    elapsed_time = time.time() - start_time
+    if not response.text:
+        raise RuntimeError(
+            "Gemini returned an empty query-analysis response."
+        )
 
-    response_text = response.text
+    result = QueryAnalysis.model_validate_json(response.text)
 
-    # Validate Gemini JSON using Pydantic
-    result = QueryAnalysis.model_validate_json(response_text)
+    return result
+
+
+# ============================================================
+# 5. DISPLAY QUERY ANALYSIS
+# ============================================================
+
+def display_query_analysis(result: QueryAnalysis) -> None:
 
     print("\n========== KAI QUERY ANALYSIS ==========\n")
 
     print("Intent:", result.intent)
     print("Requires Wiki:", result.requires_wiki)
-    print("Can answer without Wiki:", result.can_answer_without_wiki)
+    print(
+        "Can answer without Wiki:",
+        result.can_answer_without_wiki
+    )
     print("Search Queries:", result.search_queries)
     print("Reason:", result.reason)
 
-    print(f"\nResponse time: {elapsed_time:.2f} seconds")
+
+# ============================================================
+# 6. RUN KAI PIPELINE
+# ============================================================
+
+def run_kai(question: str) -> dict:
+    """
+    Main KAI execution pipeline.
+
+    1. Analyze developer question.
+    2. Determine whether Wiki retrieval is required.
+    3. Retrieve relevant Wiki chunks using BM25.
+    4. Generate a grounded answer.
+    5. Display source information.
+    """
+
+    # --------------------------------------------------------
+    # STEP 1: QUERY ANALYSIS
+    # --------------------------------------------------------
+
+    analysis = analyze_query(question)
+
+    display_query_analysis(analysis)
+
+    # --------------------------------------------------------
+    # STEP 2: WIKI REQUIREMENT DECISION
+    # --------------------------------------------------------
+
+    if not analysis.requires_wiki:
+
+        print("\n========== KAI RESPONSE ==========\n")
+
+        message = (
+            "This question does not require project Wiki "
+            "retrieval based on the query analysis."
+        )
+
+        print(message)
+
+        return {
+            "question": question,
+            "query_analysis": analysis.model_dump(),
+            "answer": message,
+            "sources": [],
+            "retrieval_strategy": None
+        }
+
+    # --------------------------------------------------------
+    # STEP 3: RETRIEVE AND GENERATE ANSWER
+    # --------------------------------------------------------
+
+    print("\nKAI is preparing the Wiki-grounded answer...")
+
+    result = generate_answer(
+        question=question,
+        top_k=TOP_K,
+        retrieval_strategy=RETRIEVAL_STRATEGY,
+        search_queries=analysis.search_queries
+    )
+
+    # --------------------------------------------------------
+    # STEP 4: DISPLAY ANSWER
+    # --------------------------------------------------------
+
+    print("\n========== KAI ANSWER ==========\n")
+
+    print(result["answer"])
+
+    # --------------------------------------------------------
+    # STEP 5: DISPLAY SOURCES
+    # --------------------------------------------------------
+
+    print("\n========== KAI SOURCES ==========\n")
+
+    for source in result["sources"]:
+
+        print(f"Source ID: {source['source_id']}")
+        print(f"Document: {source['document_title']}")
+        print(f"Section: {source['section_heading']}")
+        print(f"Chunk ID: {source['chunk_id']}")
+        print(f"Source URL: {source['source_url']}")
+
+        print("-" * 55)
+
+    print("\n========== KAI EXECUTION COMPLETED ==========")
+
+    return {
+        "question": question,
+        "query_analysis": analysis.model_dump(),
+        **result
+    }
 
 
-except ValidationError as e:
+# ============================================================
+# 7. APPLICATION ENTRY POINT
+# ============================================================
 
-    print("\nKAI response failed Pydantic validation.")
-    print(e)
+def main():
 
-except Exception as e:
+    print("\n========================================")
+    print("       KAI - KNOWLEDGE AI INTELLIGENCE")
+    print("========================================")
 
-    print(f"\nError: {e}")
+    question = input(
+        "\nAsk KAI your developer question:\n> "
+    ).strip()
+
+    if not question:
+        print("\nPlease enter a valid question.")
+        return
+
+    try:
+        run_kai(question)
+
+    except ValidationError as error:
+
+        print("\nKAI query analysis validation failed.")
+        print(error)
+
+    except Exception as error:
+
+        print(f"\nKAI execution failed: {error}")
 
 
-# ==========================================
-# 8. PYDANTIC INVALID DATA TEST
-# ==========================================
-
-print("\n========== PYDANTIC VALIDATION TEST ==========\n")
-
-invalid_json = """
-{
-    "intent": "authentication",
-    "requires_wiki": "yes",
-    "search_queries": "token storage",
-    "can_answer_without_wiki": false,
-    "reason": "Project-specific question"
-}
-"""
-
-try:
-
-    test_result = QueryAnalysis.model_validate_json(invalid_json)
-
-    print("Validation successful:", test_result)
-
-except ValidationError as e:
-
-    print("Validation failed as expected!")
-    print(e)
+if __name__ == "__main__":
+    main()
