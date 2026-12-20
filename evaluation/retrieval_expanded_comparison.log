@@ -1,0 +1,1630 @@
+/Users/sariful/MyDocuments/GenAI_LLM/Project-KAI/.venv/lib/python3.9/site-packages/google/auth/__init__.py:54: FutureWarning: You are using a Python version 3.9 past its end of life. Google will update google-auth with critical bug fixes on a best-effort basis, but not with any other fixes or features. Please upgrade your Python version, and then update google-auth.
+  warnings.warn(eol_message.format("3.9"), FutureWarning)
+/Users/sariful/MyDocuments/GenAI_LLM/Project-KAI/.venv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+/Users/sariful/MyDocuments/GenAI_LLM/Project-KAI/.venv/lib/python3.9/site-packages/google/oauth2/__init__.py:40: FutureWarning: You are using a Python version 3.9 past its end of life. Google will update google-auth with critical bug fixes on a best-effort basis, but not with any other fixes or features. Please upgrade your Python version, and then update google-auth.
+  warnings.warn(eol_message.format("3.9"), FutureWarning)
+
+KAI RETRIEVAL-ONLY EVALUATION
+Test cases: 16
+Knowledge chunks: 49
+
+Preparing scores for RAG-001...
+Generating query embedding...
+
+Preparing scores for RAG-002...
+Generating query embedding...
+
+Preparing scores for RAG-003...
+Generating query embedding...
+
+Preparing scores for RAG-005...
+Generating query embedding...
+
+Preparing scores for RAG-006...
+Generating query embedding...
+
+Preparing scores for RAG-007...
+Generating query embedding...
+
+Preparing scores for RAG-008...
+Generating query embedding...
+
+Preparing scores for RAG-009...
+Generating query embedding...
+
+Preparing scores for RAG-010...
+Generating query embedding...
+
+Preparing scores for RAG-011...
+Generating query embedding...
+
+Preparing scores for RAG-012...
+Generating query embedding...
+
+Preparing scores for RAG-013...
+Generating query embedding...
+
+Preparing scores for RAG-014...
+Generating query embedding...
+
+Preparing scores for RAG-015...
+Generating query embedding...
+
+Preparing scores for RAG-016...
+Generating query embedding...
+
+
+====================================================================================================
+RETRIEVAL RANKING DIAGNOSTICS
+====================================================================================================
+
+TEST CASE: RAG-001
+Expected relevant chunks: ['MSI-AUTH-001_step-by-step-flow_002', 'MSI-AUTH-003_cookie-attributes_001', 'MSI-AUTH-003_storage-policy_001']
+
+Strategy: SEMANTIC
+  Rank 1: MSI-AUTH-001_step-by-step-flow_002 | RELEVANT
+  Rank 2: MSI-AUTH-003_storage-policy_001 | RELEVANT
+  Rank 3: MSI-AUTH-001_step-by-step-flow_001 | NOT RELEVANT
+  Rank 4: MSI-AUTH-003_csrf-and-csp_001 | NOT RELEVANT
+  Rank 5: MSI-AUTH-002_proactive-renewal_001 | NOT RELEVANT
+  Rank 6: MSI-AUTH-002_token-lifetimes_001 | NOT RELEVANT
+  Rank 7: MSI-AUTH-003_cookie-attributes_001 | RELEVANT
+
+Strategy: HYBRID
+  Rank 1: MSI-AUTH-003_storage-policy_001 | RELEVANT
+  Rank 2: MSI-AUTH-001_step-by-step-flow_001 | NOT RELEVANT
+  Rank 3: MSI-AUTH-001_step-by-step-flow_002 | RELEVANT
+  Rank 4: MSI-AUTH-002_proactive-renewal_001 | NOT RELEVANT
+  Rank 5: MSI-AUTH-002_token-lifetimes_001 | NOT RELEVANT
+  Rank 6: MSI-AUTH-001_overview_001 | NOT RELEVANT
+  Rank 7: MSI-AUTH-003_csrf-and-csp_001 | NOT RELEVANT
+
+Strategy: BM25
+  Rank 1: MSI-AUTH-001_step-by-step-flow_002 | RELEVANT
+  Rank 2: MSI-AUTH-003_storage-policy_001 | RELEVANT
+  Rank 3: MSI-AUTH-002_token-lifetimes_001 | NOT RELEVANT
+  Rank 4: MSI-SEC-001_classification-tiers_001 | NOT RELEVANT
+  Rank 5: MSI-AUTH-001_overview_001 | NOT RELEVANT
+  Rank 6: MSI-ARCH-001_ownership-rules_001 | NOT RELEVANT
+  Rank 7: MSI-AUTH-001_bff-exchange-example_002 | NOT RELEVANT
+
+Strategy: BM25_EXPANDED
+  Rank 1: MSI-AUTH-001_step-by-step-flow_002 | RELEVANT
+  Rank 2: MSI-AUTH-003_cookie-attributes_001 | RELEVANT
+  Rank 3: MSI-AUTH-003_storage-policy_001 | RELEVANT
+  Rank 4: MSI-AUTH-001_step-by-step-flow_001 | NOT RELEVANT
+  Rank 5: MSI-ARCH-001_layered-architecture_002 | NOT RELEVANT
+  Rank 6: MSI-AUTH-003_csrf-and-csp_001 | NOT RELEVANT
+  Rank 7: MSI-AUTH-001_overview_001 | NOT RELEVANT
+
+Strategy: SEMANTIC_BM25
+  Rank 1: MSI-AUTH-001_step-by-step-flow_002 | RELEVANT
+  Rank 2: MSI-AUTH-003_storage-policy_001 | RELEVANT
+  Rank 3: MSI-AUTH-002_token-lifetimes_001 | NOT RELEVANT
+  Rank 4: MSI-AUTH-001_overview_001 | NOT RELEVANT
+  Rank 5: MSI-AUTH-001_step-by-step-flow_001 | NOT RELEVANT
+  Rank 6: MSI-ARCH-001_layered-architecture_002 | NOT RELEVANT
+  Rank 7: MSI-AUTH-002_jwt-claims_001 | NOT RELEVANT
+
+Strategy: ASPECT_AWARE
+  Rank 1: MSI-AUTH-003_storage-policy_001 | RELEVANT
+  Rank 2: MSI-AUTH-003_cookie-attributes_001 | RELEVANT
+  Rank 3: MSI-AUTH-001_step-by-step-flow_001 | NOT RELEVANT
+  Rank 4: MSI-AUTH-001_step-by-step-flow_002 | RELEVANT
+  Rank 5: MSI-AUTH-002_proactive-renewal_001 | NOT RELEVANT
+  Rank 6: MSI-AUTH-002_token-lifetimes_001 | NOT RELEVANT
+  Rank 7: MSI-AUTH-001_overview_001 | NOT RELEVANT
+
+TEST CASE: RAG-002
+Expected relevant chunks: ['MSI-AUTH-002_proactive-renewal_001', 'MSI-AUTH-002_token-lifetimes_001']
+
+Strategy: SEMANTIC
+  Rank 1: MSI-AUTH-002_proactive-renewal_001 | RELEVANT
+  Rank 2: MSI-AUTH-002_rotation-reuse-detection_001 | NOT RELEVANT
+  Rank 3: MSI-AUTH-002_token-lifetimes_001 | RELEVANT
+  Rank 4: MSI-AUTH-001_step-by-step-flow_001 | NOT RELEVANT
+  Rank 5: MSI-AUTH-001_step-by-step-flow_002 | NOT RELEVANT
+  Rank 6: MSI-AUTH-003_storage-policy_001 | NOT RELEVANT
+  Rank 7: MSI-AUTH-003_csrf-and-csp_001 | NOT RELEVANT
+
+Strategy: HYBRID
+  Rank 1: MSI-AUTH-002_proactive-renewal_001 | RELEVANT
+  Rank 2: MSI-AUTH-002_token-lifetimes_001 | RELEVANT
+  Rank 3: MSI-AUTH-001_step-by-step-flow_001 | NOT RELEVANT
+  Rank 4: MSI-AUTH-002_rotation-reuse-detection_001 | NOT RELEVANT
+  Rank 5: MSI-AUTH-001_step-by-step-flow_002 | NOT RELEVANT
+  Rank 6: MSI-AUTH-003_storage-policy_001 | NOT RELEVANT
+  Rank 7: MSI-AUTH-003_csrf-and-csp_001 | NOT RELEVANT
+
+Strategy: BM25
+  Rank 1: MSI-AUTH-002_token-lifetimes_001 | RELEVANT
+  Rank 2: MSI-AUTH-002_rotation-reuse-detection_001 | NOT RELEVANT
+  Rank 3: MSI-AUTH-002_proactive-renewal_001 | RELEVANT
+  Rank 4: MSI-AUTH-001_step-by-step-flow_002 | NOT RELEVANT
+  Rank 5: MSI-AUTH-002_jwt-claims_001 | NOT RELEVANT
+  Rank 6: MSI-API-002_query-audit-events_001 | NOT RELEVANT
+  Rank 7: MSI-AUTH-001_step-by-step-flow_001 | NOT RELEVANT
+
+Strategy: BM25_EXPANDED
+  Rank 1: MSI-AUTH-002_token-lifetimes_001 | RELEVANT
+  Rank 2: MSI-AUTH-002_rotation-reuse-detection_001 | NOT RELEVANT
+  Rank 3: MSI-AUTH-002_proactive-renewal_001 | RELEVANT
+  Rank 4: MSI-AUTH-001_step-by-step-flow_002 | NOT RELEVANT
+  Rank 5: MSI-AUTH-002_jwt-claims_001 | NOT RELEVANT
+  Rank 6: MSI-API-002_query-audit-events_001 | NOT RELEVANT
+  Rank 7: MSI-AUTH-001_step-by-step-flow_001 | NOT RELEVANT
+
+Strategy: SEMANTIC_BM25
+  Rank 1: MSI-AUTH-002_token-lifetimes_001 | RELEVANT
+  Rank 2: MSI-AUTH-002_rotation-reuse-detection_001 | NOT RELEVANT
+  Rank 3: MSI-AUTH-002_proactive-renewal_001 | RELEVANT
+  Rank 4: MSI-AUTH-001_step-by-step-flow_002 | NOT RELEVANT
+  Rank 5: MSI-AUTH-001_step-by-step-flow_001 | NOT RELEVANT
+  Rank 6: MSI-AUTH-002_jwt-claims_001 | NOT RELEVANT
+  Rank 7: MSI-AUTH-003_storage-policy_001 | NOT RELEVANT
+
+Strategy: ASPECT_AWARE
+  Rank 1: MSI-AUTH-002_proactive-renewal_001 | RELEVANT
+  Rank 2: MSI-AUTH-002_rotation-reuse-detection_001 | NOT RELEVANT
+  Rank 3: MSI-AUTH-002_token-lifetimes_001 | RELEVANT
+  Rank 4: MSI-AUTH-001_step-by-step-flow_001 | NOT RELEVANT
+  Rank 5: MSI-AUTH-001_step-by-step-flow_002 | NOT RELEVANT
+  Rank 6: MSI-AUTH-003_storage-policy_001 | NOT RELEVANT
+  Rank 7: MSI-AUTH-003_csrf-and-csp_001 | NOT RELEVANT
+
+TEST CASE: RAG-003
+Expected relevant chunks: ['MSI-AUTH-002_token-lifetimes_001']
+
+Strategy: SEMANTIC
+  Rank 1: MSI-AUTH-002_token-lifetimes_001 | RELEVANT
+  Rank 2: MSI-AUTH-002_proactive-renewal_001 | NOT RELEVANT
+  Rank 3: MSI-AUTH-003_storage-policy_001 | NOT RELEVANT
+  Rank 4: MSI-AUTH-001_step-by-step-flow_002 | NOT RELEVANT
+  Rank 5: MSI-AUTH-002_rotation-reuse-detection_001 | NOT RELEVANT
+  Rank 6: MSI-AUTH-003_csrf-and-csp_001 | NOT RELEVANT
+  Rank 7: MSI-AUTH-001_step-by-step-flow_001 | NOT RELEVANT
+
+Strategy: HYBRID
+  Rank 1: MSI-AUTH-002_token-lifetimes_001 | RELEVANT
+  Rank 2: MSI-AUTH-002_proactive-renewal_001 | NOT RELEVANT
+  Rank 3: MSI-AUTH-003_storage-policy_001 | NOT RELEVANT
+  Rank 4: MSI-AUTH-001_step-by-step-flow_001 | NOT RELEVANT
+  Rank 5: MSI-AUTH-001_step-by-step-flow_002 | NOT RELEVANT
+  Rank 6: MSI-AUTH-002_rotation-reuse-detection_001 | NOT RELEVANT
+  Rank 7: MSI-AUTH-003_csrf-and-csp_001 | NOT RELEVANT
+
+Strategy: BM25
+  Rank 1: MSI-AUTH-002_token-lifetimes_001 | RELEVANT
+  Rank 2: MSI-AUTH-002_proactive-renewal_001 | NOT RELEVANT
+  Rank 3: MSI-AUTH-001_step-by-step-flow_002 | NOT RELEVANT
+  Rank 4: MSI-AUTH-002_jwt-claims_001 | NOT RELEVANT
+  Rank 5: MSI-AUTH-002_rotation-reuse-detection_001 | NOT RELEVANT
+  Rank 6: MSI-API-002_query-audit-events_001 | NOT RELEVANT
+  Rank 7: MSI-AUTH-001_step-by-step-flow_001 | NOT RELEVANT
+
+Strategy: BM25_EXPANDED
+  Rank 1: MSI-AUTH-002_token-lifetimes_001 | RELEVANT
+  Rank 2: MSI-AUTH-002_proactive-renewal_001 | NOT RELEVANT
+  Rank 3: MSI-AUTH-001_step-by-step-flow_002 | NOT RELEVANT
+  Rank 4: MSI-AUTH-002_jwt-claims_001 | NOT RELEVANT
+  Rank 5: MSI-AUTH-002_rotation-reuse-detection_001 | NOT RELEVANT
+  Rank 6: MSI-API-002_query-audit-events_001 | NOT RELEVANT
+  Rank 7: MSI-AUTH-001_step-by-step-flow_001 | NOT RELEVANT
+
+Strategy: SEMANTIC_BM25
+  Rank 1: MSI-AUTH-002_token-lifetimes_001 | RELEVANT
+  Rank 2: MSI-AUTH-002_proactive-renewal_001 | NOT RELEVANT
+  Rank 3: MSI-AUTH-001_step-by-step-flow_002 | NOT RELEVANT
+  Rank 4: MSI-AUTH-002_rotation-reuse-detection_001 | NOT RELEVANT
+  Rank 5: MSI-AUTH-002_jwt-claims_001 | NOT RELEVANT
+  Rank 6: MSI-AUTH-003_storage-policy_001 | NOT RELEVANT
+  Rank 7: MSI-AUTH-001_step-by-step-flow_001 | NOT RELEVANT
+
+Strategy: ASPECT_AWARE
+  Rank 1: MSI-AUTH-002_token-lifetimes_001 | RELEVANT
+  Rank 2: MSI-AUTH-002_proactive-renewal_001 | NOT RELEVANT
+  Rank 3: MSI-AUTH-003_storage-policy_001 | NOT RELEVANT
+  Rank 4: MSI-AUTH-001_step-by-step-flow_001 | NOT RELEVANT
+  Rank 5: MSI-AUTH-001_step-by-step-flow_002 | NOT RELEVANT
+  Rank 6: MSI-AUTH-002_rotation-reuse-detection_001 | NOT RELEVANT
+  Rank 7: MSI-AUTH-003_csrf-and-csp_001 | NOT RELEVANT
+
+TEST CASE: RAG-005
+Expected relevant chunks: ['MSI-API-001_gateway-basics_001']
+
+Strategy: SEMANTIC
+  Rank 1: MSI-API-001_gateway-basics_001 | RELEVANT
+  Rank 2: MSI-API-001_error-envelope_001 | NOT RELEVANT
+  Rank 3: MSI-DEV-003_canary-rollouts_001 | NOT RELEVANT
+  Rank 4: MSI-GOV-003_metadata-contract_001 | NOT RELEVANT
+  Rank 5: MSI-API-002_create-deployment_001 | NOT RELEVANT
+  Rank 6: MSI-API-002_list-workspace-projects_001 | NOT RELEVANT
+  Rank 7: MSI-API-002_create-deployment_002 | NOT RELEVANT
+
+Strategy: HYBRID
+  Rank 1: MSI-API-001_gateway-basics_001 | RELEVANT
+  Rank 2: MSI-API-001_error-envelope_001 | NOT RELEVANT
+  Rank 3: MSI-AUTH-002_jwt-claims_001 | NOT RELEVANT
+  Rank 4: MSI-SEC-003_threat-model-triggers_001 | NOT RELEVANT
+  Rank 5: MSI-ARCH-001_layered-architecture_001 | NOT RELEVANT
+  Rank 6: MSI-AUTH-001_overview_001 | NOT RELEVANT
+  Rank 7: MSI-ARCH-001_layered-architecture_002 | NOT RELEVANT
+
+Strategy: BM25
+  Rank 1: MSI-API-001_gateway-basics_001 | RELEVANT
+  Rank 2: MSI-API-001_error-envelope_001 | NOT RELEVANT
+  Rank 3: MSI-API-001_pagination_001 | NOT RELEVANT
+  Rank 4: MSI-DEV-001_trunk-based-workflow_001 | NOT RELEVANT
+  Rank 5: MSI-AUTH-002_jwt-claims_001 | NOT RELEVANT
+  Rank 6: MSI-SEC-003_threat-model-triggers_001 | NOT RELEVANT
+  Rank 7: MSI-ARCH-001_layered-architecture_001 | NOT RELEVANT
+
+Strategy: BM25_EXPANDED
+  Rank 1: MSI-API-001_gateway-basics_001 | RELEVANT
+  Rank 2: MSI-API-001_error-envelope_001 | NOT RELEVANT
+  Rank 3: MSI-API-001_pagination_001 | NOT RELEVANT
+  Rank 4: MSI-DEV-001_trunk-based-workflow_001 | NOT RELEVANT
+  Rank 5: MSI-AUTH-002_jwt-claims_001 | NOT RELEVANT
+  Rank 6: MSI-SEC-003_threat-model-triggers_001 | NOT RELEVANT
+  Rank 7: MSI-ARCH-001_layered-architecture_001 | NOT RELEVANT
+
+Strategy: SEMANTIC_BM25
+  Rank 1: MSI-API-001_gateway-basics_001 | RELEVANT
+  Rank 2: MSI-API-001_error-envelope_001 | NOT RELEVANT
+  Rank 3: MSI-API-001_pagination_001 | NOT RELEVANT
+  Rank 4: MSI-DEV-001_trunk-based-workflow_001 | NOT RELEVANT
+  Rank 5: MSI-AUTH-002_jwt-claims_001 | NOT RELEVANT
+  Rank 6: MSI-SEC-003_threat-model-triggers_001 | NOT RELEVANT
+  Rank 7: MSI-ARCH-001_layered-architecture_001 | NOT RELEVANT
+
+Strategy: ASPECT_AWARE
+  Rank 1: MSI-API-001_gateway-basics_001 | RELEVANT
+  Rank 2: MSI-API-001_error-envelope_001 | NOT RELEVANT
+  Rank 3: MSI-AUTH-002_jwt-claims_001 | NOT RELEVANT
+  Rank 4: MSI-SEC-003_threat-model-triggers_001 | NOT RELEVANT
+  Rank 5: MSI-ARCH-001_layered-architecture_001 | NOT RELEVANT
+  Rank 6: MSI-AUTH-001_overview_001 | NOT RELEVANT
+  Rank 7: MSI-ARCH-001_layered-architecture_002 | NOT RELEVANT
+
+TEST CASE: RAG-006
+Expected relevant chunks: ['MSI-API-001_pagination_001']
+
+Strategy: SEMANTIC
+  Rank 1: MSI-API-001_pagination_001 | RELEVANT
+  Rank 2: MSI-API-002_query-audit-events_001 | NOT RELEVANT
+  Rank 3: MSI-API-002_list-workspace-projects_001 | NOT RELEVANT
+  Rank 4: MSI-API-001_gateway-basics_001 | NOT RELEVANT
+  Rank 5: MSI-GOV-003_metadata-contract_001 | NOT RELEVANT
+  Rank 6: MSI-API-003_delivery-retries_001 | NOT RELEVANT
+  Rank 7: MSI-API-001_error-envelope_001 | NOT RELEVANT
+
+Strategy: HYBRID
+  Rank 1: MSI-API-001_pagination_001 | RELEVANT
+  Rank 2: MSI-API-002_list-workspace-projects_001 | NOT RELEVANT
+  Rank 3: MSI-API-001_gateway-basics_001 | NOT RELEVANT
+  Rank 4: MSI-AUTH-002_token-lifetimes_001 | NOT RELEVANT
+  Rank 5: MSI-AUTH-003_csrf-and-csp_001 | NOT RELEVANT
+  Rank 6: MSI-ARCH-001_ownership-rules_001 | NOT RELEVANT
+  Rank 7: MSI-API-002_query-audit-events_001 | NOT RELEVANT
+
+Strategy: BM25
+  Rank 1: MSI-API-001_pagination_001 | RELEVANT
+  Rank 2: MSI-API-001_gateway-basics_001 | NOT RELEVANT
+  Rank 3: MSI-API-002_list-workspace-projects_001 | NOT RELEVANT
+  Rank 4: MSI-AUTH-003_csrf-and-csp_001 | NOT RELEVANT
+  Rank 5: MSI-API-001_error-envelope_001 | NOT RELEVANT
+  Rank 6: MSI-ARCH-001_ownership-rules_001 | NOT RELEVANT
+  Rank 7: MSI-AUTH-002_token-lifetimes_001 | NOT RELEVANT
+
+Strategy: BM25_EXPANDED
+  Rank 1: MSI-API-001_pagination_001 | RELEVANT
+  Rank 2: MSI-API-001_gateway-basics_001 | NOT RELEVANT
+  Rank 3: MSI-API-002_list-workspace-projects_001 | NOT RELEVANT
+  Rank 4: MSI-AUTH-003_csrf-and-csp_001 | NOT RELEVANT
+  Rank 5: MSI-API-001_error-envelope_001 | NOT RELEVANT
+  Rank 6: MSI-ARCH-001_ownership-rules_001 | NOT RELEVANT
+  Rank 7: MSI-AUTH-002_token-lifetimes_001 | NOT RELEVANT
+
+Strategy: SEMANTIC_BM25
+  Rank 1: MSI-API-001_pagination_001 | RELEVANT
+  Rank 2: MSI-API-001_gateway-basics_001 | NOT RELEVANT
+  Rank 3: MSI-API-002_list-workspace-projects_001 | NOT RELEVANT
+  Rank 4: MSI-API-001_error-envelope_001 | NOT RELEVANT
+  Rank 5: MSI-AUTH-003_csrf-and-csp_001 | NOT RELEVANT
+  Rank 6: MSI-ARCH-001_ownership-rules_001 | NOT RELEVANT
+  Rank 7: MSI-AUTH-002_token-lifetimes_001 | NOT RELEVANT
+
+Strategy: ASPECT_AWARE
+  Rank 1: MSI-API-001_pagination_001 | RELEVANT
+  Rank 2: MSI-API-002_list-workspace-projects_001 | NOT RELEVANT
+  Rank 3: MSI-API-001_gateway-basics_001 | NOT RELEVANT
+  Rank 4: MSI-AUTH-002_token-lifetimes_001 | NOT RELEVANT
+  Rank 5: MSI-AUTH-003_csrf-and-csp_001 | NOT RELEVANT
+  Rank 6: MSI-ARCH-001_ownership-rules_001 | NOT RELEVANT
+  Rank 7: MSI-API-002_query-audit-events_001 | NOT RELEVANT
+
+TEST CASE: RAG-007
+Expected relevant chunks: ['MSI-ARCH-002_sync-vs-async_001']
+
+Strategy: SEMANTIC
+  Rank 1: MSI-ARCH-002_sync-vs-async_001 | RELEVANT
+  Rank 2: MSI-ARCH-001_ownership-rules_001 | NOT RELEVANT
+  Rank 3: MSI-ARCH-003_transactional-outbox_001 | NOT RELEVANT
+  Rank 4: MSI-ARCH-001_layered-architecture_002 | NOT RELEVANT
+  Rank 5: MSI-ARCH-001_layered-architecture_001 | NOT RELEVANT
+  Rank 6: MSI-GOV-001_when-rfc-required_001 | NOT RELEVANT
+  Rank 7: MSI-ARCH-002_distributed-tracing_001 | NOT RELEVANT
+
+Strategy: HYBRID
+  Rank 1: MSI-ARCH-002_sync-vs-async_001 | RELEVANT
+  Rank 2: MSI-ARCH-001_ownership-rules_001 | NOT RELEVANT
+  Rank 3: MSI-ARCH-001_layered-architecture_002 | NOT RELEVANT
+  Rank 4: MSI-ARCH-002_distributed-tracing_001 | NOT RELEVANT
+  Rank 5: MSI-ARCH-003_transactional-outbox_001 | NOT RELEVANT
+  Rank 6: MSI-ARCH-001_layered-architecture_001 | NOT RELEVANT
+  Rank 7: MSI-ARCH-003_recovery-objectives_001 | NOT RELEVANT
+
+Strategy: BM25
+  Rank 1: MSI-ARCH-002_sync-vs-async_001 | RELEVANT
+  Rank 2: MSI-ARCH-002_distributed-tracing_001 | NOT RELEVANT
+  Rank 3: MSI-ARCH-001_ownership-rules_001 | NOT RELEVANT
+  Rank 4: MSI-ARCH-002_resilience-controls_001 | NOT RELEVANT
+  Rank 5: MSI-API-001_error-envelope_001 | NOT RELEVANT
+  Rank 6: MSI-AUTH-003_cookie-attributes_001 | NOT RELEVANT
+  Rank 7: MSI-ARCH-003_recovery-objectives_001 | NOT RELEVANT
+
+Strategy: BM25_EXPANDED
+  Rank 1: MSI-ARCH-002_sync-vs-async_001 | RELEVANT
+  Rank 2: MSI-ARCH-002_distributed-tracing_001 | NOT RELEVANT
+  Rank 3: MSI-ARCH-001_ownership-rules_001 | NOT RELEVANT
+  Rank 4: MSI-ARCH-002_resilience-controls_001 | NOT RELEVANT
+  Rank 5: MSI-API-002_query-audit-events_001 | NOT RELEVANT
+  Rank 6: MSI-API-001_error-envelope_001 | NOT RELEVANT
+  Rank 7: MSI-AUTH-003_cookie-attributes_001 | NOT RELEVANT
+
+Strategy: SEMANTIC_BM25
+  Rank 1: MSI-ARCH-002_sync-vs-async_001 | RELEVANT
+  Rank 2: MSI-ARCH-002_distributed-tracing_001 | NOT RELEVANT
+  Rank 3: MSI-ARCH-001_ownership-rules_001 | NOT RELEVANT
+  Rank 4: MSI-ARCH-002_resilience-controls_001 | NOT RELEVANT
+  Rank 5: MSI-ARCH-001_layered-architecture_002 | NOT RELEVANT
+  Rank 6: MSI-ARCH-003_recovery-objectives_001 | NOT RELEVANT
+  Rank 7: MSI-ARCH-003_transactional-outbox_001 | NOT RELEVANT
+
+Strategy: ASPECT_AWARE
+  Rank 1: MSI-ARCH-002_sync-vs-async_001 | RELEVANT
+  Rank 2: MSI-ARCH-001_ownership-rules_001 | NOT RELEVANT
+  Rank 3: MSI-ARCH-001_layered-architecture_002 | NOT RELEVANT
+  Rank 4: MSI-ARCH-002_distributed-tracing_001 | NOT RELEVANT
+  Rank 5: MSI-ARCH-003_transactional-outbox_001 | NOT RELEVANT
+  Rank 6: MSI-ARCH-001_layered-architecture_001 | NOT RELEVANT
+  Rank 7: MSI-ARCH-003_recovery-objectives_001 | NOT RELEVANT
+
+TEST CASE: RAG-008
+Expected relevant chunks: ['MSI-ARCH-002_resilience-controls_001']
+
+Strategy: SEMANTIC
+  Rank 1: MSI-ARCH-002_sync-vs-async_001 | NOT RELEVANT
+  Rank 2: MSI-ARCH-002_resilience-controls_001 | RELEVANT
+  Rank 3: MSI-ARCH-001_ownership-rules_001 | NOT RELEVANT
+  Rank 4: MSI-ARCH-002_distributed-tracing_001 | NOT RELEVANT
+  Rank 5: MSI-ARCH-001_layered-architecture_002 | NOT RELEVANT
+  Rank 6: MSI-ARCH-001_layered-architecture_001 | NOT RELEVANT
+  Rank 7: MSI-ARCH-003_transactional-outbox_001 | NOT RELEVANT
+
+Strategy: HYBRID
+  Rank 1: MSI-ARCH-002_sync-vs-async_001 | NOT RELEVANT
+  Rank 2: MSI-ARCH-002_resilience-controls_001 | RELEVANT
+  Rank 3: MSI-ARCH-001_ownership-rules_001 | NOT RELEVANT
+  Rank 4: MSI-ARCH-002_distributed-tracing_001 | NOT RELEVANT
+  Rank 5: MSI-ARCH-001_layered-architecture_002 | NOT RELEVANT
+  Rank 6: MSI-ARCH-001_layered-architecture_001 | NOT RELEVANT
+  Rank 7: MSI-ARCH-003_transactional-outbox_001 | NOT RELEVANT
+
+Strategy: BM25
+  Rank 1: MSI-ARCH-002_distributed-tracing_001 | NOT RELEVANT
+  Rank 2: MSI-ARCH-002_sync-vs-async_001 | NOT RELEVANT
+  Rank 3: MSI-ARCH-002_resilience-controls_001 | RELEVANT
+  Rank 4: MSI-AUTH-001_overview_001 | NOT RELEVANT
+  Rank 5: MSI-AUTH-001_step-by-step-flow_001 | NOT RELEVANT
+  Rank 6: MSI-AUTH-001_step-by-step-flow_002 | NOT RELEVANT
+  Rank 7: MSI-AUTH-001_protocol-parameters_001 | NOT RELEVANT
+
+Strategy: BM25_EXPANDED
+  Rank 1: MSI-ARCH-002_resilience-controls_001 | RELEVANT
+  Rank 2: MSI-API-003_delivery-retries_001 | NOT RELEVANT
+  Rank 3: MSI-ARCH-002_sync-vs-async_001 | NOT RELEVANT
+  Rank 4: MSI-ARCH-002_distributed-tracing_001 | NOT RELEVANT
+  Rank 5: MSI-API-002_query-audit-events_001 | NOT RELEVANT
+  Rank 6: MSI-ARCH-001_ownership-rules_001 | NOT RELEVANT
+  Rank 7: MSI-API-001_gateway-basics_001 | NOT RELEVANT
+
+Strategy: SEMANTIC_BM25
+  Rank 1: MSI-ARCH-002_distributed-tracing_001 | NOT RELEVANT
+  Rank 2: MSI-ARCH-002_sync-vs-async_001 | NOT RELEVANT
+  Rank 3: MSI-ARCH-002_resilience-controls_001 | RELEVANT
+  Rank 4: MSI-ARCH-001_ownership-rules_001 | NOT RELEVANT
+  Rank 5: MSI-ARCH-001_layered-architecture_002 | NOT RELEVANT
+  Rank 6: MSI-ARCH-001_layered-architecture_001 | NOT RELEVANT
+  Rank 7: MSI-ARCH-003_transactional-outbox_001 | NOT RELEVANT
+
+Strategy: ASPECT_AWARE
+  Rank 1: MSI-ARCH-002_sync-vs-async_001 | NOT RELEVANT
+  Rank 2: MSI-ARCH-002_resilience-controls_001 | RELEVANT
+  Rank 3: MSI-ARCH-001_ownership-rules_001 | NOT RELEVANT
+  Rank 4: MSI-ARCH-002_distributed-tracing_001 | NOT RELEVANT
+  Rank 5: MSI-ARCH-001_layered-architecture_002 | NOT RELEVANT
+  Rank 6: MSI-ARCH-001_layered-architecture_001 | NOT RELEVANT
+  Rank 7: MSI-ARCH-003_transactional-outbox_001 | NOT RELEVANT
+
+TEST CASE: RAG-009
+Expected relevant chunks: ['MSI-SEC-001_classification-tiers_001']
+
+Strategy: SEMANTIC
+  Rank 1: MSI-SEC-001_classification-tiers_001 | RELEVANT
+  Rank 2: MSI-SEC-003_threat-model-triggers_001 | NOT RELEVANT
+  Rank 3: MSI-SEC-002_vault-leases_001 | NOT RELEVANT
+  Rank 4: MSI-SEC-003_remediation-slas_001 | NOT RELEVANT
+  Rank 5: MSI-ARCH-001_layered-architecture_002 | NOT RELEVANT
+  Rank 6: MSI-SEC-002_approved-primitives_001 | NOT RELEVANT
+  Rank 7: MSI-GOV-002_change-tiers_001 | NOT RELEVANT
+
+Strategy: HYBRID
+  Rank 1: MSI-SEC-001_classification-tiers_001 | RELEVANT
+  Rank 2: MSI-DEV-001_mandatory-repo-files_001 | NOT RELEVANT
+  Rank 3: MSI-SEC-003_threat-model-triggers_001 | NOT RELEVANT
+  Rank 4: MSI-ARCH-001_layered-architecture_002 | NOT RELEVANT
+  Rank 5: MSI-AUTH-003_csrf-and-csp_001 | NOT RELEVANT
+  Rank 6: MSI-ARCH-001_layered-architecture_001 | NOT RELEVANT
+  Rank 7: MSI-SEC-002_vault-leases_001 | NOT RELEVANT
+
+Strategy: BM25
+  Rank 1: MSI-SEC-001_classification-tiers_001 | RELEVANT
+  Rank 2: MSI-SEC-001_log-redaction_001 | NOT RELEVANT
+  Rank 3: MSI-DEV-001_mandatory-repo-files_001 | NOT RELEVANT
+  Rank 4: MSI-DEV-002_review-checklist_001 | NOT RELEVANT
+  Rank 5: MSI-ARCH-001_layered-architecture_002 | NOT RELEVANT
+  Rank 6: MSI-SEC-003_threat-model-triggers_001 | NOT RELEVANT
+  Rank 7: MSI-API-001_pagination_001 | NOT RELEVANT
+
+Strategy: BM25_EXPANDED
+  Rank 1: MSI-SEC-001_classification-tiers_001 | RELEVANT
+  Rank 2: MSI-SEC-001_log-redaction_001 | NOT RELEVANT
+  Rank 3: MSI-DEV-001_mandatory-repo-files_001 | NOT RELEVANT
+  Rank 4: MSI-DEV-002_review-checklist_001 | NOT RELEVANT
+  Rank 5: MSI-ARCH-001_layered-architecture_002 | NOT RELEVANT
+  Rank 6: MSI-SEC-003_threat-model-triggers_001 | NOT RELEVANT
+  Rank 7: MSI-API-001_pagination_001 | NOT RELEVANT
+
+Strategy: SEMANTIC_BM25
+  Rank 1: MSI-SEC-001_classification-tiers_001 | RELEVANT
+  Rank 2: MSI-SEC-001_log-redaction_001 | NOT RELEVANT
+  Rank 3: MSI-DEV-001_mandatory-repo-files_001 | NOT RELEVANT
+  Rank 4: MSI-SEC-003_threat-model-triggers_001 | NOT RELEVANT
+  Rank 5: MSI-ARCH-001_layered-architecture_002 | NOT RELEVANT
+  Rank 6: MSI-AUTH-003_csrf-and-csp_001 | NOT RELEVANT
+  Rank 7: MSI-ARCH-003_recovery-objectives_001 | NOT RELEVANT
+
+Strategy: ASPECT_AWARE
+  Rank 1: MSI-SEC-001_classification-tiers_001 | RELEVANT
+  Rank 2: MSI-DEV-001_mandatory-repo-files_001 | NOT RELEVANT
+  Rank 3: MSI-SEC-003_threat-model-triggers_001 | NOT RELEVANT
+  Rank 4: MSI-ARCH-001_layered-architecture_002 | NOT RELEVANT
+  Rank 5: MSI-AUTH-003_csrf-and-csp_001 | NOT RELEVANT
+  Rank 6: MSI-ARCH-001_layered-architecture_001 | NOT RELEVANT
+  Rank 7: MSI-SEC-002_vault-leases_001 | NOT RELEVANT
+
+TEST CASE: RAG-010
+Expected relevant chunks: ['MSI-SEC-002_vault-leases_001']
+
+Strategy: SEMANTIC
+  Rank 1: MSI-SEC-002_vault-leases_001 | RELEVANT
+  Rank 2: MSI-AUTH-002_proactive-renewal_001 | NOT RELEVANT
+  Rank 3: MSI-AUTH-002_token-lifetimes_001 | NOT RELEVANT
+  Rank 4: MSI-AUTH-002_rotation-reuse-detection_001 | NOT RELEVANT
+  Rank 5: MSI-AUTH-001_step-by-step-flow_002 | NOT RELEVANT
+  Rank 6: MSI-DEV-003_canary-rollouts_001 | NOT RELEVANT
+  Rank 7: MSI-SEC-002_approved-primitives_001 | NOT RELEVANT
+
+Strategy: HYBRID
+  Rank 1: MSI-SEC-002_vault-leases_001 | RELEVANT
+  Rank 2: MSI-AUTH-002_proactive-renewal_001 | NOT RELEVANT
+  Rank 3: MSI-ARCH-003_recovery-objectives_001 | NOT RELEVANT
+  Rank 4: MSI-AUTH-002_token-lifetimes_001 | NOT RELEVANT
+  Rank 5: MSI-SEC-001_classification-tiers_001 | NOT RELEVANT
+  Rank 6: MSI-DEV-001_trunk-based-workflow_001 | NOT RELEVANT
+  Rank 7: MSI-AUTH-002_rotation-reuse-detection_001 | NOT RELEVANT
+
+Strategy: BM25
+  Rank 1: MSI-SEC-002_vault-leases_001 | RELEVANT
+  Rank 2: MSI-SEC-002_approved-primitives_001 | NOT RELEVANT
+  Rank 3: MSI-DEV-001_trunk-based-workflow_001 | NOT RELEVANT
+  Rank 4: MSI-ARCH-003_recovery-objectives_001 | NOT RELEVANT
+  Rank 5: MSI-AUTH-001_bff-exchange-example_001 | NOT RELEVANT
+  Rank 6: MSI-GOV-002_change-tiers_001 | NOT RELEVANT
+  Rank 7: MSI-GOV-001_when-rfc-required_001 | NOT RELEVANT
+
+Strategy: BM25_EXPANDED
+  Rank 1: MSI-SEC-002_vault-leases_001 | RELEVANT
+  Rank 2: MSI-SEC-002_approved-primitives_001 | NOT RELEVANT
+  Rank 3: MSI-DEV-001_trunk-based-workflow_001 | NOT RELEVANT
+  Rank 4: MSI-ARCH-003_recovery-objectives_001 | NOT RELEVANT
+  Rank 5: MSI-AUTH-001_bff-exchange-example_001 | NOT RELEVANT
+  Rank 6: MSI-GOV-002_change-tiers_001 | NOT RELEVANT
+  Rank 7: MSI-GOV-001_when-rfc-required_001 | NOT RELEVANT
+
+Strategy: SEMANTIC_BM25
+  Rank 1: MSI-SEC-002_vault-leases_001 | RELEVANT
+  Rank 2: MSI-SEC-002_approved-primitives_001 | NOT RELEVANT
+  Rank 3: MSI-ARCH-003_recovery-objectives_001 | NOT RELEVANT
+  Rank 4: MSI-DEV-001_trunk-based-workflow_001 | NOT RELEVANT
+  Rank 5: MSI-AUTH-002_proactive-renewal_001 | NOT RELEVANT
+  Rank 6: MSI-GOV-002_change-tiers_001 | NOT RELEVANT
+  Rank 7: MSI-GOV-001_when-rfc-required_001 | NOT RELEVANT
+
+Strategy: ASPECT_AWARE
+  Rank 1: MSI-SEC-002_vault-leases_001 | RELEVANT
+  Rank 2: MSI-AUTH-002_proactive-renewal_001 | NOT RELEVANT
+  Rank 3: MSI-ARCH-003_recovery-objectives_001 | NOT RELEVANT
+  Rank 4: MSI-AUTH-002_token-lifetimes_001 | NOT RELEVANT
+  Rank 5: MSI-SEC-001_classification-tiers_001 | NOT RELEVANT
+  Rank 6: MSI-DEV-001_trunk-based-workflow_001 | NOT RELEVANT
+  Rank 7: MSI-AUTH-002_rotation-reuse-detection_001 | NOT RELEVANT
+
+TEST CASE: RAG-011
+Expected relevant chunks: ['MSI-DEV-001_mandatory-repo-files_001']
+
+Strategy: SEMANTIC
+  Rank 1: MSI-DEV-001_mandatory-repo-files_001 | RELEVANT
+  Rank 2: MSI-DEV-001_trunk-based-workflow_001 | NOT RELEVANT
+  Rank 3: MSI-GOV-003_metadata-contract_001 | NOT RELEVANT
+  Rank 4: MSI-DEV-002_review-checklist_001 | NOT RELEVANT
+  Rank 5: MSI-ARCH-003_transactional-outbox_001 | NOT RELEVANT
+  Rank 6: MSI-GOV-003_stable-identifiers_001 | NOT RELEVANT
+  Rank 7: MSI-GOV-001_when-rfc-required_001 | NOT RELEVANT
+
+Strategy: HYBRID
+  Rank 1: MSI-SEC-001_classification-tiers_001 | NOT RELEVANT
+  Rank 2: MSI-DEV-001_trunk-based-workflow_001 | NOT RELEVANT
+  Rank 3: MSI-SEC-002_vault-leases_001 | NOT RELEVANT
+  Rank 4: MSI-DEV-001_mandatory-repo-files_001 | RELEVANT
+  Rank 5: MSI-GOV-003_metadata-contract_001 | NOT RELEVANT
+  Rank 6: MSI-GOV-003_stable-identifiers_001 | NOT RELEVANT
+  Rank 7: MSI-DEV-003_test-pyramid_001 | NOT RELEVANT
+
+Strategy: BM25
+  Rank 1: MSI-DEV-001_mandatory-repo-files_001 | RELEVANT
+  Rank 2: MSI-DEV-001_trunk-based-workflow_001 | NOT RELEVANT
+  Rank 3: MSI-SEC-002_vault-leases_001 | NOT RELEVANT
+  Rank 4: MSI-SEC-001_classification-tiers_001 | NOT RELEVANT
+  Rank 5: MSI-DEV-003_test-pyramid_001 | NOT RELEVANT
+  Rank 6: MSI-SEC-003_threat-model-triggers_001 | NOT RELEVANT
+  Rank 7: MSI-AUTH-003_storage-policy_001 | NOT RELEVANT
+
+Strategy: BM25_EXPANDED
+  Rank 1: MSI-DEV-001_mandatory-repo-files_001 | RELEVANT
+  Rank 2: MSI-DEV-001_trunk-based-workflow_001 | NOT RELEVANT
+  Rank 3: MSI-SEC-002_vault-leases_001 | NOT RELEVANT
+  Rank 4: MSI-SEC-001_classification-tiers_001 | NOT RELEVANT
+  Rank 5: MSI-DEV-003_test-pyramid_001 | NOT RELEVANT
+  Rank 6: MSI-SEC-003_threat-model-triggers_001 | NOT RELEVANT
+  Rank 7: MSI-AUTH-003_storage-policy_001 | NOT RELEVANT
+
+Strategy: SEMANTIC_BM25
+  Rank 1: MSI-DEV-001_mandatory-repo-files_001 | RELEVANT
+  Rank 2: MSI-DEV-001_trunk-based-workflow_001 | NOT RELEVANT
+  Rank 3: MSI-SEC-002_vault-leases_001 | NOT RELEVANT
+  Rank 4: MSI-SEC-001_classification-tiers_001 | NOT RELEVANT
+  Rank 5: MSI-GOV-003_metadata-contract_001 | NOT RELEVANT
+  Rank 6: MSI-DEV-003_test-pyramid_001 | NOT RELEVANT
+  Rank 7: MSI-DEV-002_review-checklist_001 | NOT RELEVANT
+
+Strategy: ASPECT_AWARE
+  Rank 1: MSI-SEC-001_classification-tiers_001 | NOT RELEVANT
+  Rank 2: MSI-DEV-001_trunk-based-workflow_001 | NOT RELEVANT
+  Rank 3: MSI-SEC-002_vault-leases_001 | NOT RELEVANT
+  Rank 4: MSI-DEV-001_mandatory-repo-files_001 | RELEVANT
+  Rank 5: MSI-GOV-003_metadata-contract_001 | NOT RELEVANT
+  Rank 6: MSI-GOV-003_stable-identifiers_001 | NOT RELEVANT
+  Rank 7: MSI-DEV-003_test-pyramid_001 | NOT RELEVANT
+
+TEST CASE: RAG-012
+Expected relevant chunks: ['MSI-DEV-002_pr-expectations_001']
+
+Strategy: SEMANTIC
+  Rank 1: MSI-DEV-002_pr-expectations_001 | RELEVANT
+  Rank 2: MSI-DEV-002_review-checklist_001 | NOT RELEVANT
+  Rank 3: MSI-DEV-001_mandatory-repo-files_001 | NOT RELEVANT
+  Rank 4: MSI-SEC-003_remediation-slas_001 | NOT RELEVANT
+  Rank 5: MSI-DEV-001_trunk-based-workflow_001 | NOT RELEVANT
+  Rank 6: MSI-DEV-003_test-pyramid_001 | NOT RELEVANT
+  Rank 7: MSI-GOV-001_when-rfc-required_001 | NOT RELEVANT
+
+Strategy: HYBRID
+  Rank 1: MSI-DEV-002_pr-expectations_001 | RELEVANT
+  Rank 2: MSI-SEC-003_remediation-slas_001 | NOT RELEVANT
+  Rank 3: MSI-DEV-001_trunk-based-workflow_001 | NOT RELEVANT
+  Rank 4: MSI-GOV-001_when-rfc-required_001 | NOT RELEVANT
+  Rank 5: MSI-DEV-002_review-checklist_001 | NOT RELEVANT
+  Rank 6: MSI-SEC-002_vault-leases_001 | NOT RELEVANT
+  Rank 7: MSI-DEV-001_mandatory-repo-files_001 | NOT RELEVANT
+
+Strategy: BM25
+  Rank 1: MSI-DEV-002_pr-expectations_001 | RELEVANT
+  Rank 2: MSI-DEV-002_review-checklist_001 | NOT RELEVANT
+  Rank 3: MSI-SEC-002_vault-leases_001 | NOT RELEVANT
+  Rank 4: MSI-SEC-003_remediation-slas_001 | NOT RELEVANT
+  Rank 5: MSI-DEV-001_trunk-based-workflow_001 | NOT RELEVANT
+  Rank 6: MSI-API-001_gateway-basics_001 | NOT RELEVANT
+  Rank 7: MSI-API-001_error-envelope_001 | NOT RELEVANT
+
+Strategy: BM25_EXPANDED
+  Rank 1: MSI-DEV-002_pr-expectations_001 | RELEVANT
+  Rank 2: MSI-DEV-002_review-checklist_001 | NOT RELEVANT
+  Rank 3: MSI-SEC-002_vault-leases_001 | NOT RELEVANT
+  Rank 4: MSI-SEC-003_remediation-slas_001 | NOT RELEVANT
+  Rank 5: MSI-DEV-001_trunk-based-workflow_001 | NOT RELEVANT
+  Rank 6: MSI-API-001_gateway-basics_001 | NOT RELEVANT
+  Rank 7: MSI-API-001_error-envelope_001 | NOT RELEVANT
+
+Strategy: SEMANTIC_BM25
+  Rank 1: MSI-DEV-002_pr-expectations_001 | RELEVANT
+  Rank 2: MSI-DEV-002_review-checklist_001 | NOT RELEVANT
+  Rank 3: MSI-SEC-003_remediation-slas_001 | NOT RELEVANT
+  Rank 4: MSI-DEV-001_trunk-based-workflow_001 | NOT RELEVANT
+  Rank 5: MSI-SEC-002_vault-leases_001 | NOT RELEVANT
+  Rank 6: MSI-API-001_gateway-basics_001 | NOT RELEVANT
+  Rank 7: MSI-GOV-001_when-rfc-required_001 | NOT RELEVANT
+
+Strategy: ASPECT_AWARE
+  Rank 1: MSI-DEV-002_pr-expectations_001 | RELEVANT
+  Rank 2: MSI-SEC-003_remediation-slas_001 | NOT RELEVANT
+  Rank 3: MSI-DEV-001_trunk-based-workflow_001 | NOT RELEVANT
+  Rank 4: MSI-GOV-001_when-rfc-required_001 | NOT RELEVANT
+  Rank 5: MSI-DEV-002_review-checklist_001 | NOT RELEVANT
+  Rank 6: MSI-SEC-002_vault-leases_001 | NOT RELEVANT
+  Rank 7: MSI-DEV-001_mandatory-repo-files_001 | NOT RELEVANT
+
+TEST CASE: RAG-013
+Expected relevant chunks: ['MSI-DEV-003_canary-rollouts_001']
+
+Strategy: SEMANTIC
+  Rank 1: MSI-DEV-003_canary-rollouts_001 | RELEVANT
+  Rank 2: MSI-API-002_create-deployment_002 | NOT RELEVANT
+  Rank 3: MSI-DEV-002_review-checklist_001 | NOT RELEVANT
+  Rank 4: MSI-API-002_create-deployment_001 | NOT RELEVANT
+  Rank 5: MSI-GOV-002_change-tiers_001 | NOT RELEVANT
+  Rank 6: MSI-ARCH-003_transactional-outbox_001 | NOT RELEVANT
+  Rank 7: MSI-DEV-003_test-pyramid_001 | NOT RELEVANT
+
+Strategy: HYBRID
+  Rank 1: MSI-DEV-003_canary-rollouts_001 | RELEVANT
+  Rank 2: MSI-API-002_create-deployment_001 | NOT RELEVANT
+  Rank 3: MSI-GOV-003_metadata-contract_001 | NOT RELEVANT
+  Rank 4: MSI-GOV-002_change-tiers_001 | NOT RELEVANT
+  Rank 5: MSI-API-002_create-deployment_002 | NOT RELEVANT
+  Rank 6: MSI-DEV-001_mandatory-repo-files_001 | NOT RELEVANT
+  Rank 7: MSI-SEC-003_threat-model-triggers_001 | NOT RELEVANT
+
+Strategy: BM25
+  Rank 1: MSI-DEV-001_mandatory-repo-files_001 | NOT RELEVANT
+  Rank 2: MSI-GOV-003_metadata-contract_001 | NOT RELEVANT
+  Rank 3: MSI-DEV-003_canary-rollouts_001 | RELEVANT
+  Rank 4: MSI-SEC-003_threat-model-triggers_001 | NOT RELEVANT
+  Rank 5: MSI-DEV-001_trunk-based-workflow_001 | NOT RELEVANT
+  Rank 6: MSI-GOV-002_change-tiers_001 | NOT RELEVANT
+  Rank 7: MSI-DEV-002_pr-expectations_001 | NOT RELEVANT
+
+Strategy: BM25_EXPANDED
+  Rank 1: MSI-DEV-003_canary-rollouts_001 | RELEVANT
+  Rank 2: MSI-API-002_create-deployment_001 | NOT RELEVANT
+  Rank 3: MSI-GOV-002_change-tiers_001 | NOT RELEVANT
+  Rank 4: MSI-DEV-003_test-pyramid_001 | NOT RELEVANT
+  Rank 5: MSI-DEV-001_mandatory-repo-files_001 | NOT RELEVANT
+  Rank 6: MSI-API-002_list-workspace-projects_001 | NOT RELEVANT
+  Rank 7: MSI-API-002_create-deployment_002 | NOT RELEVANT
+
+Strategy: SEMANTIC_BM25
+  Rank 1: MSI-DEV-003_canary-rollouts_001 | RELEVANT
+  Rank 2: MSI-DEV-001_mandatory-repo-files_001 | NOT RELEVANT
+  Rank 3: MSI-GOV-003_metadata-contract_001 | NOT RELEVANT
+  Rank 4: MSI-SEC-003_threat-model-triggers_001 | NOT RELEVANT
+  Rank 5: MSI-GOV-002_change-tiers_001 | NOT RELEVANT
+  Rank 6: MSI-API-002_create-deployment_001 | NOT RELEVANT
+  Rank 7: MSI-DEV-001_trunk-based-workflow_001 | NOT RELEVANT
+
+Strategy: ASPECT_AWARE
+  Rank 1: MSI-DEV-003_canary-rollouts_001 | RELEVANT
+  Rank 2: MSI-API-002_create-deployment_001 | NOT RELEVANT
+  Rank 3: MSI-GOV-003_metadata-contract_001 | NOT RELEVANT
+  Rank 4: MSI-GOV-002_change-tiers_001 | NOT RELEVANT
+  Rank 5: MSI-API-002_create-deployment_002 | NOT RELEVANT
+  Rank 6: MSI-DEV-001_mandatory-repo-files_001 | NOT RELEVANT
+  Rank 7: MSI-SEC-003_threat-model-triggers_001 | NOT RELEVANT
+
+TEST CASE: RAG-014
+Expected relevant chunks: ['MSI-GOV-001_when-rfc-required_001']
+
+Strategy: SEMANTIC
+  Rank 1: MSI-GOV-001_when-rfc-required_001 | RELEVANT
+  Rank 2: MSI-GOV-002_change-tiers_001 | NOT RELEVANT
+  Rank 3: MSI-DEV-002_review-checklist_001 | NOT RELEVANT
+  Rank 4: MSI-SEC-003_threat-model-triggers_001 | NOT RELEVANT
+  Rank 5: MSI-DEV-002_pr-expectations_001 | NOT RELEVANT
+  Rank 6: MSI-DEV-001_mandatory-repo-files_001 | NOT RELEVANT
+  Rank 7: MSI-ARCH-003_transactional-outbox_001 | NOT RELEVANT
+
+Strategy: HYBRID
+  Rank 1: MSI-GOV-001_when-rfc-required_001 | RELEVANT
+  Rank 2: MSI-SEC-001_classification-tiers_001 | NOT RELEVANT
+  Rank 3: MSI-GOV-002_change-tiers_001 | NOT RELEVANT
+  Rank 4: MSI-DEV-002_review-checklist_001 | NOT RELEVANT
+  Rank 5: MSI-SEC-003_threat-model-triggers_001 | NOT RELEVANT
+  Rank 6: MSI-DEV-001_mandatory-repo-files_001 | NOT RELEVANT
+  Rank 7: MSI-API-001_gateway-basics_001 | NOT RELEVANT
+
+Strategy: BM25
+  Rank 1: MSI-GOV-001_when-rfc-required_001 | RELEVANT
+  Rank 2: MSI-SEC-001_classification-tiers_001 | NOT RELEVANT
+  Rank 3: MSI-GOV-002_change-tiers_001 | NOT RELEVANT
+  Rank 4: MSI-API-002_create-deployment_001 | NOT RELEVANT
+  Rank 5: MSI-GOV-002_incident-severity-slas_001 | NOT RELEVANT
+  Rank 6: MSI-ARCH-001_layered-architecture_002 | NOT RELEVANT
+  Rank 7: MSI-DEV-001_mandatory-repo-files_001 | NOT RELEVANT
+
+Strategy: BM25_EXPANDED
+  Rank 1: MSI-GOV-001_when-rfc-required_001 | RELEVANT
+  Rank 2: MSI-SEC-001_classification-tiers_001 | NOT RELEVANT
+  Rank 3: MSI-GOV-002_change-tiers_001 | NOT RELEVANT
+  Rank 4: MSI-API-002_create-deployment_001 | NOT RELEVANT
+  Rank 5: MSI-GOV-002_incident-severity-slas_001 | NOT RELEVANT
+  Rank 6: MSI-ARCH-001_layered-architecture_002 | NOT RELEVANT
+  Rank 7: MSI-DEV-001_mandatory-repo-files_001 | NOT RELEVANT
+
+Strategy: SEMANTIC_BM25
+  Rank 1: MSI-GOV-001_when-rfc-required_001 | RELEVANT
+  Rank 2: MSI-GOV-002_change-tiers_001 | NOT RELEVANT
+  Rank 3: MSI-DEV-001_mandatory-repo-files_001 | NOT RELEVANT
+  Rank 4: MSI-SEC-001_classification-tiers_001 | NOT RELEVANT
+  Rank 5: MSI-GOV-002_incident-severity-slas_001 | NOT RELEVANT
+  Rank 6: MSI-SEC-003_threat-model-triggers_001 | NOT RELEVANT
+  Rank 7: MSI-DEV-002_review-checklist_001 | NOT RELEVANT
+
+Strategy: ASPECT_AWARE
+  Rank 1: MSI-GOV-001_when-rfc-required_001 | RELEVANT
+  Rank 2: MSI-SEC-001_classification-tiers_001 | NOT RELEVANT
+  Rank 3: MSI-GOV-002_change-tiers_001 | NOT RELEVANT
+  Rank 4: MSI-DEV-002_review-checklist_001 | NOT RELEVANT
+  Rank 5: MSI-SEC-003_threat-model-triggers_001 | NOT RELEVANT
+  Rank 6: MSI-DEV-001_mandatory-repo-files_001 | NOT RELEVANT
+  Rank 7: MSI-API-001_gateway-basics_001 | NOT RELEVANT
+
+TEST CASE: RAG-015
+Expected relevant chunks: ['MSI-GOV-002_change-tiers_001']
+
+Strategy: SEMANTIC
+  Rank 1: MSI-GOV-002_change-tiers_001 | RELEVANT
+  Rank 2: MSI-DEV-003_canary-rollouts_001 | NOT RELEVANT
+  Rank 3: MSI-GOV-002_incident-severity-slas_001 | NOT RELEVANT
+  Rank 4: MSI-GOV-001_when-rfc-required_001 | NOT RELEVANT
+  Rank 5: MSI-SEC-001_classification-tiers_001 | NOT RELEVANT
+  Rank 6: MSI-DEV-001_mandatory-repo-files_001 | NOT RELEVANT
+  Rank 7: MSI-DEV-002_review-checklist_001 | NOT RELEVANT
+
+Strategy: HYBRID
+  Rank 1: MSI-GOV-002_change-tiers_001 | RELEVANT
+  Rank 2: MSI-GOV-001_when-rfc-required_001 | NOT RELEVANT
+  Rank 3: MSI-DEV-003_canary-rollouts_001 | NOT RELEVANT
+  Rank 4: MSI-API-002_create-deployment_001 | NOT RELEVANT
+  Rank 5: MSI-ARCH-003_recovery-objectives_001 | NOT RELEVANT
+  Rank 6: MSI-SEC-003_remediation-slas_001 | NOT RELEVANT
+  Rank 7: MSI-API-002_create-deployment_002 | NOT RELEVANT
+
+Strategy: BM25
+  Rank 1: MSI-GOV-002_change-tiers_001 | RELEVANT
+  Rank 2: MSI-API-002_create-deployment_001 | NOT RELEVANT
+  Rank 3: MSI-GOV-001_when-rfc-required_001 | NOT RELEVANT
+  Rank 4: MSI-GOV-002_incident-severity-slas_001 | NOT RELEVANT
+  Rank 5: MSI-API-001_gateway-basics_001 | NOT RELEVANT
+  Rank 6: MSI-DEV-003_canary-rollouts_001 | NOT RELEVANT
+  Rank 7: MSI-SEC-002_vault-leases_001 | NOT RELEVANT
+
+Strategy: BM25_EXPANDED
+  Rank 1: MSI-GOV-002_change-tiers_001 | RELEVANT
+  Rank 2: MSI-API-002_create-deployment_001 | NOT RELEVANT
+  Rank 3: MSI-GOV-001_when-rfc-required_001 | NOT RELEVANT
+  Rank 4: MSI-GOV-002_incident-severity-slas_001 | NOT RELEVANT
+  Rank 5: MSI-API-001_gateway-basics_001 | NOT RELEVANT
+  Rank 6: MSI-DEV-003_canary-rollouts_001 | NOT RELEVANT
+  Rank 7: MSI-SEC-002_vault-leases_001 | NOT RELEVANT
+
+Strategy: SEMANTIC_BM25
+  Rank 1: MSI-GOV-002_change-tiers_001 | RELEVANT
+  Rank 2: MSI-GOV-001_when-rfc-required_001 | NOT RELEVANT
+  Rank 3: MSI-GOV-002_incident-severity-slas_001 | NOT RELEVANT
+  Rank 4: MSI-DEV-003_canary-rollouts_001 | NOT RELEVANT
+  Rank 5: MSI-API-002_create-deployment_001 | NOT RELEVANT
+  Rank 6: MSI-SEC-003_remediation-slas_001 | NOT RELEVANT
+  Rank 7: MSI-API-002_create-deployment_002 | NOT RELEVANT
+
+Strategy: ASPECT_AWARE
+  Rank 1: MSI-GOV-002_change-tiers_001 | RELEVANT
+  Rank 2: MSI-GOV-001_when-rfc-required_001 | NOT RELEVANT
+  Rank 3: MSI-DEV-003_canary-rollouts_001 | NOT RELEVANT
+  Rank 4: MSI-API-002_create-deployment_001 | NOT RELEVANT
+  Rank 5: MSI-ARCH-003_recovery-objectives_001 | NOT RELEVANT
+  Rank 6: MSI-SEC-003_remediation-slas_001 | NOT RELEVANT
+  Rank 7: MSI-API-002_create-deployment_002 | NOT RELEVANT
+
+TEST CASE: RAG-016
+Expected relevant chunks: ['MSI-GOV-002_incident-severity-slas_001']
+
+Strategy: SEMANTIC
+  Rank 1: MSI-GOV-002_incident-severity-slas_001 | RELEVANT
+  Rank 2: MSI-SEC-003_remediation-slas_001 | NOT RELEVANT
+  Rank 3: MSI-GOV-002_change-tiers_001 | NOT RELEVANT
+  Rank 4: MSI-ARCH-003_recovery-objectives_001 | NOT RELEVANT
+  Rank 5: MSI-SEC-001_classification-tiers_001 | NOT RELEVANT
+  Rank 6: MSI-DEV-003_canary-rollouts_001 | NOT RELEVANT
+  Rank 7: MSI-API-003_delivery-retries_001 | NOT RELEVANT
+
+Strategy: HYBRID
+  Rank 1: MSI-GOV-002_incident-severity-slas_001 | RELEVANT
+  Rank 2: MSI-SEC-003_remediation-slas_001 | NOT RELEVANT
+  Rank 3: MSI-GOV-002_change-tiers_001 | NOT RELEVANT
+  Rank 4: MSI-DEV-002_pr-expectations_001 | NOT RELEVANT
+  Rank 5: MSI-API-001_gateway-basics_001 | NOT RELEVANT
+  Rank 6: MSI-ARCH-003_recovery-objectives_001 | NOT RELEVANT
+  Rank 7: MSI-SEC-001_classification-tiers_001 | NOT RELEVANT
+
+Strategy: BM25
+  Rank 1: MSI-GOV-002_incident-severity-slas_001 | RELEVANT
+  Rank 2: MSI-SEC-003_remediation-slas_001 | NOT RELEVANT
+  Rank 3: MSI-GOV-002_change-tiers_001 | NOT RELEVANT
+  Rank 4: MSI-DEV-002_pr-expectations_001 | NOT RELEVANT
+  Rank 5: MSI-AUTH-001_bff-exchange-example_002 | NOT RELEVANT
+  Rank 6: MSI-API-001_gateway-basics_001 | NOT RELEVANT
+  Rank 7: MSI-AUTH-001_bff-exchange-example_001 | NOT RELEVANT
+
+Strategy: BM25_EXPANDED
+  Rank 1: MSI-GOV-002_incident-severity-slas_001 | RELEVANT
+  Rank 2: MSI-SEC-003_remediation-slas_001 | NOT RELEVANT
+  Rank 3: MSI-GOV-002_change-tiers_001 | NOT RELEVANT
+  Rank 4: MSI-DEV-002_pr-expectations_001 | NOT RELEVANT
+  Rank 5: MSI-AUTH-001_bff-exchange-example_002 | NOT RELEVANT
+  Rank 6: MSI-API-001_gateway-basics_001 | NOT RELEVANT
+  Rank 7: MSI-AUTH-001_bff-exchange-example_001 | NOT RELEVANT
+
+Strategy: SEMANTIC_BM25
+  Rank 1: MSI-GOV-002_incident-severity-slas_001 | RELEVANT
+  Rank 2: MSI-SEC-003_remediation-slas_001 | NOT RELEVANT
+  Rank 3: MSI-GOV-002_change-tiers_001 | NOT RELEVANT
+  Rank 4: MSI-DEV-002_pr-expectations_001 | NOT RELEVANT
+  Rank 5: MSI-API-003_delivery-retries_001 | NOT RELEVANT
+  Rank 6: MSI-API-001_gateway-basics_001 | NOT RELEVANT
+  Rank 7: MSI-ARCH-003_recovery-objectives_001 | NOT RELEVANT
+
+Strategy: ASPECT_AWARE
+  Rank 1: MSI-GOV-002_incident-severity-slas_001 | RELEVANT
+  Rank 2: MSI-SEC-003_remediation-slas_001 | NOT RELEVANT
+  Rank 3: MSI-GOV-002_change-tiers_001 | NOT RELEVANT
+  Rank 4: MSI-DEV-002_pr-expectations_001 | NOT RELEVANT
+  Rank 5: MSI-API-001_gateway-basics_001 | NOT RELEVANT
+  Rank 6: MSI-ARCH-003_recovery-objectives_001 | NOT RELEVANT
+  Rank 7: MSI-SEC-001_classification-tiers_001 | NOT RELEVANT
+
+====================================================================================================
+
+===========================================================================
+RETRIEVAL STRATEGY: SEMANTIC
+===========================================================================
+
+Test: RAG-001
+Question: Where does our application store authentication tokens?
+  K=1: P=1.000, R=0.333, MRR=1.000, Hit=1.000, DocR=0.500, NDCG=1.000
+  K=3: P=0.667, R=0.667, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=0.765
+  K=5: P=0.400, R=0.667, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=0.765
+  K=7: P=0.429, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=0.922
+
+Test: RAG-002
+Question: How does automatic access token refresh work in our application?
+  K=1: P=1.000, R=0.500, MRR=1.000, Hit=1.000, DocR=0.500, NDCG=1.000
+  K=3: P=0.667, R=1.000, MRR=1.000, Hit=1.000, DocR=0.500, NDCG=0.920
+  K=5: P=0.400, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=0.920
+  K=7: P=0.286, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=0.920
+
+Test: RAG-003
+Question: What is the maximum lifetime of an access token?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Skipping retrieval metrics for RAG-004 (out of scope)
+
+Test: RAG-005
+Question: What API versioning conventions does our API gateway follow?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-006
+Question: How does pagination work in our REST APIs?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-007
+Question: When should we use synchronous communication versus asynchronous communication between services?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-008
+Question: What resilience mechanisms are defined for inter-service communication?
+  K=1: P=0.000, R=0.000, MRR=0.000, Hit=0.000, DocR=1.000, NDCG=0.000
+  K=3: P=0.333, R=1.000, MRR=0.500, Hit=1.000, DocR=1.000, NDCG=0.631
+  K=5: P=0.200, R=1.000, MRR=0.500, Hit=1.000, DocR=1.000, NDCG=0.631
+  K=7: P=0.143, R=1.000, MRR=0.500, Hit=1.000, DocR=1.000, NDCG=0.631
+
+Test: RAG-009
+Question: What are the data classification tiers and how should sensitive information be handled?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-010
+Question: How are Vault leases managed in our secrets management process?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-011
+Question: Which files are mandatory in an engineering repository?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-012
+Question: What are the expectations for a pull request before it can be reviewed or merged?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-013
+Question: How does the engineering team perform a canary rollout?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-014
+Question: When is an RFC required for an engineering or architecture change?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-015
+Question: What are the different production change tiers and how are changes classified?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-016
+Question: What are the incident severity levels and their response SLAs?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+===========================================================================
+RETRIEVAL STRATEGY: HYBRID
+===========================================================================
+
+Test: RAG-001
+Question: Where does our application store authentication tokens?
+  K=1: P=1.000, R=0.333, MRR=1.000, Hit=1.000, DocR=0.500, NDCG=1.000
+  K=3: P=0.667, R=0.667, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=0.704
+  K=5: P=0.400, R=0.667, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=0.704
+  K=7: P=0.286, R=0.667, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=0.704
+
+Test: RAG-002
+Question: How does automatic access token refresh work in our application?
+  K=1: P=1.000, R=0.500, MRR=1.000, Hit=1.000, DocR=0.500, NDCG=1.000
+  K=3: P=0.667, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.400, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.286, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-003
+Question: What is the maximum lifetime of an access token?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Skipping retrieval metrics for RAG-004 (out of scope)
+
+Test: RAG-005
+Question: What API versioning conventions does our API gateway follow?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-006
+Question: How does pagination work in our REST APIs?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-007
+Question: When should we use synchronous communication versus asynchronous communication between services?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-008
+Question: What resilience mechanisms are defined for inter-service communication?
+  K=1: P=0.000, R=0.000, MRR=0.000, Hit=0.000, DocR=1.000, NDCG=0.000
+  K=3: P=0.333, R=1.000, MRR=0.500, Hit=1.000, DocR=1.000, NDCG=0.631
+  K=5: P=0.200, R=1.000, MRR=0.500, Hit=1.000, DocR=1.000, NDCG=0.631
+  K=7: P=0.143, R=1.000, MRR=0.500, Hit=1.000, DocR=1.000, NDCG=0.631
+
+Test: RAG-009
+Question: What are the data classification tiers and how should sensitive information be handled?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-010
+Question: How are Vault leases managed in our secrets management process?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-011
+Question: Which files are mandatory in an engineering repository?
+  K=1: P=0.000, R=0.000, MRR=0.000, Hit=0.000, DocR=0.000, NDCG=0.000
+  K=3: P=0.000, R=0.000, MRR=0.000, Hit=0.000, DocR=1.000, NDCG=0.000
+  K=5: P=0.200, R=1.000, MRR=0.250, Hit=1.000, DocR=1.000, NDCG=0.431
+  K=7: P=0.143, R=1.000, MRR=0.250, Hit=1.000, DocR=1.000, NDCG=0.431
+
+Test: RAG-012
+Question: What are the expectations for a pull request before it can be reviewed or merged?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-013
+Question: How does the engineering team perform a canary rollout?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-014
+Question: When is an RFC required for an engineering or architecture change?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-015
+Question: What are the different production change tiers and how are changes classified?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-016
+Question: What are the incident severity levels and their response SLAs?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+===========================================================================
+RETRIEVAL STRATEGY: BM25
+===========================================================================
+
+Test: RAG-001
+Question: Where does our application store authentication tokens?
+  K=1: P=1.000, R=0.333, MRR=1.000, Hit=1.000, DocR=0.500, NDCG=1.000
+  K=3: P=0.667, R=0.667, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=0.765
+  K=5: P=0.400, R=0.667, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=0.765
+  K=7: P=0.286, R=0.667, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=0.765
+
+Test: RAG-002
+Question: How does automatic access token refresh work in our application?
+  K=1: P=1.000, R=0.500, MRR=1.000, Hit=1.000, DocR=0.500, NDCG=1.000
+  K=3: P=0.667, R=1.000, MRR=1.000, Hit=1.000, DocR=0.500, NDCG=0.920
+  K=5: P=0.400, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=0.920
+  K=7: P=0.286, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=0.920
+
+Test: RAG-003
+Question: What is the maximum lifetime of an access token?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Skipping retrieval metrics for RAG-004 (out of scope)
+
+Test: RAG-005
+Question: What API versioning conventions does our API gateway follow?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-006
+Question: How does pagination work in our REST APIs?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-007
+Question: When should we use synchronous communication versus asynchronous communication between services?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-008
+Question: What resilience mechanisms are defined for inter-service communication?
+  K=1: P=0.000, R=0.000, MRR=0.000, Hit=0.000, DocR=1.000, NDCG=0.000
+  K=3: P=0.333, R=1.000, MRR=0.333, Hit=1.000, DocR=1.000, NDCG=0.500
+  K=5: P=0.200, R=1.000, MRR=0.333, Hit=1.000, DocR=1.000, NDCG=0.500
+  K=7: P=0.143, R=1.000, MRR=0.333, Hit=1.000, DocR=1.000, NDCG=0.500
+
+Test: RAG-009
+Question: What are the data classification tiers and how should sensitive information be handled?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-010
+Question: How are Vault leases managed in our secrets management process?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-011
+Question: Which files are mandatory in an engineering repository?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-012
+Question: What are the expectations for a pull request before it can be reviewed or merged?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-013
+Question: How does the engineering team perform a canary rollout?
+  K=1: P=0.000, R=0.000, MRR=0.000, Hit=0.000, DocR=0.000, NDCG=0.000
+  K=3: P=0.333, R=1.000, MRR=0.333, Hit=1.000, DocR=1.000, NDCG=0.500
+  K=5: P=0.200, R=1.000, MRR=0.333, Hit=1.000, DocR=1.000, NDCG=0.500
+  K=7: P=0.143, R=1.000, MRR=0.333, Hit=1.000, DocR=1.000, NDCG=0.500
+
+Test: RAG-014
+Question: When is an RFC required for an engineering or architecture change?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-015
+Question: What are the different production change tiers and how are changes classified?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-016
+Question: What are the incident severity levels and their response SLAs?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+===========================================================================
+RETRIEVAL STRATEGY: BM25_EXPANDED
+===========================================================================
+
+Test: RAG-001
+Question: Where does our application store authentication tokens?
+  K=1: P=1.000, R=0.333, MRR=1.000, Hit=1.000, DocR=0.500, NDCG=1.000
+  K=3: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.600, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.429, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-002
+Question: How does automatic access token refresh work in our application?
+  K=1: P=1.000, R=0.500, MRR=1.000, Hit=1.000, DocR=0.500, NDCG=1.000
+  K=3: P=0.667, R=1.000, MRR=1.000, Hit=1.000, DocR=0.500, NDCG=0.920
+  K=5: P=0.400, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=0.920
+  K=7: P=0.286, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=0.920
+
+Test: RAG-003
+Question: What is the maximum lifetime of an access token?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Skipping retrieval metrics for RAG-004 (out of scope)
+
+Test: RAG-005
+Question: What API versioning conventions does our API gateway follow?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-006
+Question: How does pagination work in our REST APIs?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-007
+Question: When should we use synchronous communication versus asynchronous communication between services?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-008
+Question: What resilience mechanisms are defined for inter-service communication?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-009
+Question: What are the data classification tiers and how should sensitive information be handled?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-010
+Question: How are Vault leases managed in our secrets management process?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-011
+Question: Which files are mandatory in an engineering repository?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-012
+Question: What are the expectations for a pull request before it can be reviewed or merged?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-013
+Question: How does the engineering team perform a canary rollout?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-014
+Question: When is an RFC required for an engineering or architecture change?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-015
+Question: What are the different production change tiers and how are changes classified?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-016
+Question: What are the incident severity levels and their response SLAs?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+===========================================================================
+RETRIEVAL STRATEGY: SEMANTIC_BM25
+===========================================================================
+
+Test: RAG-001
+Question: Where does our application store authentication tokens?
+  K=1: P=1.000, R=0.333, MRR=1.000, Hit=1.000, DocR=0.500, NDCG=1.000
+  K=3: P=0.667, R=0.667, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=0.765
+  K=5: P=0.400, R=0.667, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=0.765
+  K=7: P=0.286, R=0.667, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=0.765
+
+Test: RAG-002
+Question: How does automatic access token refresh work in our application?
+  K=1: P=1.000, R=0.500, MRR=1.000, Hit=1.000, DocR=0.500, NDCG=1.000
+  K=3: P=0.667, R=1.000, MRR=1.000, Hit=1.000, DocR=0.500, NDCG=0.920
+  K=5: P=0.400, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=0.920
+  K=7: P=0.286, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=0.920
+
+Test: RAG-003
+Question: What is the maximum lifetime of an access token?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Skipping retrieval metrics for RAG-004 (out of scope)
+
+Test: RAG-005
+Question: What API versioning conventions does our API gateway follow?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-006
+Question: How does pagination work in our REST APIs?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-007
+Question: When should we use synchronous communication versus asynchronous communication between services?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-008
+Question: What resilience mechanisms are defined for inter-service communication?
+  K=1: P=0.000, R=0.000, MRR=0.000, Hit=0.000, DocR=1.000, NDCG=0.000
+  K=3: P=0.333, R=1.000, MRR=0.333, Hit=1.000, DocR=1.000, NDCG=0.500
+  K=5: P=0.200, R=1.000, MRR=0.333, Hit=1.000, DocR=1.000, NDCG=0.500
+  K=7: P=0.143, R=1.000, MRR=0.333, Hit=1.000, DocR=1.000, NDCG=0.500
+
+Test: RAG-009
+Question: What are the data classification tiers and how should sensitive information be handled?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-010
+Question: How are Vault leases managed in our secrets management process?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-011
+Question: Which files are mandatory in an engineering repository?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-012
+Question: What are the expectations for a pull request before it can be reviewed or merged?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-013
+Question: How does the engineering team perform a canary rollout?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-014
+Question: When is an RFC required for an engineering or architecture change?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-015
+Question: What are the different production change tiers and how are changes classified?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-016
+Question: What are the incident severity levels and their response SLAs?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+===========================================================================
+RETRIEVAL STRATEGY: ASPECT_AWARE
+===========================================================================
+
+Test: RAG-001
+Question: Where does our application store authentication tokens?
+  K=1: P=1.000, R=0.333, MRR=1.000, Hit=1.000, DocR=0.500, NDCG=1.000
+  K=3: P=0.667, R=0.667, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=0.765
+  K=5: P=0.600, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=0.967
+  K=7: P=0.429, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=0.967
+
+Test: RAG-002
+Question: How does automatic access token refresh work in our application?
+  K=1: P=1.000, R=0.500, MRR=1.000, Hit=1.000, DocR=0.500, NDCG=1.000
+  K=3: P=0.667, R=1.000, MRR=1.000, Hit=1.000, DocR=0.500, NDCG=0.920
+  K=5: P=0.400, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=0.920
+  K=7: P=0.286, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=0.920
+
+Test: RAG-003
+Question: What is the maximum lifetime of an access token?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Skipping retrieval metrics for RAG-004 (out of scope)
+
+Test: RAG-005
+Question: What API versioning conventions does our API gateway follow?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-006
+Question: How does pagination work in our REST APIs?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-007
+Question: When should we use synchronous communication versus asynchronous communication between services?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-008
+Question: What resilience mechanisms are defined for inter-service communication?
+  K=1: P=0.000, R=0.000, MRR=0.000, Hit=0.000, DocR=1.000, NDCG=0.000
+  K=3: P=0.333, R=1.000, MRR=0.500, Hit=1.000, DocR=1.000, NDCG=0.631
+  K=5: P=0.200, R=1.000, MRR=0.500, Hit=1.000, DocR=1.000, NDCG=0.631
+  K=7: P=0.143, R=1.000, MRR=0.500, Hit=1.000, DocR=1.000, NDCG=0.631
+
+Test: RAG-009
+Question: What are the data classification tiers and how should sensitive information be handled?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-010
+Question: How are Vault leases managed in our secrets management process?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-011
+Question: Which files are mandatory in an engineering repository?
+  K=1: P=0.000, R=0.000, MRR=0.000, Hit=0.000, DocR=0.000, NDCG=0.000
+  K=3: P=0.000, R=0.000, MRR=0.000, Hit=0.000, DocR=1.000, NDCG=0.000
+  K=5: P=0.200, R=1.000, MRR=0.250, Hit=1.000, DocR=1.000, NDCG=0.431
+  K=7: P=0.143, R=1.000, MRR=0.250, Hit=1.000, DocR=1.000, NDCG=0.431
+
+Test: RAG-012
+Question: What are the expectations for a pull request before it can be reviewed or merged?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-013
+Question: How does the engineering team perform a canary rollout?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-014
+Question: When is an RFC required for an engineering or architecture change?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-015
+Question: What are the different production change tiers and how are changes classified?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+Test: RAG-016
+Question: What are the incident severity levels and their response SLAs?
+  K=1: P=1.000, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=3: P=0.333, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=5: P=0.200, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+  K=7: P=0.143, R=1.000, MRR=1.000, Hit=1.000, DocR=1.000, NDCG=1.000
+
+
+========================================================================================================================
+KAI RETRIEVAL STRATEGY COMPARISON
+========================================================================================================================
+
+METRICS AT K=1
+------------------------------------------------------------------------------------------------------------------------
+Strategy               Precision      Recall         MRR    Hit Rate    Doc Recall        NDCG
+semantic                   0.933       0.856       0.933       0.933         0.933       0.933
+hybrid                     0.867       0.789       0.867       0.867         0.867       0.867
+bm25                       0.867       0.789       0.867       0.867         0.867       0.867
+bm25_expanded              1.000       0.922       1.000       1.000         0.933       1.000
+semantic_bm25              0.933       0.856       0.933       0.933         0.933       0.933
+aspect_aware               0.867       0.789       0.867       0.867         0.867       0.867
+
+METRICS AT K=3
+------------------------------------------------------------------------------------------------------------------------
+Strategy               Precision      Recall         MRR    Hit Rate    Doc Recall        NDCG
+semantic                   0.378       0.978       0.967       1.000         0.967       0.954
+hybrid                     0.356       0.911       0.900       0.933         1.000       0.889
+bm25                       0.378       0.978       0.911       1.000         0.967       0.912
+bm25_expanded              0.400       1.000       1.000       1.000         0.967       0.995
+semantic_bm25              0.378       0.978       0.956       1.000         0.967       0.946
+aspect_aware               0.356       0.911       0.900       0.933         0.967       0.888
+
+METRICS AT K=5
+------------------------------------------------------------------------------------------------------------------------
+Strategy               Precision      Recall         MRR    Hit Rate    Doc Recall        NDCG
+semantic                   0.227       0.978       0.967       1.000         1.000       0.954
+hybrid                     0.227       0.978       0.917       1.000         1.000       0.918
+bm25                       0.227       0.978       0.911       1.000         1.000       0.912
+bm25_expanded              0.240       1.000       1.000       1.000         1.000       0.995
+semantic_bm25              0.227       0.978       0.956       1.000         1.000       0.946
+aspect_aware               0.240       1.000       0.917       1.000         1.000       0.930
+
+METRICS AT K=7
+------------------------------------------------------------------------------------------------------------------------
+Strategy               Precision      Recall         MRR    Hit Rate    Doc Recall        NDCG
+semantic                   0.171       1.000       0.967       1.000         1.000       0.965
+hybrid                     0.162       0.978       0.917       1.000         1.000       0.918
+bm25                       0.162       0.978       0.911       1.000         1.000       0.912
+bm25_expanded              0.171       1.000       1.000       1.000         1.000       0.995
+semantic_bm25              0.162       0.978       0.956       1.000         1.000       0.946
+aspect_aware               0.171       1.000       0.917       1.000         1.000       0.930
+
+========================================================================================================================

@@ -17,6 +17,7 @@ from retrieval.semantic_search import (
 from retrieval.bm25_search import (
     BM25,
     tokenize,
+    expand_query_tokens,
 )
 
 
@@ -121,6 +122,10 @@ def calculate_retrieval_scores(
 
     bm25 = BM25(corpus)
 
+    # --------------------------------------------------------
+    # ORIGINAL BM25
+    # --------------------------------------------------------
+
     query_tokens = tokenize(question)
 
     raw_bm25_scores = [
@@ -130,6 +135,23 @@ def calculate_retrieval_scores(
 
     normalized_bm25_scores = normalize_bm25_scores(
         raw_bm25_scores
+    )
+
+    # --------------------------------------------------------
+    # EXPANDED BM25
+    # --------------------------------------------------------
+
+    expanded_query_tokens = expand_query_tokens(
+        query_tokens
+    )
+
+    expanded_bm25_scores = [
+        bm25.score(expanded_query_tokens, index)
+        for index in range(len(corpus))
+    ]
+
+    normalized_expanded_bm25_scores = normalize_bm25_scores(
+        expanded_bm25_scores
     )
 
     # --------------------------------------------------------
@@ -159,6 +181,12 @@ def calculate_retrieval_scores(
 
         normalized_bm25_score = normalized_bm25_scores[index]
 
+        expanded_bm25_score = expanded_bm25_scores[index]
+
+        normalized_expanded_bm25_score = (
+            normalized_expanded_bm25_scores[index]
+        )
+
         semantic_bm25_score = (
             SEMANTIC_WEIGHT * semantic_score
             + BM25_WEIGHT * normalized_bm25_score
@@ -174,9 +202,17 @@ def calculate_retrieval_scores(
         result["semantic_score"] = semantic_score
         result["lexical_score"] = lexical_score
         result["ranking_score"] = existing_hybrid_score
+
         result["bm25_score"] = bm25_score
         result["normalized_bm25_score"] = normalized_bm25_score
+
+        result["expanded_bm25_score"] = expanded_bm25_score
+        result["normalized_expanded_bm25_score"] = (
+            normalized_expanded_bm25_score
+        )
+
         result["semantic_bm25_score"] = semantic_bm25_score
+
         result["matched_aspects"] = matched_aspects
 
         results.append(result)
@@ -203,6 +239,7 @@ def retrieve_by_strategy(
         "semantic": "semantic_score",
         "hybrid": "ranking_score",
         "bm25": "bm25_score",
+        "bm25_expanded": "expanded_bm25_score",
         "semantic_bm25": "semantic_bm25_score",
     }
 
@@ -246,8 +283,6 @@ def calculate_ndcg(
 
     DCG gives more importance to relevant chunks
     appearing at higher ranking positions.
-
-    NDCG = DCG / IDCG
     """
 
     relevant_ids = set(expected_chunk_ids)
@@ -256,7 +291,6 @@ def calculate_ndcg(
 
     dcg = 0.0
 
-    # Calculate Discounted Cumulative Gain.
     for rank, chunk in enumerate(retrieved, start=1):
 
         relevance = (
@@ -267,7 +301,6 @@ def calculate_ndcg(
 
         dcg += relevance / math.log2(rank + 1)
 
-    # Calculate Ideal Discounted Cumulative Gain.
     ideal_relevant_count = min(
         k,
         len(relevant_ids)
@@ -447,7 +480,6 @@ def evaluate_strategy(
                 f"NDCG={metrics['ndcg']:.3f}"
             )
 
-    # Aggregate metrics across answerable test cases.
     return {
         k: {
             metric: mean(
@@ -480,6 +512,7 @@ def display_ranking_diagnostics(
         "semantic",
         "hybrid",
         "bm25",
+        "bm25_expanded",
         "semantic_bm25",
         "aspect_aware",
     ]
@@ -633,13 +666,14 @@ def main():
     )
 
     # --------------------------------------------------------
-    # Compare all five retrieval strategies.
+    # Compare all six retrieval strategies.
     # --------------------------------------------------------
 
     strategies = [
         "semantic",
         "hybrid",
         "bm25",
+        "bm25_expanded",
         "semantic_bm25",
         "aspect_aware",
     ]
