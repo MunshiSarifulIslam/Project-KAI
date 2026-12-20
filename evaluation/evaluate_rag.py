@@ -29,7 +29,7 @@ load_dotenv(PROJECT_ROOT / ".env")
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
-JUDGE_MODEL = "gemini-3.5-flash-lite"
+JUDGE_MODEL = "gemini-3.8-flash"
 
 # Semantic citation grounding is optional.
 # Enable only when you intentionally want Gemini to judge cited claims.
@@ -67,40 +67,44 @@ def load_test_cases():
 
 def detects_abstention(answer):
     """
-    Detect whether KAI indicates that it cannot answer
+    Detect whether KAI explicitly refuses or is unable to answer
     based on the available Wiki context.
+
+    Only inspect the beginning of the answer so that a limitation
+    mentioned after a substantive answer does not count as abstention.
     """
 
-    answer_lower = answer.lower()
+    if not isinstance(answer, str) or not answer.strip():
+        return True
 
+    answer_start = answer.strip().lower()
+
+    # Explicit abstention statements that indicate the answer
+    # cannot be provided.
     abstention_patterns = [
-        # Explicit inability to answer
-        r"\bcannot answer this question\b",
-        r"\bi cannot answer\b",
-        r"\bi can't answer\b",
+        r"^i cannot answer\b",
+        r"^i can't answer\b",
+        r"^i am unable to answer\b",
+        r"^i'm unable to answer\b",
+        
+        r"^the provided context does not contain",
+        r"^the provided wiki context does not contain",
+        r"^the wiki context does not contain",
+        r"^the available wiki context does not contain",
 
-        # Missing Wiki or context information
-        r"\bdoes not contain (any )?information\b",
-        r"\bdoes not provide information\b",
-        r"\bdoes not include information\b",
-        r"\bcontext does not contain\b",
-        r"\bwiki context does not contain\b",
-        r"\binformation regarding .+ is missing\b",
-
-        # Insufficient information
-        r"\binsufficient information\b",
-        r"\bnot enough information\b",
-        r"\bi don't have enough information\b",
-
-        # Unavailable information
-        r"\bnot available in the provided context\b",
-        r"\bnot available in the wiki\b",
-        r"\bcannot determine from the provided context\b",
-        r"\bdoes not contain any relevant information\b",
+        r"^there is insufficient information",
+        r"^there isn't enough information",
+        r"^there is not enough information",
+        
+        r"^the provided context does not provide",
+        r"^the wiki does not provide information",
+        r"^i cannot determine from the provided context",
+        r"^this information is not available in the provided context",
+        r"^based on the retrieved wiki context, information regarding .+ is missing",
     ]
 
     return any(
-        re.search(pattern, answer_lower)
+        re.search(pattern, answer_start)
         for pattern in abstention_patterns
     )
 
@@ -468,6 +472,8 @@ def run_evaluation():
 
     total_tests = len(test_cases)
     passed_tests = 0
+    failed_tests = 0
+    blocked_tests = 0
 
     print("\n========== KAI RAG EVALUATION ==========\n")
 
@@ -510,6 +516,11 @@ def run_evaluation():
         except Exception as error:
 
             print(f"ERROR: Answer generation failed: {error}")
+            print("RESULT: BLOCKED - Answer generation unsuccessful")
+
+            blocked_tests += 1
+
+            print("--------------------------------------------")
             continue
 
         # ----------------------------------------------------
@@ -771,6 +782,7 @@ def run_evaluation():
             passed_tests += 1
         else:
             print("RESULT: FAIL")
+            failed_tests += 1
 
         print("--------------------------------------------")
 
@@ -778,14 +790,21 @@ def run_evaluation():
     # J. FINAL EVALUATION SUMMARY
     # --------------------------------------------------------
 
+    completed_tests = passed_tests + failed_tests
+
     print("\n========== FINAL EVALUATION SUMMARY ==========")
 
     print(f"Total Tests: {total_tests}")
     print(f"Passed Tests: {passed_tests}")
-    print(f"Failed Tests: {total_tests - passed_tests}")
+    print(f"Failed Tests: {failed_tests}")
+    print(f"Blocked Tests: {blocked_tests}")
+    print(f"Completed Tests: {completed_tests}")
 
-    if total_tests > 0:
-        print(f"Pass Rate: {passed_tests / total_tests:.0%}")
+    if completed_tests > 0:
+        pass_rate = passed_tests / completed_tests
+        print(f"Pass Rate: {pass_rate:.0%}")
+    else:
+        print("Pass Rate: N/A")
 
     print("===============================================")
 

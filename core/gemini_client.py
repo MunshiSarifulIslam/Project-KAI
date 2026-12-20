@@ -25,7 +25,7 @@ API_KEY = os.getenv("GEMINI_API_KEY")
 if not API_KEY:
     raise ValueError("GEMINI_API_KEY not found.")
 
-MODEL = "gemini-3.5-flash-lite"
+MODEL = "gemini-3.8-flash"
 
 # Stay below the configured 15 RPM limit.
 MIN_REQUEST_INTERVAL = 4.5
