@@ -436,3 +436,24 @@ if __name__ == "__main__":
             f"\nSection: {chunk.get('section_heading')}"
             f"\nChunk ID: {chunk.get('chunk_id')}"
         )
+
+# ============================================================
+# PRODUCTION RETRIEVAL ENTRY POINT
+# ============================================================
+
+def search_knowledge_bm25(
+    question: str,
+    top_k: int = TOP_K
+) -> list[dict]:
+    """
+    Production entry point for expanded BM25 retrieval.
+
+    Uses the existing knowledge base and returns the same
+    chunk structure expected by downstream RAG components.
+    """
+
+    return search_bm25(
+        question=question,
+        top_k=top_k,
+        use_query_expansion=True
+    )

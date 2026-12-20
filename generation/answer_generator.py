@@ -4,10 +4,11 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from google import genai
-from google.genai import types
 
 from retrieval.semantic_search import search_knowledge
+from retrieval.bm25_search import search_knowledge_bm25
 from core.gemini_client import generate_content
+
 
 # =========================================================
 # 1. CONFIGURATION
@@ -20,6 +21,11 @@ load_dotenv(BASE_DIR / ".env")
 GENERATION_MODEL = "gemini-3.5-flash-lite"
 
 TOP_K = 7
+
+SUPPORTED_RETRIEVAL_STRATEGIES = {
+    "semantic",
+    "bm25"
+}
 
 api_key = os.getenv("GEMINI_API_KEY")
 
@@ -81,14 +87,6 @@ TECHNICAL DETAIL PRESERVATION
 7. When the Wiki specifies cookie attributes, explicitly
    include each relevant attribute and its exact value.
 
-   Examples:
-   - HttpOnly
-   - Secure
-   - SameSite
-   - Path
-   - Max-Age
-   - Cookie prefixes
-
 8. Preserve exact technical identifiers and their spelling.
 
 9. For storage questions, clearly distinguish:
@@ -137,8 +135,6 @@ CITATION RULES
 
 21. Do not use general knowledge as evidence for
     project-specific answers.
-
-=========================================================
 
 Your goal is to provide accurate, complete, useful,
 and evidence-grounded engineering answers.
@@ -247,10 +243,18 @@ Generate the final developer-facing answer.
 """
 
 
-def build_source_metadata(retrieved_chunks: list[dict]) -> list[dict]:
+# =========================================================
+# 5. BUILD SOURCE METADATA
+# =========================================================
+
+def build_source_metadata(
+    retrieved_chunks: list[dict]
+) -> list[dict]:
     """
     Builds source metadata while preserving the original
     Wiki content and retrieval diagnostics.
+
+    Supports both semantic and BM25 retrieval scores.
     """
 
     sources = []
@@ -259,63 +263,138 @@ def build_source_metadata(retrieved_chunks: list[dict]) -> list[dict]:
 
         sources.append({
             "source_id": f"S{index}",
+
             "document_title": chunk.get("document_title"),
+
             "section_heading": chunk.get("section_heading"),
+
             "source_url": chunk.get("source_url"),
+
             "chunk_id": chunk.get("chunk_id"),
+
             "content": chunk.get("content", ""),
+
+            # Semantic retrieval diagnostics
             "similarity_score": chunk.get("similarity_score"),
+
             "semantic_similarity_score": chunk.get(
                 "semantic_similarity_score"
             ),
+
             "lexical_score": chunk.get("lexical_score"),
-            "ranking_score": chunk.get("ranking_score")
+
+            "ranking_score": chunk.get("ranking_score"),
+
+            # BM25 retrieval diagnostics
+            "bm25_score": chunk.get("bm25_score"),
+
+            # Additional retrieval information
+            "matched_aspects": chunk.get("matched_aspects", [])
         })
 
     return sources
 
 
+# =========================================================
+# 6. RETRIEVAL ROUTER
+# =========================================================
+
+def retrieve_knowledge(
+    question: str,
+    top_k: int = TOP_K,
+    retrieval_strategy: str = "semantic"
+) -> list[dict]:
+    """
+    Selects the retrieval strategy for KAI.
+
+    Supported strategies:
+
+    semantic:
+        Existing semantic and aspect-aware retrieval.
+
+    bm25:
+        Expanded BM25 retrieval.
+
+    Semantic remains the default strategy.
+    """
+
+    strategy = retrieval_strategy.lower().strip()
+
+    if strategy not in SUPPORTED_RETRIEVAL_STRATEGIES:
+
+        raise ValueError(
+            f"Unsupported retrieval strategy: {strategy}. "
+            f"Supported strategies: "
+            f"{', '.join(sorted(SUPPORTED_RETRIEVAL_STRATEGIES))}"
+        )
+
+    if strategy == "semantic":
+
+        print("Retrieval strategy: Semantic Search")
+
+        retrieved_chunks = search_knowledge(
+            question=question,
+            top_k=top_k
+        )
+
+    elif strategy == "bm25":
+
+        print("Retrieval strategy: Expanded BM25")
+
+        retrieved_chunks = search_knowledge_bm25(
+            question=question,
+            top_k=top_k
+        )
+
+    return retrieved_chunks
+
 
 # =========================================================
-# 5. GENERATE ANSWER
+# 7. GENERATE ANSWER
 # =========================================================
 
 def generate_answer(
     question: str,
-    top_k: int = TOP_K
+    top_k: int = TOP_K,
+    retrieval_strategy: str = "semantic"
 ) -> dict:
     """
     Retrieves relevant Wiki chunks and generates
     an evidence-grounded answer using Gemini.
 
     Pipeline:
+
         1. Validate developer question.
-        2. Retrieve relevant Wiki chunks.
-        3. Build structured Wiki context.
-        4. Build generation prompt.
-        5. Generate grounded answer.
-        6. Attach source metadata.
+        2. Select retrieval strategy.
+        3. Retrieve relevant Wiki chunks.
+        4. Build structured Wiki context.
+        5. Build generation prompt.
+        6. Generate grounded answer.
+        7. Attach source metadata.
     """
 
     if not question or not question.strip():
+
         raise ValueError(
             "Developer question cannot be empty."
         )
 
     if top_k < 1:
+
         raise ValueError(
             "top_k must be at least 1."
         )
-
-    print("\nKAI is searching the knowledge base...")
 
     # -----------------------------------------------------
     # STEP 1: RETRIEVE RELEVANT WIKI CHUNKS
     # -----------------------------------------------------
 
-    retrieved_chunks = search_knowledge(
+    print("\nKAI is searching the knowledge base...")
+
+    retrieved_chunks = retrieve_knowledge(
         question=question,
-        top_k=top_k
+        top_k=top_k,
+        retrieval_strategy=retrieval_strategy
     )
 
     if not retrieved_chunks:
@@ -326,7 +405,8 @@ def generate_answer(
                 "I could not find relevant information "
                 "in the available Wiki knowledge base."
             ),
-            "sources": []
+            "sources": [],
+            "retrieval_strategy": retrieval_strategy
         }
 
     print(
@@ -364,6 +444,7 @@ def generate_answer(
     answer = response.text
 
     if not answer:
+
         raise RuntimeError(
             "Gemini returned an empty response."
         )
@@ -372,9 +453,9 @@ def generate_answer(
     # STEP 5: PREPARE SOURCE METADATA
     # -----------------------------------------------------
 
-    sources = []
-
-    sources = build_source_metadata(retrieved_chunks)
+    sources = build_source_metadata(
+        retrieved_chunks
+    )
 
     # -----------------------------------------------------
     # STEP 6: RETURN FINAL RESULT
@@ -383,12 +464,13 @@ def generate_answer(
     return {
         "question": question,
         "answer": answer,
-        "sources": sources
+        "sources": sources,
+        "retrieval_strategy": retrieval_strategy.lower().strip()
     }
 
 
 # =========================================================
-# 6. TEST EXECUTION
+# 8. TEST EXECUTION
 # =========================================================
 
 if __name__ == "__main__":
@@ -400,13 +482,22 @@ if __name__ == "__main__":
 
     result = generate_answer(
         question=developer_question,
-        top_k=TOP_K
+        top_k=TOP_K,
+
+        # Change to "semantic" to use the existing
+        # semantic retrieval pipeline.
+        retrieval_strategy="bm25"
     )
 
     print("\n========== KAI RAG ANSWER ==========\n")
 
     print("Developer Question:")
     print(result["question"])
+
+    print(
+        "\nRetrieval Strategy:",
+        result["retrieval_strategy"]
+    )
 
     print("\nKAI Answer:\n")
     print(result["answer"])
@@ -442,6 +533,11 @@ if __name__ == "__main__":
         print(
             f"Hybrid Ranking Score: "
             f"{source['ranking_score']}"
+        )
+
+        print(
+            f"BM25 Score: "
+            f"{source['bm25_score']}"
         )
 
         print(
