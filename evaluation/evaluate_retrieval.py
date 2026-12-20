@@ -31,8 +31,8 @@ EMBEDDINGS_PATH = BASE_DIR / "knowledge_base" / "embeddings.json"
 
 TOP_K_VALUES = [1, 3, 5, 7]
 
-SEMANTIC_WEIGHT = 0.50
-BM25_WEIGHT = 0.50
+SEMANTIC_WEIGHT = 0.75
+BM25_WEIGHT = 0.25
 
 
 # ============================================================
@@ -123,7 +123,10 @@ def calculate_retrieval_scores(
 
     query_tokens = tokenize(question)
 
-    raw_bm25_scores = bm25.get_scores(query_tokens)
+    raw_bm25_scores = [
+        bm25.score(query_tokens, index)
+        for index in range(len(corpus))
+    ]
 
     normalized_bm25_scores = normalize_bm25_scores(
         raw_bm25_scores

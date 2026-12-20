@@ -135,6 +135,48 @@ for case in answerable_cases:
             f"/{len(expected_chunk_ids)}"
         )
 
+
+        # ----------------------------------------------------
+        # Detailed ranking inspection for selected test cases
+        # ----------------------------------------------------
+
+        if case["id"] in {"RAG-001", "RAG-008", "RAG-013"}:
+
+            print("\n" + "=" * 75)
+            print(
+                f"DETAILED RETRIEVAL: "
+                f"{case['id']} | {strategy}"
+            )
+            print("=" * 75)
+
+            for rank, item in enumerate(retrieved, start=1):
+
+                print(f"\nRank: {rank}")
+                print(f"BM25 Score: {item.get('bm25_score', 0):.4f}")
+                print(f"Chunk ID: {item.get('chunk_id', 'N/A')}")
+                print(
+                    f"Document: "
+                    f"{item.get('document_title', 'N/A')}"
+                )
+                print(
+                    f"Section: "
+                    f"{item.get('section_heading', 'N/A')}"
+                )
+
+                expected = (
+                    "RELEVANT"
+                    if item.get("chunk_id") in expected_chunk_ids
+                    else "NOT RELEVANT"
+                )
+
+                print(f"Expected relevance: {expected}")
+
+                content = item.get("content", "")
+                print(f"Content: {content[:400]}")
+
+                print("-" * 60)
+
+
 # ============================================================
 # 7. AGGREGATE METRICS
 # ============================================================
