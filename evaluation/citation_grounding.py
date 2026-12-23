@@ -6,7 +6,15 @@ import re
 # 1. CITATION PATTERN
 # =========================================================
 
-CITATION_PATTERN = re.compile(r"\[S(\d+)\]")
+CITATION_PATTERN = re.compile(
+    r"\[S\d+(?:\s*,\s*S\d+)*\]"
+)
+
+
+def extract_citation_numbers(text: str) -> list[str]:
+    """Return all source numbers from individual or grouped citations."""
+
+    return re.findall(r"S(\d+)", text)
 
 
 # =========================================================
@@ -28,18 +36,146 @@ def extract_cited_claims(answer: str) -> list[dict]:
         return []
 
     claims = []
+    bullet_context = []
+    sibling_context = {}
+    heading_context = []
+    meta_section_active = False
 
-    for line in answer.splitlines():
+    lines = answer.splitlines()
 
-        line = line.strip()
+    for line_index, raw_line in enumerate(lines):
+
+        heading_match = re.match(
+            r"^\s*(#{1,6})\s+(.+?)\s*#*\s*$",
+            raw_line
+        )
+
+        if heading_match:
+            meta_section_active = False
+            heading_level = len(heading_match.group(1))
+
+            while (
+                heading_context
+                and heading_context[-1]["level"] >= heading_level
+            ):
+                heading_context.pop()
+
+            heading = heading_match.group(2).strip()
+            heading_context.append({
+                "level": heading_level,
+                "text": heading
+            })
+            bullet_context = []
+            sibling_context = {}
+
+            normalized_heading = re.sub(
+                r"[^a-z0-9 ]", "", heading.lower()
+            ).strip()
+            meta_section_active = bool(re.search(
+                r"(?:missing information|missing details|information not "
+                r"provided|unanswered questions|known gaps)",
+                normalized_heading
+            ))
+            continue
+
+        bold_label_match = re.fullmatch(
+            r"\s*(?:\*\*|__)(.+?)(?:\*\*|__)\s*:?[ \t]*",
+            raw_line
+        )
+
+        if bold_label_match:
+            normalized_label = re.sub(
+                r"[^a-z0-9 ]", "", bold_label_match.group(1).lower()
+            ).strip()
+            meta_section_active = bool(re.search(
+                r"(?:missing information|missing details|information not "
+                r"provided|unanswered questions|known gaps)",
+                normalized_label
+            ))
+            bullet_context = []
+            sibling_context = {}
+            continue
+
+        if meta_section_active:
+            continue
+
+        bullet_match = re.match(
+            r"^(\s*)(?:[-*+]\s+|\d+[.)]\s+)(.*)$",
+            raw_line
+        )
+
+        if bullet_match:
+            indent = len(bullet_match.group(1).expandtabs(4))
+            line = bullet_match.group(2).strip()
+            inline_bullet_label = None
+            previous_sibling = sibling_context.get(indent)
+
+            while bullet_context and bullet_context[-1]["indent"] >= indent:
+                bullet_context.pop()
+
+            parent_context = [
+                item["text"] for item in heading_context
+            ] + [item["text"] for item in bullet_context]
+            inherited_source_ids = [
+                source_id
+                for item in bullet_context
+                for source_id in item["source_ids"]
+            ]
+
+            inline_label_match = re.match(
+                r"^(?:\*\*|__)(.+?:)(?:\*\*|__)\s+(.*)$"
+                r"|^(?:\*\*|__)(.+?)(?:\*\*|__):\s+(.*)$",
+                line
+            )
+
+            if inline_label_match:
+                inline_bullet_label = (
+                    inline_label_match.group(1)
+                    or inline_label_match.group(3)
+                ).strip()
+                inline_bullet_label = inline_bullet_label.rstrip(": ")
+                line = (
+                    inline_label_match.group(2)
+                    or inline_label_match.group(4)
+                ).strip()
+                parent_context.append(inline_bullet_label)
+
+            is_contextual_pronoun = bool(re.match(
+                r"^(?:these|they|it|this|those|such)\b",
+                line,
+                flags=re.IGNORECASE
+            ))
+
+            if (
+                inline_bullet_label is None
+                and is_contextual_pronoun
+                and previous_sibling
+            ):
+                parent_context.append(previous_sibling["text"])
+                inherited_source_ids.extend(
+                    previous_sibling["source_ids"]
+                )
+
+            sibling_context = {
+                level: context
+                for level, context in sibling_context.items()
+                if level < indent
+            }
+
+        else:
+            bullet_context = []
+            sibling_context = {}
+            parent_context = [
+                item["text"] for item in heading_context
+            ]
+            inherited_source_ids = []
+            line = raw_line.strip()
 
         if not line:
             continue
 
         # Remove Markdown formatting prefixes.
         line = re.sub(r"^#{1,6}\s+", "", line)
-        line = re.sub(r"^[-*+]\s+", "", line)
-        line = re.sub(r"^\d+[.)]\s+", "", line)
 
         segments = []
         start = 0
@@ -66,15 +202,17 @@ def extract_cited_claims(answer: str) -> list[dict]:
                 end = i + 1
 
                 while True:
-                    citation_match = re.match(
-                        r"\s*\[S\d+\]",
-                        line[end:]
+                    whitespace = re.match(r"\s*", line[end:])
+                    citation_start = end + whitespace.end()
+                    citation_match = CITATION_PATTERN.match(
+                        line,
+                        citation_start
                     )
 
                     if not citation_match:
                         break
 
-                    end += citation_match.end()
+                    end = citation_match.end()
 
                 # A sentence boundary requires whitespace followed
                 # by the beginning of another sentence.
@@ -107,9 +245,12 @@ def extract_cited_claims(answer: str) -> list[dict]:
         if remaining:
             segments.append(remaining)
 
+        line_claim_texts = []
+        line_contextual_claims = []
+
         for segment in segments:
 
-            citations = CITATION_PATTERN.findall(segment)
+            citations = extract_citation_numbers(segment)
 
             if not citations:
                 continue
@@ -123,26 +264,96 @@ def extract_cited_claims(answer: str) -> list[dict]:
                 continue
 
             # Ignore structural citation labels, not factual claims.
+            # Handles plain, Markdown-wrapped and parenthesized labels.
             normalized_claim = re.sub(
                 r"[*_`~]",
                 "",
                 claim_text
             ).strip()
 
-            if re.fullmatch(
-                r"(?:source|sources|citation|citations)\s*:?",
-                normalized_claim,
-                flags=re.IGNORECASE
-            ):
+            normalized_claim = normalized_claim.strip(
+                "()[]{}:;,.!? \t"
+            )
+
+            normalized_claim = re.sub(
+                r"\s+",
+                " ",
+                normalized_claim
+            ).lower()
+
+            if normalized_claim in {
+                "source",
+                "sources",
+                "citation",
+                "citations"
+            }:
                 continue
 
+            next_nonempty = next(
+                (
+                    candidate.strip()
+                    for candidate in lines[line_index + 1:]
+                    if candidate.strip()
+                ),
+                ""
+            )
+            is_followed_by_list = bool(re.match(
+                r"^(?:[-*+]\s+|\d+[.)]\s+)",
+                next_nonempty
+            ))
+
+            if claim_text.rstrip().endswith(":") and is_followed_by_list:
+                continue
+
+            contextual_claim = claim_text
+
+            if parent_context:
+                contextual_claim = (
+                    " — ".join(parent_context + [claim_text])
+                )
+
+            source_ids = list(dict.fromkeys(
+                [f"S{number}" for number in citations]
+                + inherited_source_ids
+            ))
 
             claims.append({
-                "claim": claim_text,
+                "claim": contextual_claim,
+                "source_ids": source_ids
+            })
+
+            line_claim_texts.append(claim_text)
+            line_contextual_claims.append(contextual_claim)
+
+        context_text = CITATION_PATTERN.sub("", line).strip()
+
+        if bullet_match and inline_bullet_label:
+            context_text = f"{inline_bullet_label}: {context_text}"
+
+        if bullet_match and context_text:
+            direct_source_ids = [
+                f"S{number}"
+                for number in extract_citation_numbers(line)
+            ]
+
+            bullet_context.append({
+                "indent": indent,
+                "text": " ".join(line_claim_texts) or context_text,
                 "source_ids": list(dict.fromkeys(
-                    f"S{number}" for number in citations
+                    inherited_source_ids
+                    + direct_source_ids
                 ))
             })
+
+            sibling_context[indent] = {
+                "text": (
+                    " ".join(line_contextual_claims)
+                    or context_text
+                ),
+                "source_ids": list(dict.fromkeys(
+                    inherited_source_ids + direct_source_ids
+                ))
+            }
 
     return claims
 
@@ -179,14 +390,25 @@ def map_claims_to_sources(
                 mapped_sources.append({
                     "source_id": source_id,
                     "exists": False,
-                    "content": None
+                    "content": None,
+                    "metadata": {}
                 })
 
             else:
                 mapped_sources.append({
                     "source_id": source_id,
                     "exists": True,
-                    "content": source.get("content", "")
+                    "content": source.get("content", ""),
+                    "metadata": {
+                        key: source.get(key)
+                        for key in (
+                            "document_title",
+                            "section_heading",
+                            "source_url",
+                            "chunk_id"
+                        )
+                        if source.get(key)
+                    }
                 })
 
         mapped_claims.append({
@@ -543,11 +765,31 @@ def evaluate_semantic_citation_grounding(
 
     for claim_data in mapped_claims:
 
-        source_contents = [
-            source.get("content", "")
-            for source in claim_data["sources"]
-            if source.get("exists")
-        ]
+        source_contents = []
+
+        for source in claim_data["sources"]:
+            if not source.get("exists"):
+                continue
+
+            metadata = source.get("metadata", {})
+            evidence_parts = []
+
+            if metadata.get("document_title"):
+                evidence_parts.append(
+                    f"Document title: {metadata['document_title']}"
+                )
+
+            if metadata.get("section_heading"):
+                evidence_parts.append(
+                    f"Section: {metadata['section_heading']}"
+                )
+
+            content = source.get("content", "")
+
+            if content:
+                evidence_parts.append(f"Wiki content:\n{content}")
+
+            source_contents.append("\n".join(evidence_parts))
 
         support_result = evaluate_semantic_claim_support(
             claim=claim_data["claim"],

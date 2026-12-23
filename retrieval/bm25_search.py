@@ -4,6 +4,7 @@ import math
 import re
 from collections import Counter
 from pathlib import Path
+from core.access_control import filter_chunks_by_document_access
 
 
 # ============================================================
@@ -247,6 +248,7 @@ def rank_chunks_bm25(
     chunks: list[dict],
     top_k: int = TOP_K,
     use_query_expansion: bool = True,
+    allowed_document_ids=None,
 ) -> list[dict]:
     """
     Rank knowledge-base chunks using BM25.
@@ -270,6 +272,11 @@ def rank_chunks_bm25(
     Returns:
         Ranked list of chunks with BM25 scores.
     """
+
+    chunks = filter_chunks_by_document_access(
+        chunks,
+        allowed_document_ids,
+    )
 
     if not chunks:
         return []
@@ -373,6 +380,7 @@ def search_bm25(
     question: str,
     top_k: int = TOP_K,
     use_query_expansion: bool = False,
+    allowed_document_ids=None,
 ) -> list[dict]:
     """
     Load knowledge-base chunks and perform BM25 search.
@@ -385,6 +393,7 @@ def search_bm25(
         chunks=chunks,
         top_k=top_k,
         use_query_expansion=use_query_expansion,
+        allowed_document_ids=allowed_document_ids,
     )
 
 
@@ -443,7 +452,8 @@ if __name__ == "__main__":
 
 def search_knowledge_bm25(
     question: str,
-    top_k: int = TOP_K
+    top_k: int = TOP_K,
+    allowed_document_ids=None,
 ) -> list[dict]:
     """
     Production entry point for expanded BM25 retrieval.
@@ -455,5 +465,6 @@ def search_knowledge_bm25(
     return search_bm25(
         question=question,
         top_k=top_k,
-        use_query_expansion=True
+        use_query_expansion=True,
+        allowed_document_ids=allowed_document_ids,
     )

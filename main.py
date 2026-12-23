@@ -7,6 +7,7 @@ from google.genai import types
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from generation.answer_generator import generate_answer
+from core.runtime_config import load_retrieval_settings
 
 
 # ============================================================
@@ -22,13 +23,11 @@ if not api_key:
 
 client = genai.Client(api_key=api_key)
 
-QUERY_ANALYSIS_MODEL = "gemini-3.5-flash-lite"
+QUERY_ANALYSIS_MODEL = "gemini-3.1-flash-lite"
 
-# BM25 is selected based on our current offline retrieval
-# evaluation. Semantic remains available in answer_generator.py.
-RETRIEVAL_STRATEGY = "bm25"
-
-TOP_K = 7
+retrieval_settings = load_retrieval_settings()
+RETRIEVAL_STRATEGY = retrieval_settings.strategy
+TOP_K = retrieval_settings.top_k
 
 
 # ============================================================
