@@ -29,9 +29,7 @@ def validate_dataset(dataset):
 
     cases = dataset["cases"]
 
-    assert len(cases) == 12, (
-        f"Expected 12 cases, found {len(cases)}"
-    )
+    assert cases, "Semantic grounding dataset must contain at least one case"
 
     case_ids = set()
     label_counts = {

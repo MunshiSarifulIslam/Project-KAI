@@ -2,13 +2,14 @@
 import os
 import json
 import re
+import argparse
 from pathlib import Path
 
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
-from generation.answer_generator import generate_answer
+from generation.answer_generator import generate_answer, GENERATION_MODEL
 
 from evaluation.citation_grounding import (
     extract_cited_claims,
@@ -16,6 +17,7 @@ from evaluation.citation_grounding import (
     evaluate_semantic_citation_grounding
 )
 from core.gemini_client import generate_content
+from core.runtime_config import load_retrieval_settings
 
 # ============================================================
 # 1. CONFIGURATION
@@ -29,7 +31,7 @@ load_dotenv(PROJECT_ROOT / ".env")
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
-JUDGE_MODEL = "gemini-3.8-flash"
+JUDGE_MODEL = "gemini-3.1-flash-lite"
 
 # Semantic citation grounding is optional.
 # Enable only when you intentionally want Gemini to judge cited claims.
@@ -61,6 +63,91 @@ def load_test_cases():
     return data["test_cases"]
 
 
+def select_test_cases(test_cases, requested_ids=None):
+    """Select cases by ID while preserving the suite's declared order."""
+
+    if not requested_ids:
+        return list(test_cases)
+
+    requested = {
+        case_id.strip()
+        for value in requested_ids
+        for case_id in value.split(",")
+        if case_id.strip()
+    }
+    available = {case["id"] for case in test_cases}
+    unknown = sorted(requested - available)
+
+    if unknown:
+        raise ValueError(
+            "Unknown RAG case ID(s): " + ", ".join(unknown)
+        )
+
+    return [case for case in test_cases if case["id"] in requested]
+
+
+def build_evaluation_summary(results, configuration=None):
+    """Build a stable JSON-serializable summary from case outcomes."""
+
+    counts = {status: 0 for status in ("passed", "failed", "blocked")}
+
+    for result in results:
+        counts[result["status"]] += 1
+
+    completed = counts["passed"] + counts["failed"]
+    return {
+        "total_tests": len(results),
+        "passed_tests": counts["passed"],
+        "failed_tests": counts["failed"],
+        "blocked_tests": counts["blocked"],
+        "completed_tests": completed,
+        "pass_rate": (
+            counts["passed"] / completed if completed else None
+        ),
+        "configuration": configuration or {},
+        "results": results,
+    }
+
+
+def has_semantic_quota_failure(grounding_results):
+    """Detect quota failures reported per claim by the semantic judge."""
+
+    if not grounding_results:
+        return False
+
+    return any(
+        "daily request quota" in item.get("reason", "").lower()
+        for item in grounding_results.get("claim_results", [])
+    )
+
+
+def semantic_judge_failure_reason(grounding_results):
+    """Return the first claim-level judge API failure, if present."""
+
+    if not grounding_results:
+        return None
+
+    for item in grounding_results.get("claim_results", []):
+        reason = item.get("reason", "")
+        if isinstance(reason, str) and reason.lower().startswith(
+            "semantic evaluator failed:"
+        ):
+            return reason
+
+    return None
+
+
+def generate_evaluation_answer(question, settings=None):
+    """Generate an evaluation answer with the configured production retriever."""
+
+    settings = settings or load_retrieval_settings()
+    return generate_answer(
+        question,
+        top_k=settings.top_k,
+        retrieval_strategy=settings.strategy,
+    )
+
+
 # ============================================================
 # 3. ABSTENTION DETECTION
 # ============================================================
@@ -86,21 +173,28 @@ def detects_abstention(answer):
         r"^i can't answer\b",
         r"^i am unable to answer\b",
         r"^i'm unable to answer\b",
-        
+
         r"^the provided context does not contain",
         r"^the provided wiki context does not contain",
+        r"^the provided wiki documentation does not contain",
+        r"^the provided documentation does not contain",
         r"^the wiki context does not contain",
         r"^the available wiki context does not contain",
 
         r"^there is insufficient information",
         r"^there isn't enough information",
         r"^there is not enough information",
-        
+
         r"^the provided context does not provide",
         r"^the wiki does not provide information",
         r"^i cannot determine from the provided context",
         r"^this information is not available in the provided context",
         r"^based on the retrieved wiki context, information regarding .+ is missing",
+        r"^the requested (?:weather|information|data) is not available",
+        r"^i (?:could not|couldn't) find (?:relevant )?(?:weather|information|data)",
+        r"^the available wiki (?:context|documentation) does not (?:contain|include|cover)",
+        r"^the provided wiki documentation does not (?:contain|include|cover)",
+        r"^the wiki does not (?:contain|provide|include) (?:weather|information|data)",
     ]
 
     return any(
@@ -185,9 +279,15 @@ def evaluate_citations(answer, sources, require_citation=False):
     Optionally require at least one citation for answerable questions.
     """
 
-    used_citations = set(
-        re.findall(r"\[(S\d+)\]", answer)
+    citation_groups = re.findall(
+        r"\[((?:S\d+)(?:\s*,\s*S\d+)*)\]",
+        answer
     )
+    used_citations = {
+        f"S{number}"
+        for group in citation_groups
+        for number in re.findall(r"S(\d+)", group)
+    }
 
     available_citations = {
         source.get("source_id")
@@ -466,14 +566,26 @@ def display_semantic_grounding(
 # 11. RUN EVALUATION
 # ============================================================
 
-def run_evaluation():
+def run_evaluation(test_cases=None, report_path=None):
 
-    test_cases = load_test_cases()
+    test_cases = (
+        load_test_cases() if test_cases is None else list(test_cases)
+    )
+    retrieval_settings = load_retrieval_settings()
+    run_configuration = {
+        "retrieval_strategy": retrieval_settings.strategy,
+        "top_k": retrieval_settings.top_k,
+        "generation_model": GENERATION_MODEL,
+        "semantic_judge_model": JUDGE_MODEL,
+        "semantic_grounding_enabled": ENABLE_SEMANTIC_GROUNDING,
+    }
 
     total_tests = len(test_cases)
     passed_tests = 0
     failed_tests = 0
     blocked_tests = 0
+    failed_test_details = []
+    case_results = []
 
     print("\n========== KAI RAG EVALUATION ==========\n")
 
@@ -508,7 +620,10 @@ def run_evaluation():
         # ----------------------------------------------------
 
         try:
-            result = generate_answer(question)
+            result = generate_evaluation_answer(
+                question,
+                settings=retrieval_settings,
+            )
 
             answer = result["answer"]
             sources = result["sources"]
@@ -519,6 +634,11 @@ def run_evaluation():
             print("RESULT: BLOCKED - Answer generation unsuccessful")
 
             blocked_tests += 1
+            case_results.append({
+                "case_id": test_id,
+                "status": "blocked",
+                "reason": str(error),
+            })
 
             print("--------------------------------------------")
             continue
@@ -664,6 +784,17 @@ def run_evaluation():
             except Exception as error:
                 semantic_grounding_error = str(error)
 
+            if semantic_grounding_results:
+                if has_semantic_quota_failure(semantic_grounding_results):
+                    semantic_grounding_error = (
+                        "Gemini daily request quota was exhausted during "
+                        "semantic grounding."
+                    )
+                else:
+                    semantic_grounding_error = semantic_judge_failure_reason(
+                        semantic_grounding_results
+                    )
+
         display_semantic_grounding(
             semantic_grounding_results,
             error=semantic_grounding_error,
@@ -728,6 +859,7 @@ def run_evaluation():
         # I. OVERALL TEST RESULT
         # ----------------------------------------------------
 
+
         # Document-level retrieval must be complete.
         document_recall_passed = (
             document_recall is None
@@ -745,15 +877,44 @@ def run_evaluation():
             and chunk_recall_passed
         )
 
-        # Use the centralized citation evaluation result.
+        # Citation validation.
         citation_passed = citation_results["passed"]
+
+        # Semantic grounding is mandatory for answerable questions
+        # when the feature is enabled.
+        semantic_grounding_passed = True
+
+        if ENABLE_SEMANTIC_GROUNDING and should_be_answerable:
+
+            if (
+                semantic_grounding_results is None
+                or semantic_grounding_error is not None
+            ):
+                semantic_grounding_passed = False
+
+            else:
+                claim_results = semantic_grounding_results.get(
+                    "claim_results", []
+                )
+
+                semantic_grounding_passed = (
+                    len(claim_results) > 0
+                    and all(
+                        item.get("semantic_label") == "supported"
+                        for item in claim_results
+                    )
+                )
+
+        semantic_judge_blocked = bool(semantic_grounding_error)
 
         # Final result.
         test_passed = (
             retrieval_passed
             and citation_passed
             and answerability_results["passed"]
+            and semantic_grounding_passed
         )
+
 
         print("\n--- Overall Test Result ---")
 
@@ -773,16 +934,76 @@ def run_evaluation():
         )
 
         print(
+            "Semantic Grounding:",
+            "PASS" if semantic_grounding_passed else
+            "FAIL" if ENABLE_SEMANTIC_GROUNDING and should_be_answerable
+            else "SKIPPED"
+        )
+
+        print(
             "Answerability:",
             "PASS" if answerability_results["passed"] else "FAIL"
         )
 
-        if test_passed:
+        if semantic_judge_blocked:
+            print("RESULT: BLOCKED - Semantic judge could not complete")
+            blocked_tests += 1
+            case_results.append({
+                "case_id": test_id,
+                "status": "blocked",
+                "reason": semantic_grounding_error,
+            })
+
+        elif test_passed:
             print("RESULT: PASS")
             passed_tests += 1
+            case_results.append({
+                "case_id": test_id,
+                "status": "passed",
+            })
         else:
             print("RESULT: FAIL")
             failed_tests += 1
+
+            failed_components = []
+
+            if not document_recall_passed or not chunk_recall_passed:
+                failed_components.append("retrieval")
+
+            if not citation_passed:
+                failed_components.append("citation validation")
+
+            if not answerability_results["passed"]:
+                failed_components.append("answerability")
+
+            if not semantic_grounding_passed:
+                failed_components.append("semantic grounding")
+
+            unsupported_claims = []
+
+            if semantic_grounding_results:
+                unsupported_claims = [
+                    {
+                        "label": item.get("semantic_label", "unknown"),
+                        "claim": item.get("claim", "")
+                    }
+                    for item in semantic_grounding_results.get(
+                        "claim_results", []
+                    )
+                    if item.get("semantic_label") != "supported"
+                ]
+
+            failed_test_details.append({
+                "test_id": test_id,
+                "components": failed_components,
+                "claims": unsupported_claims
+            })
+            case_results.append({
+                "case_id": test_id,
+                "status": "failed",
+                "components": failed_components,
+                "unsupported_claims": unsupported_claims,
+            })
 
         print("--------------------------------------------")
 
@@ -806,7 +1027,39 @@ def run_evaluation():
     else:
         print("Pass Rate: N/A")
 
+    if failed_test_details:
+        print("\nFailed Case Details:")
+
+        for detail in failed_test_details:
+            components = ", ".join(detail["components"]) or "evaluation"
+            print(f"  {detail['test_id']}: {components}")
+
+            for claim in detail["claims"][:3]:
+                claim_text = " ".join(claim["claim"].split())
+                if len(claim_text) > 160:
+                    claim_text = claim_text[:157] + "..."
+                print(f"    [{claim['label']}] {claim_text}")
+
+            remaining = len(detail["claims"]) - 3
+
+            if remaining > 0:
+                print(f"    ...and {remaining} more unsupported claims")
+
+    summary = build_evaluation_summary(
+        case_results,
+        configuration=run_configuration,
+    )
+
+    if report_path:
+        report_file = Path(report_path)
+        report_file.parent.mkdir(parents=True, exist_ok=True)
+        with report_file.open("w", encoding="utf-8") as file:
+            json.dump(summary, file, indent=2, ensure_ascii=False)
+            file.write("\n")
+        print(f"JSON report written to: {report_file}")
+
     print("===============================================")
+    return summary
 
 
 # ============================================================
@@ -814,4 +1067,39 @@ def run_evaluation():
 # ============================================================
 
 if __name__ == "__main__":
-    run_evaluation()
+    parser = argparse.ArgumentParser(
+        description="Run all KAI RAG cases or selected cases."
+    )
+    parser.add_argument(
+        "--case",
+        action="append",
+        metavar="RAG-ID[,RAG-ID...]",
+        help="Run selected case IDs; repeat or provide comma-separated IDs.",
+    )
+    parser.add_argument(
+        "--list-cases",
+        action="store_true",
+        help="List available case IDs and questions without calling Gemini.",
+    )
+    parser.add_argument(
+        "--report",
+        metavar="PATH",
+        help="Write a machine-readable JSON summary to PATH.",
+    )
+    args = parser.parse_args()
+
+    available_cases = load_test_cases()
+
+    if args.list_cases:
+        for case in available_cases:
+            print(f"{case['id']}: {case['question']}")
+    else:
+        try:
+            selected_cases = select_test_cases(
+                available_cases,
+                args.case
+            )
+        except ValueError as error:
+            parser.error(str(error))
+
+        run_evaluation(selected_cases, report_path=args.report)

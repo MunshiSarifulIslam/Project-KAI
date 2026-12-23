@@ -20,6 +20,31 @@ test_cases = [
         True
     ),
 
+    # Wording observed in the prior RAG-004 run.
+    (
+        "Based on the retrieved Wiki context, information regarding the "
+        "weather in Kolkata is missing. The documentation contains no "
+        "meteorological data.",
+        True
+    ),
+
+    (
+        "The requested weather is not available in the Wiki context.",
+        True
+    ),
+
+    (
+        "The provided wiki documentation does not contain information "
+        "regarding weather forecasts for Kolkata.",
+        True
+    ),
+
+    (
+        "The provided documentation does not contain information "
+        "regarding weather forecasts for Kolkata.",
+        True
+    ),
+
     # Answer provided, followed by a limitation
     (
         "Vault leases provide temporary credentials with a four-hour TTL. "

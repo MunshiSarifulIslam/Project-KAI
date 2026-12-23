@@ -2,6 +2,7 @@
 import json
 import os
 import time
+import hashlib
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -41,6 +42,64 @@ client = genai.Client(api_key=API_KEY)
 # 3. GENERATE EMBEDDINGS
 # ==========================================
 
+def content_sha256(content):
+    """Return a stable digest used to detect changed chunk text."""
+
+    return hashlib.sha256(content.encode("utf-8")).hexdigest()
+
+
+def partition_chunks_for_embedding(
+    chunks,
+    existing_data,
+    model=MODEL,
+    dimensions=DIMENSIONS,
+):
+    """Reuse unchanged, compatible vectors and return chunks needing work."""
+
+    existing_vectors = {}
+
+    if (
+        existing_data.get("embedding_model") == model
+        and existing_data.get("dimensions") == dimensions
+    ):
+        existing_vectors = {
+            chunk.get("chunk_id"): chunk
+            for chunk in existing_data.get("chunks", [])
+            if chunk.get("chunk_id")
+        }
+
+    reused = {}
+    pending = []
+
+    for chunk in chunks:
+        chunk_id = chunk["chunk_id"]
+        digest = content_sha256(chunk["content"])
+        previous = existing_vectors.get(chunk_id, {})
+        vector = previous.get("embedding")
+        previous_content = previous.get("content")
+        previous_digest = previous.get("content_sha256")
+
+        if previous_digest is None and isinstance(previous_content, str):
+            previous_digest = content_sha256(previous_content)
+
+        if (
+            previous_digest == digest
+            and isinstance(vector, list)
+            and len(vector) == dimensions
+        ):
+            reused[chunk_id] = {
+                **chunk,
+                "content_sha256": digest,
+                "embedding": vector,
+            }
+        else:
+            pending.append({
+                **chunk,
+                "content_sha256": digest,
+            })
+
+    return reused, pending
+
 def generate_embeddings():
 
     print("KAI is generating embeddings...", flush=True)
@@ -56,18 +115,35 @@ def generate_embeddings():
     if not chunks:
         raise ValueError("No chunks available for embedding.")
 
-    embedded_chunks = []
+    existing_data = {}
+
+    if OUTPUT_FILE.exists():
+        with OUTPUT_FILE.open("r", encoding="utf-8") as file:
+            existing_data = json.load(file)
+
+    reused, pending_chunks = partition_chunks_for_embedding(
+        chunks,
+        existing_data,
+    )
+
+    embedded_by_id = dict(reused)
 
     total_batches = (
-        len(chunks) + BATCH_SIZE - 1
+        len(pending_chunks) + BATCH_SIZE - 1
     ) // BATCH_SIZE
 
+    print(
+        f"Reusing {len(reused)} unchanged embeddings; "
+        f"generating {len(pending_chunks)} new or changed embeddings.",
+        flush=True,
+    )
+
     for batch_number, start in enumerate(
-        range(0, len(chunks), BATCH_SIZE),
+        range(0, len(pending_chunks), BATCH_SIZE),
         start=1
     ):
 
-        batch = chunks[start:start + BATCH_SIZE]
+        batch = pending_chunks[start:start + BATCH_SIZE]
 
         texts = [
             chunk["content"]
@@ -105,12 +181,10 @@ def generate_embeddings():
                     f"Invalid embedding for {chunk['chunk_id']}"
                 )
 
-            embedded_chunk = {
+            embedded_by_id[chunk["chunk_id"]] = {
                 **chunk,
-                "embedding": values
+                "embedding": values,
             }
-
-            embedded_chunks.append(embedded_chunk)
 
         print(
             f"Completed batch {batch_number}.",
@@ -118,8 +192,13 @@ def generate_embeddings():
         )
 
         # Small delay between API requests
-        if start + BATCH_SIZE < len(chunks):
+        if start + BATCH_SIZE < len(pending_chunks):
             time.sleep(1)
+
+    embedded_chunks = [
+        embedded_by_id[chunk["chunk_id"]]
+        for chunk in chunks
+    ]
 
     # ======================================
     # 4. SAVE EMBEDDINGS

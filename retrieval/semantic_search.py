@@ -2,6 +2,7 @@
 import json
 import re
 from pathlib import Path
+from core.access_control import filter_chunks_by_document_access
 
 from google import genai
 from dotenv import load_dotenv
@@ -641,7 +642,8 @@ def select_results_with_aspect_coverage(
 
 def search_knowledge(
     question: str,
-    top_k: int = TOP_K
+    top_k: int = TOP_K,
+    allowed_document_ids=None,
 ) -> list[dict]:
     """
     Retrieve relevant Wiki chunks using:
@@ -666,6 +668,13 @@ def search_knowledge(
         data = json.load(file)
 
     chunks = data["chunks"]
+    chunks = filter_chunks_by_document_access(
+        chunks,
+        allowed_document_ids,
+    )
+
+    if not chunks:
+        return []
 
     # --------------------------------------------------------
     # Generate one query embedding

@@ -25,7 +25,7 @@ API_KEY = os.getenv("GEMINI_API_KEY")
 if not API_KEY:
     raise ValueError("GEMINI_API_KEY not found.")
 
-MODEL = "gemini-3.8-flash"
+MODEL = "gemini-3.1-flash-lite"
 
 # Stay below the configured 15 RPM limit.
 MIN_REQUEST_INTERVAL = 4.5
@@ -38,6 +38,7 @@ REQUEST_TIMEOUT = 120000
 
 _lock = threading.Lock()
 _last_request_time = 0.0
+_daily_quota_exhausted_models = set()
 
 
 # =====================================================
@@ -50,6 +51,34 @@ client = genai.Client(
         timeout=REQUEST_TIMEOUT
     )
 )
+
+
+def is_daily_quota_exhaustion(error):
+    """Return whether a 429 describes a daily quota that backoff cannot fix."""
+
+    if getattr(error, "code", None) != 429:
+        return False
+
+    details = str(error).lower()
+    daily_quota_markers = (
+        "requestsperday",
+        "requests_per_day",
+        "per day limit exceeded",
+        "per-day limit exceeded",
+    )
+    return any(marker in details for marker in daily_quota_markers)
+
+
+def mark_daily_quota_exhausted(model):
+    """Latch a model as unavailable after a confirmed daily quota error."""
+
+    with _lock:
+        _daily_quota_exhausted_models.add(model)
+
+
+def is_model_daily_quota_exhausted(model):
+    with _lock:
+        return model in _daily_quota_exhausted_models
 
 
 # =====================================================
@@ -86,6 +115,12 @@ def generate_content(
     bounded retries and exponential backoff.
     """
 
+    if is_model_daily_quota_exhausted(model):
+        raise RuntimeError(
+            f"Gemini daily request quota is already known to be exhausted "
+            f"for {model}; skipping the API request for this process."
+        )
+
     for attempt in range(MAX_RETRIES + 1):
 
         wait_for_request_slot()
@@ -104,6 +139,15 @@ def generate_content(
 
             if error.code != 429:
                 raise
+
+            if is_daily_quota_exhaustion(error):
+                mark_daily_quota_exhausted(model)
+                raise RuntimeError(
+                    "Gemini daily request quota is exhausted. The request "
+                    "was not retried because short backoff cannot restore "
+                    "daily quota. Check the AI Studio quota or use a model "
+                    "with available quota."
+                ) from error
 
             if attempt == MAX_RETRIES:
                 raise
