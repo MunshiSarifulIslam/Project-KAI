@@ -705,11 +705,11 @@ Metrics used in retrieval evaluation include:
 
 The retrieval-only baseline must not be treated as an end-to-end RAG evaluation result.
 
-The [evaluation record](evaluation/phase3_phase4_readiness.md) separates the
-two live runs. Gemini 3.1 Flash Lite passed seven cases before quota
-blocked nine. Gemini 3.5 Flash Lite passed eight of the nine on recheck.
-RAG-012 abstained after retrieving the expected pull-request guidelines.
-A complete single-model baseline is pending.
+The [single-model baseline](evaluation/phase3_phase4_readiness.md#single-model-baseline)
+completed all 16 cases on Gemini 3.5 Flash Lite. Fifteen passed (93.75%),
+one failed and zero were blocked. RAG-012 passed both full runs on this
+model. RAG-002 abstained despite retrieving the relevant refresh policy.
+Fact coverage is reported separately.
 
 ### 2. End-to-End RAG Evaluation
 
@@ -910,7 +910,7 @@ Known boundaries include:
 - Select the final retrieval strategy based on evaluation evidence.
 
 **Status:** In progress. Retrieval selection and answer safeguards are
-implemented. Full-suite quality validation remains open. See
+implemented. The full baseline is recorded. RAG-002 and answer completeness remain open. See
 `evaluation/phase3_phase4_readiness.md` for results and Phase 4 readiness.
 
 ### Phase 4 — Enterprise Readiness

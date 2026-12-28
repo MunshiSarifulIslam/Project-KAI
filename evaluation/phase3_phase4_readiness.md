@@ -85,12 +85,79 @@ RAG-012 retrieved the expected pull-request guidelines and chunk, then
 abstained before semantic verification. The report records zero verification
 attempts. Inspect the draft and citation placement before changing retrieval.
 
-The two runs cover all 16 cases across two models. A consistent release
-baseline still requires the full suite on one model.
+The two runs cover all 16 cases across two models. The subsequent
+[single-model baseline](#single-model-baseline) evaluates every case together.
 
 ```bash
 python -m evaluation.evaluate_rag --model gemini-3.5-flash-lite --case RAG-008,RAG-009,RAG-010,RAG-011,RAG-012,RAG-013,RAG-014,RAG-015,RAG-016 --report evaluation/rag-phase3-remaining-35-report.json
 ```
+
+## Single-model baseline
+
+The revised run completed **16 of 16 cases** with **15 passed, one failed
+and zero blocked (93.75%)**. It used Gemini 3.5 Flash Lite for generation,
+evidence verification, semantic judging and fact coverage. Retrieval used
+expanded BM25 with seven results. The pass criteria were held fixed.
+
+| Run | Passed | Failed | Blocked |
+| --- | ---: | ---: | ---: |
+| Focused RAG-012 recheck | 1 | 0 | 0 |
+| First full run | 13 | 1 | 2 |
+| Separate retry of the two blocked cases | 1 | 1 | 0 |
+| Revised full run used as baseline | 15 | 1 | 0 |
+
+RAG-012 passed the focused check and both full runs. Its earlier
+abstention did not recur. The focused check supported all seven judged
+claims and cited all eight checked segments. Coverage varied across the
+three attempts (1/3, unavailable, 0/3). The expected fact about providing
+context to reviewers still merits review.
+
+The first full run split a cookie description into separate claims.
+“This cookie” lost its identifier when judged in isolation. RAG-001 failed
+that check. RAG-002 and RAG-007 were blocked at verification and judging
+respectively. The separate retry passed RAG-002 and failed RAG-007 for
+mixing event examples with long-running workflows. The revised prompt
+asks for exact identifiers within each claim. RAG-001 and RAG-007 passed
+in the revised suite. Model variability limits causal conclusions.
+
+**RAG-002 remains open.** Both expected refresh chunks were retrieved.
+The system abstained before evidence verification, with zero verification
+attempts. Check the draft and its citations on the next diagnostic run.
+The successful separate retry is excluded from the revised baseline.
+
+| Case | First full run | Revised full run | Revised fact coverage |
+| --- | --- | --- | --- |
+| RAG-001 | failed | passed | 4/4 |
+| RAG-002 | blocked | failed | 0/4 |
+| RAG-003 | passed | passed | 1/3 |
+| RAG-004 | passed | passed | Out of scope |
+| RAG-005 | passed | passed | 0/3 |
+| RAG-006 | passed | passed | 0/2 |
+| RAG-007 | blocked | passed | Unavailable |
+| RAG-008 | passed | passed | 2/3 |
+| RAG-009 | passed | passed | 3/3 |
+| RAG-010 | passed | passed | 2/3 |
+| RAG-011 | passed | passed | 1/2 |
+| RAG-012 | passed | passed | 0/3 |
+| RAG-013 | passed | passed | 3/3 |
+| RAG-014 | passed | passed | 3/3 |
+| RAG-015 | passed | passed | 3/3 |
+| RAG-016 | passed | passed | Unavailable |
+
+Across the 13 answerable cases with valid coverage evidence, the fact
+judge marked 22 of 39 expected facts covered. RAG-007 and RAG-016 lacked
+valid verbatim quotes. RAG-004 tests abstention. Coverage is diagnostic
+and is excluded from the pass criteria.
+
+Reproduce the baseline in a new report file with the following command.
+
+```bash
+python -m evaluation.evaluate_rag --model gemini-3.5-flash-lite --report evaluation/rag-35-baseline-reproduction-report.json
+```
+
+The local JSON files are `evaluation/rag-single-model-35-report.json` and
+`evaluation/rag-35-revised-baseline-report.json`. Git excludes generated
+reports. The table preserves both full runs for comparison.
 
 ## Phase 4 scope
 
@@ -144,4 +211,4 @@ The first live attempt failed on the previous model. A subsequent follow-up
 encountered a Gemini server error. Query analysis now uses the shared retry
 client. Set `KAI_APP_MODEL=gemini-3.5-flash-lite` in the local Python
 environment to reproduce the successful application configuration.
-RAG-012 and the single-model evaluation baseline remain open.
+The [single-model baseline](#single-model-baseline) records the remaining RAG-002 failure.

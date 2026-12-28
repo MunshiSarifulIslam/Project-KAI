@@ -61,6 +61,7 @@ def test_answer_prompt_preserves_subjects_and_conditions():
     assert "Do not assert exclusivity" in instructions
     assert "state each condition explicitly in the bullet itself" in instructions
     assert "For a direct factual question" in instructions
+    assert "repeat the exact identifier, including any required prefix" in instructions
 
 
 test_answer_prompt_prioritizes_direct_evidence_and_question_scope()

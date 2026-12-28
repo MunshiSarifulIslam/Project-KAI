@@ -166,7 +166,10 @@ ANSWER QUALITY
     relevant change class, severity, service tier, data tier,
     endpoint, or platform name. Do not use "these", "they", or
     "it" when the reader must infer which documented subject or
-    condition the sentence describes.
+    condition the sentence describes. When describing attributes,
+    repeat the exact identifier, including any required prefix, in
+    the same sentence as the attributes. Avoid "this cookie" or
+    "this token" when the identifier appears in a prior sentence.
 
 22. If retrieved Wiki evidence does not answer the question,
     begin with this sentence: "The provided Wiki context does
@@ -378,7 +381,9 @@ ANSWERING INSTRUCTIONS
 
 17. Before finalizing, check that every supported part of the
     question has an answer and each factual sentence or list item
-    has its own supporting citation. State any evidence gaps.
+    has its own supporting citation. Read each sentence in isolation
+    and replace ambiguous references with the documented subject.
+    State any evidence gaps.
 
 18. If the question asks for a single value, limit the answer to
     that value and any qualification needed to interpret it.
