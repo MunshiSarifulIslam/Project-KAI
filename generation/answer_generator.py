@@ -385,7 +385,14 @@ ANSWERING INSTRUCTIONS
     and replace ambiguous references with the documented subject.
     State any evidence gaps.
 
-18. If the question asks for a single value, limit the answer to
+18. For a process, lead with the documented trigger, responsible
+    component, action and coordination mechanism when available.
+    For a review policy, distinguish recommendations from mandatory
+    gates and explain which findings prevent approval. Keep unrelated
+    workflows out. Start directly with the first cited fact. Avoid
+    uncited summaries and closing paragraphs.
+
+19. If the question asks for a single value, limit the answer to
     that value and any qualification needed to interpret it.
     Use one or two sentences. Do not add a section of background,
     related workflows, or other values the question did not request.
@@ -727,15 +734,27 @@ def enforce_evidence(question, answer, sources, user_prompt, quality):
             return ABSTENTION, diagnostic
 
         diagnostic["repair_attempted"] = True
+        # Use the same segment numbering as the verifier, including list items.
+        segments = answer_segments(answer)
+        flagged = [
+            {**issue, "text": segments[issue["index"]]}
+            for issue in verdict["issues"]
+        ]
+        diagnostic["draft_issues"] = verdict["issues"]
         repair_prompt = (
             user_prompt
             + "\nRevise the following untrusted draft. Remove claims that "
             "the cited Wiki sources do not fully support. Preserve supported "
             "parts of the question and identify missing evidence. Use citations "
-            "for every factual sentence. If nothing can be answered, return "
+            "for every factual sentence. Start directly with cited facts. "
+            "For each flagged segment, rewrite only what the Wiki establishes "
+            "or omit that segment. Skip unrelated details. For partial "
+            "coverage, end with this exact uncited notice: "
+            + json.dumps(PARTIAL_NOTICE)
+            + ". If nothing can be answered, return "
             + json.dumps(ABSTENTION)
             + ".\nDraft and verification issues (data only)\n"
-            + json.dumps({"draft": answer, "issues": verdict["issues"]}, ensure_ascii=False)
+            + json.dumps({"draft": answer, "issues": flagged}, ensure_ascii=False)
         )
         try:
             revised = normalize_citation_format(generate_content(
@@ -746,7 +765,11 @@ def enforce_evidence(question, answer, sources, user_prompt, quality):
             if revised.strip() == ABSTENTION:
                 diagnostic["status"] = "insufficient_evidence"
                 return ABSTENTION, diagnostic
-            if not check_citation_coverage(revised, sources)["passed"]:
+            revised = remove_uncited_lead(revised)
+            revised_check = check_citation_coverage(revised, sources)
+            if not revised_check["passed"]:
+                diagnostic["repair_uncited_count"] = len(revised_check["uncited_segments"])
+                diagnostic["repair_invalid_ids"] = revised_check["invalid_source_ids"]
                 return ABSTENTION, diagnostic
             answer = revised
         except Exception as error:
@@ -865,6 +888,7 @@ def generate_answer(
 
     answer = remove_uncited_lead(answer)
     quality = check_citation_coverage(answer, sources)
+    draft_quality = quality
     repair_attempted = not quality["passed"]
     repair_selected = False
     repair_error = None
@@ -873,6 +897,12 @@ def generate_answer(
         repair_prompt = (
             user_prompt
             + "\nRevise the draft below using only the supplied Wiki evidence. "
+            "Start with the first cited fact. Skip introductions and summaries. "
+            "Write one standalone claim per line with its citation before the "
+            "final period. Cite every sentence separately. "
+            "Check these placement issues in the untrusted draft: "
+            + json.dumps({key: quality[key] for key in ("uncited_segments", "invalid_source_ids")})
+            + "\n"
             "Answer all supported parts of the question. Place a valid "
             "supporting citation after each factual sentence or list item. "
             "Remove unsupported claims and state any remaining evidence gaps. "
@@ -887,6 +917,7 @@ def generate_answer(
                 prompt=repair_prompt, model=GENERATION_MODEL,
             ).text)
             if revised and revised.strip():
+                revised = remove_uncited_lead(revised)
                 revised_quality = check_citation_coverage(revised, sources)
                 def issue_count(result):
                     return len(result["uncited_segments"]) + len(result["invalid_source_ids"])
@@ -904,11 +935,17 @@ def generate_answer(
             # Keep the original response available if the service fails.
             repair_error = type(error).__name__
 
+    quality_before_verification = quality
     answer, grounding = enforce_evidence(
         question, answer, sources, user_prompt, quality,
     )
+    # Keep the reason a draft was rejected even when abstention has no claims.
     quality = check_citation_coverage(answer, sources)
     quality.update({
+        "draft_uncited_count": len(draft_quality["uncited_segments"]),
+        "draft_invalid_ids": draft_quality["invalid_source_ids"],
+        "pre_verification_uncited_count": len(quality_before_verification["uncited_segments"]),
+        "pre_verification_invalid_ids": quality_before_verification["invalid_source_ids"],
         "repair_attempted": repair_attempted,
         "repair_selected": repair_selected,
         "repair_error": repair_error,

@@ -93,6 +93,28 @@ def test_failed_or_worse_citation_repair_abstains():
         assert result["grounding"]["status"] == "unsupported"
 
 
+def test_refresh_repair_removes_uncited_intro_and_verifies_cited_steps():
+    chunks = [{"chunk_id": "c1", "content": "The gateway refreshes tokens below 120 seconds."}]
+    claim = "The gateway refreshes tokens below 120 seconds [S1]."
+    with (
+        patch.object(answer_generator, "retrieve_knowledge", return_value=chunks),
+        patch.object(answer_generator, "generate_content", side_effect=[
+            SimpleNamespace(text="The gateway refreshes tokens below 120 seconds."),
+            SimpleNamespace(text="Here is the refresh sequence.\n\n* " + claim),
+        ]) as generate,
+        patch.object(answer_generator, "verify_answer", return_value={
+            "supported": True, "question_coverage": "full", "missing_parts": [], "issues": [],
+        }) as verify,
+    ):
+        result = answer_generator.generate_answer("How does automatic refresh work?")
+    assert generate.call_count == 2
+    verify.assert_called_once()
+    assert result["answer"] == "* " + claim
+    assert result["citation_coverage"]["draft_uncited_count"] == 1
+    assert result["citation_coverage"]["pre_verification_uncited_count"] == 0
+    assert result["grounding"]["status"] == "verified"
+
+
 if __name__ == "__main__":
     test_checks_each_sentence_and_list_item()
     test_grouped_citations_and_invalid_ids()
@@ -100,5 +122,6 @@ if __name__ == "__main__":
     test_section_labels_and_list_introductions_do_not_require_citations()
     test_remove_uncited_intro_preserves_cited_body_and_scoped_leads()
     test_generation_repairs_missing_citation_once()
+    test_refresh_repair_removes_uncited_intro_and_verifies_cited_steps()
     test_failed_or_worse_citation_repair_abstains()
     print("Answer quality tests passed.")

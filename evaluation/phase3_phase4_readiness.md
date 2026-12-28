@@ -120,9 +120,9 @@ mixing event examples with long-running workflows. The revised prompt
 asks for exact identifiers within each claim. RAG-001 and RAG-007 passed
 in the revised suite. Model variability limits causal conclusions.
 
-**RAG-002 remains open.** Both expected refresh chunks were retrieved.
+**RAG-002 baseline failure.** Both expected refresh chunks were retrieved.
 The system abstained before evidence verification, with zero verification
-attempts. Check the draft and its citations on the next diagnostic run.
+attempts. The [follow-up investigation](#refresh-and-pull-request-investigation) covers the citation path.
 The successful separate retry is excluded from the revised baseline.
 
 | Case | First full run | Revised full run | Revised fact coverage |
@@ -158,6 +158,85 @@ python -m evaluation.evaluate_rag --model gemini-3.5-flash-lite --report evaluat
 The local JSON files are `evaluation/rag-single-model-35-report.json` and
 `evaluation/rag-35-revised-baseline-report.json`. Git excludes generated
 reports. The table preserves both full runs for comparison.
+
+## Refresh and pull-request investigation
+
+### RAG-002
+
+Both refresh chunks were present when the previous run abstained. The
+unsupported status with zero verifier attempts identifies the local
+citation gate. The old report only checked the final abstention. The
+rejected draft was unavailable, so its specific citation error cannot
+be reconstructed. A traced live generation produced a valid cited answer
+on the first attempt.
+
+The original draft received introduction cleanup while a repaired
+draft could still fail placement on an uncited lead before a cited
+list. Both repair paths now apply the same cleanup. Repair instructions
+identify uncited segments and invalid IDs. The answer still has to pass
+citation and evidence validation. The offline regression in
+`evaluation/test_answer_quality.py` exercises a refresh draft with a
+repaired introduction and checks that the cited steps reach verification.
+
+The focused Gemini 3.5 Flash Lite check passed. Its fact score was
+unavailable because the judge did not provide a verbatim quote. The
+subsequent suite on the same model passed RAG-002 with 4/4 facts.
+The answer covered the threshold below 120 seconds, coordination per
+session, the Redis mutex and the refresh-token exchange.
+
+### RAG-012
+
+The earlier 0/3 score came from the completeness judge. The original
+criteria overlap and include a context requirement that the referenced
+Wiki section does not state explicitly. The focused recheck scored 1/3
+with valid evidence. The underlying fact list and pass criteria stayed
+fixed.
+
+| Expected fact | Diagnosis from the focused recheck |
+| --- | --- |
+| Follow documented guidelines | The answer lists specific rules without an explicit general compliance statement. The judge marked this missing. |
+| Provide sufficient context for reviewers | The source recommends focused changes under 400 net lines and defines the review window. A general author context requirement is absent from the cited guidelines. |
+| Satisfy review requirements before merge | The judge accepted the cited CI vulnerability gate as evidence. The answer also identified blocking comments. |
+
+The Wiki's `MSI-DEV-002_pr-expectations_001` and
+`MSI-DEV-002_review-checklist_001` provide concrete regression targets
+for a future versioned rubric. Distinguish review turnaround, scope,
+blocking comments and reviewer checks when comparing answer completeness.
+The existing scores retain their original rubric.
+
+### Run records
+
+The local reports include per-fact coverage judgments and verbatim excerpts
+when available. The draft citation diagnostics contain counts, invalid
+IDs and repair outcomes. A judge excerpt that fails validation makes
+coverage unavailable for that case. A quota block leaves the case open.
+
+| Model | Passed | Failed | Blocked | Local JSON file in `evaluation/` |
+| --- | ---: | ---: | ---: | --- |
+| gemini-3.5-flash-lite | 5 | 0 | 11 | `rag-refresh-review-full-report.json` |
+| gemini-3.1-flash-lite | 0 | 0 | 16 | `rag-refresh-review-31-full-report.json` |
+| gemini-3.6-flash | 0 | 1 | 15 | `rag-refresh-review-36-full-report.json` |
+| gemini-3-flash-preview | 2 | 1 | 13 | `rag-refresh-review-preview-full-report.json` |
+
+All attempts used the same 16 cases and expanded BM25 at seven results.
+Daily quota exhaustion interrupted each run. Service availability also
+interfered with evidence checks. The previous single-model baseline
+remains the last complete comparison. RAG-001 failed independent semantic
+judging on 3.6 Flash.
+
+In the preview run, RAG-002 started with one uncited segment. Citation
+repair removed that issue. Verification then rejected the answer and the
+revision did not reach a second verification. The final repair prompt now
+provides the exact claim text alongside each verifier index and label.
+The corresponding offline test in `evaluation/test_evidence_verifier.py`
+requires the revised response to be verified before delivery. This last
+change awaits live validation.
+
+After quota renewal use a fresh file to keep the run comparable.
+
+```bash
+python -m evaluation.evaluate_rag --model gemini-3.5-flash-lite --report evaluation/rag-refresh-confirmation-report.json
+```
 
 ## Phase 4 scope
 

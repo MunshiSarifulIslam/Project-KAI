@@ -392,7 +392,9 @@ Rules:
 3. Do not reward information that is unrelated to the expected fact.
 4. Do not judge whether the expected fact itself is true.
 5. Copy each expected fact exactly. For covered facts, quote a
-   verbatim excerpt from the generated answer as evidence.
+   verbatim excerpt from the generated answer as evidence. Copy a
+   contiguous substring including any formatting and citations within
+   that excerpt. Do not paraphrase, splice sentences or add ellipses.
 6. Return valid JSON only.
 
 Required JSON structure:
@@ -993,6 +995,16 @@ def run_evaluation(test_cases=None, report_path=None):
             "PASS" if answerability_results["passed"] else "FAIL"
         )
 
+        diagnostics = {
+            "fact_coverage": fact_results.get("coverage"),
+            "fact_details": fact_results.get("details", []),
+            "fact_error": fact_results.get("error"),
+            "draft_citations": {
+                key: value for key, value in result.get("citation_coverage", {}).items()
+                if key.startswith(("draft_", "pre_verification_", "repair_"))
+            },
+        }
+
         if semantic_judge_blocked:
             print("RESULT: BLOCKED - Semantic judge could not complete")
             blocked_tests += 1
@@ -1001,7 +1013,7 @@ def run_evaluation(test_cases=None, report_path=None):
                 "status": "blocked",
                 "reason": semantic_grounding_error,
                 "citation_coverage": citation_coverage,
-                "fact_coverage": fact_results.get("coverage"),
+                **diagnostics,
             })
 
         elif test_passed:
@@ -1012,7 +1024,7 @@ def run_evaluation(test_cases=None, report_path=None):
                 "status": "passed",
                 "grounding": result.get("grounding"),
                 "citation_coverage": citation_coverage,
-                "fact_coverage": fact_results.get("coverage"),
+                **diagnostics,
             })
         else:
             print("RESULT: FAIL")
@@ -1058,7 +1070,7 @@ def run_evaluation(test_cases=None, report_path=None):
                 "components": failed_components,
                 "unsupported_claims": unsupported_claims,
                 "citation_coverage": citation_coverage,
-                "fact_coverage": fact_results.get("coverage"),
+                **diagnostics,
             })
 
         print("--------------------------------------------")

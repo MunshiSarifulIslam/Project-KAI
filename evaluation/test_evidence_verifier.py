@@ -101,6 +101,25 @@ def test_unsupported_draft_is_repaired_and_reverified():
     assert verify.call_count == 2
 
 
+def test_refresh_evidence_repair_identifies_the_flagged_sentence():
+    draft = "The BFF refreshes tokens hourly [S1]."
+    fixed = "The BFF refreshes tokens below 120 seconds [S1]."
+    sources = [{"source_id": "S1", "content": "The BFF refreshes tokens below 120 seconds."}]
+    with (
+        patch.object(answer_generator, "verify_answer", side_effect=[UNSUPPORTED, SUPPORTED]) as verify,
+        patch.object(answer_generator, "generate_content", return_value=SimpleNamespace(
+            text="Here is the refresh process.\n* " + fixed,
+        )) as repair,
+    ):
+        answer, diagnostic = answer_generator.enforce_evidence(
+            "How does automatic token refresh work?", draft, sources, "prompt", {"passed": True},
+        )
+    assert answer == "* " + fixed and diagnostic["repair_selected"]
+    assert verify.call_count == 2
+    assert verify.call_args.args[1] == answer
+    assert json.dumps({"index": 0, "label": "unsupported", "text": draft}) in repair.call_args.kwargs["prompt"]
+
+
 def test_failed_verification_never_returns_unverified_draft():
     for verdict, expected in (
         (RuntimeError("service unavailable"), UNAVAILABLE),
@@ -130,5 +149,6 @@ if __name__ == "__main__":
     test_verifier_retries_invalid_references_once()
     test_partial_answer_keeps_supported_information_and_marks_gap()
     test_unsupported_draft_is_repaired_and_reverified()
+    test_refresh_evidence_repair_identifies_the_flagged_sentence()
     test_failed_verification_never_returns_unverified_draft()
     print("Evidence verifier tests passed.")
