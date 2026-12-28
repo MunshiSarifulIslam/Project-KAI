@@ -4,6 +4,7 @@ import time
 import random
 import threading
 
+import httpx
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
@@ -33,6 +34,9 @@ MIN_REQUEST_INTERVAL = 4.5
 MAX_RETRIES = 4
 
 BASE_RETRY_DELAY = 5
+TRANSIENT_RETRIES = 2
+TRANSIENT_RETRY_DELAY = 2
+TRANSIENT_STATUS_CODES = {408, 500, 502, 503, 504}
 
 REQUEST_TIMEOUT = 120000
 
@@ -81,6 +85,16 @@ def is_model_daily_quota_exhausted(model):
         return model in _daily_quota_exhausted_models
 
 
+def is_transient_service_error(error):
+    """Identify temporary service or transport failures safe to retry."""
+
+    return (
+        isinstance(error, (httpx.TransportError, TimeoutError, ConnectionError))
+        or isinstance(error, APIError)
+        and error.code in TRANSIENT_STATUS_CODES
+    )
+
+
 # =====================================================
 # REQUEST THROTTLING
 # =====================================================
@@ -121,6 +135,8 @@ def generate_content(
             f"for {model}; skipping the API request for this process."
         )
 
+    transient_retries = 0
+
     for attempt in range(MAX_RETRIES + 1):
 
         wait_for_request_slot()
@@ -135,12 +151,8 @@ def generate_content(
 
             return response
 
-        except APIError as error:
-
-            if error.code != 429:
-                raise
-
-            if is_daily_quota_exhaustion(error):
+        except (APIError, httpx.TransportError, TimeoutError, ConnectionError) as error:
+            if isinstance(error, APIError) and is_daily_quota_exhaustion(error):
                 mark_daily_quota_exhausted(model)
                 raise RuntimeError(
                     "Gemini daily request quota is exhausted. The request "
@@ -152,12 +164,20 @@ def generate_content(
             if attempt == MAX_RETRIES:
                 raise
 
-            delay = BASE_RETRY_DELAY * (2 ** attempt)
+            if isinstance(error, APIError) and error.code == 429:
+                delay = BASE_RETRY_DELAY * (2 ** attempt)
+                message = "Gemini rate limit reached"
+            elif is_transient_service_error(error) and transient_retries < TRANSIENT_RETRIES:
+                delay = TRANSIENT_RETRY_DELAY * (2 ** transient_retries)
+                transient_retries += 1
+                message = "Gemini temporary service error"
+            else:
+                raise
 
             delay += random.uniform(0, 1)
 
             print(
-                f"Gemini rate limit reached. "
+                f"{message}. "
                 f"Retrying in {delay:.1f} seconds "
                 f"(attempt {attempt + 1}/{MAX_RETRIES})."
             )

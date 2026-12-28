@@ -56,8 +56,15 @@ def test_answer_prompt_preserves_subjects_and_conditions():
     assert "Never turn a conditional requirement into a universal rule" in instructions
     assert "Do not use \"these\", \"they\", or \"it\"" in instructions
     assert "Keep evidence from different endpoints, service tiers" in instructions
+    assert "Distinguish expiration that limits exposure from active revocation" in instructions
+    assert "Do not turn recommendations into rules" in instructions
+    assert "Do not assert exclusivity" in instructions
+    assert "state each condition explicitly in the bullet itself" in instructions
+    assert "For a direct factual question" in instructions
 
 
 test_answer_prompt_prioritizes_direct_evidence_and_question_scope()
 test_wiki_content_is_serialized_as_untrusted_source_data()
+test_out_of_scope_question_gets_concise_abstention_without_context_dump()
+test_answer_prompt_preserves_subjects_and_conditions()
 print("Answer prompt scope tests passed.")

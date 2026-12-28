@@ -67,6 +67,9 @@ def test_generate_answer_returns_normalized_citations():
 
     with (
         patch.object(answer_generator, "retrieve_knowledge", return_value=[chunk]),
+        patch.object(answer_generator, "verify_answer", return_value={
+            "supported": True, "question_coverage": "full", "missing_parts": [], "issues": [],
+        }),
         patch.object(
             answer_generator,
             "generate_content",

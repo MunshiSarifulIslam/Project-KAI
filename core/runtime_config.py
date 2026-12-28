@@ -8,6 +8,7 @@ SUPPORTED_RETRIEVAL_STRATEGIES = {
     "semantic",
     "bm25",
     "bm25_expanded",
+    "bm25_rrf",
 }
 
 

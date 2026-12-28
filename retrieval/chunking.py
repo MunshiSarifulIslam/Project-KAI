@@ -2,6 +2,7 @@
 import json
 import re
 from pathlib import Path
+from core.wiki_corpus import document_content_hash
 
 
 # ==========================================
@@ -132,23 +133,14 @@ def create_chunks(text: str) -> list[str]:
 # 5. PROCESS KNOWLEDGE CORPUS
 # ==========================================
 
-def process_corpus():
-
-    print("KAI is processing Wiki documents...", flush=True)
-
-    if not INPUT_FILE.exists():
-        raise FileNotFoundError(
-            f"Knowledge corpus not found: {INPUT_FILE}"
-        )
-
-    with INPUT_FILE.open("r", encoding="utf-8") as file:
-        corpus = json.load(file)
-
+def chunk_corpus(corpus):
+    """Build chunks in memory so synchronization can stage its artifacts."""
     documents = corpus.get("documents", [])
 
     all_chunks = []
 
     for document in documents:
+        content_hash = document_content_hash(document)
 
         for section in document.get("sections", []):
 
@@ -178,6 +170,9 @@ def process_corpus():
                     "section_heading": section["heading"],
 
                     "source_url": document.get("sourceUrl"),
+                    "document_updated_at": document.get("lastUpdated"),
+                    "document_version": document.get("version") or content_hash,
+                    "document_content_sha256": content_hash,
 
                     "chunk_index": index,
 
@@ -185,6 +180,18 @@ def process_corpus():
                 }
 
                 all_chunks.append(chunk)
+
+    return all_chunks
+
+
+def process_corpus():
+    print("KAI is processing Wiki documents...", flush=True)
+    if not INPUT_FILE.exists():
+        raise FileNotFoundError(f"Knowledge corpus not found: {INPUT_FILE}")
+    with INPUT_FILE.open("r", encoding="utf-8") as file:
+        corpus = json.load(file)
+    documents = corpus.get("documents", [])
+    all_chunks = chunk_corpus(corpus)
 
     # ======================================
     # 6. SAVE CHUNKS

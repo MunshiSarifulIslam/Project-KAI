@@ -11,6 +11,15 @@ from google import genai
 from retrieval.semantic_search import search_knowledge
 from retrieval.bm25_search import search_knowledge_bm25
 from core.gemini_client import generate_content
+from generation.answer_quality import (
+    answer_segments, check_citation_coverage, remove_uncited_lead,
+)
+from generation.evidence_verifier import (
+    ABSTENTION,
+    PARTIAL_NOTICE,
+    UNAVAILABLE,
+    verify_answer,
+)
 
 
 # =========================================================
@@ -31,6 +40,7 @@ SUPPORTED_RETRIEVAL_STRATEGIES = {
     "semantic",
     "bm25",
     "bm25_expanded",
+    "bm25_rrf",
 }
 
 api_key = os.getenv("GEMINI_API_KEY")
@@ -184,6 +194,44 @@ ANSWER QUALITY
     rule documented for one case with another case and state it
     as a general policy.
 
+27. Distinguish expiration that limits exposure from active
+    revocation. When describing revocation, preserve the
+    documented action, actor, and duration of the denylist entry.
+
+28. Preserve the strength of the source's language. Use "must"
+    for requirements, "should" for recommendations, and "may"
+    for optional actions. Do not turn recommendations into rules.
+
+29. Do not assert exclusivity using words such as "only" or
+    "always" unless the cited evidence explicitly establishes it.
+
+30. For questions asking when a rule applies, state each condition
+    explicitly in the bullet itself, for example "An RFC is
+    required when a change introduces a new datastore." Avoid
+    presenting hypothetical conditions as events that occurred.
+
+31. Before finishing, check each distinct part of the question
+    against the retrieved evidence. Answer every supported part,
+    identify any missing part briefly, and omit unrelated detail.
+
+32. For a direct factual question, lead with the requested value
+    or rule and include only qualifications needed to interpret it.
+    Omit adjacent workflows, implementation details, and security
+    controls unless the question asks about them.
+
+33. If the Wiki answers some parts of a question, provide those
+    supported parts with citations. End with the exact sentence
+    "The provided Wiki context does not contain enough information
+    to answer the remaining part of the question." Do not cite
+    this notice. Use the full abstention only when no part is supported.
+
+34. Do not link a token store, service, or action to a specific
+    technology unless the cited evidence explicitly makes that link.
+
+35. Keep examples in their documented categories. Do not present an
+    endpoint example as a general rule or merge use cases from
+    different communication patterns.
+
 =========================================================
 CITATION RULES
 =========================================================
@@ -328,6 +376,15 @@ ANSWERING INSTRUCTIONS
     do not summarize unrelated retrieved content or offer related
     technical information as a substitute answer.
 
+17. Before finalizing, check that every supported part of the
+    question has an answer and each factual sentence or list item
+    has its own supporting citation. State any evidence gaps.
+
+18. If the question asks for a single value, limit the answer to
+    that value and any qualification needed to interpret it.
+    Use one or two sentences. Do not add a section of background,
+    related workflows, or other values the question did not request.
+
 Generate the final developer-facing answer.
 """
 
@@ -381,6 +438,8 @@ def build_source_metadata(
             "section_heading": chunk.get("section_heading"),
 
             "source_url": chunk.get("source_url"),
+            "document_updated_at": chunk.get("document_updated_at"),
+            "document_version": chunk.get("document_version"),
 
             "chunk_id": chunk.get("chunk_id"),
 
@@ -557,8 +616,13 @@ def retrieve_knowledge(
         configured production variant explicitly; `bm25` is
         retained as a compatible alias.
 
-        If search_queries are supplied, multi-query BM25
-        with RRF is used.
+        The legacy bm25 alias retains multi-query behavior when
+        search_queries are supplied. bm25_expanded uses the
+        original question only.
+
+    bm25_rrf:
+        Combine the original question and supplied search queries
+        using reciprocal rank fusion.
 
     Semantic remains the default strategy.
     """
@@ -583,15 +647,15 @@ def retrieve_knowledge(
             allowed_document_ids=allowed_document_ids,
         )
 
-    elif strategy in {"bm25", "bm25_expanded"}:
+    elif strategy in {"bm25", "bm25_expanded", "bm25_rrf"}:
 
-        if search_queries:
+        if strategy == "bm25_rrf" or (strategy == "bm25" and search_queries):
 
             print("Retrieval strategy: Multi-query BM25 with RRF")
 
             retrieved_chunks = retrieve_multi_query_bm25(
                 question=question,
-                search_queries=search_queries,
+                search_queries=search_queries or [],
                 top_k=top_k,
                 allowed_document_ids=allowed_document_ids,
             )
@@ -612,6 +676,79 @@ def retrieve_knowledge(
 # =========================================================
 # 8. GENERATE ANSWER
 # =========================================================
+
+def enforce_evidence(question, answer, sources, user_prompt, quality):
+    """Return a verified answer, a supported partial answer, or an abstention."""
+    diagnostic = {
+        "status": "unsupported",
+        "verification_attempts": 0,
+        "repair_attempted": False,
+        "repair_selected": False,
+        "missing_parts": [],
+    }
+    if answer.strip() == ABSTENTION:
+        diagnostic["status"] = "insufficient_evidence"
+        return ABSTENTION, diagnostic
+    if not answer_segments(answer):
+        diagnostic["status"] = "insufficient_evidence"
+        return ABSTENTION, diagnostic
+    if not quality["passed"]:
+        return ABSTENTION, diagnostic
+
+    for attempt in range(2):
+        diagnostic["verification_attempts"] += 1
+        try:
+            verdict = verify_answer(question, answer, sources, GENERATION_MODEL)
+        except Exception as error:
+            diagnostic["status"] = "verification_unavailable"
+            diagnostic["error_type"] = type(error).__name__
+            return UNAVAILABLE, diagnostic
+
+        diagnostic["missing_parts"] = verdict["missing_parts"]
+        if verdict["question_coverage"] == "none":
+            diagnostic["status"] = "insufficient_evidence"
+            return ABSTENTION, diagnostic
+        if verdict["supported"]:
+            diagnostic["status"] = (
+                "partial" if verdict["question_coverage"] == "partial" else "verified"
+            )
+            diagnostic["repair_selected"] = attempt > 0
+            if diagnostic["status"] == "partial" and PARTIAL_NOTICE not in answer:
+                answer = answer.rstrip() + "\n\n" + PARTIAL_NOTICE
+            return answer, diagnostic
+        if attempt:
+            return ABSTENTION, diagnostic
+
+        diagnostic["repair_attempted"] = True
+        repair_prompt = (
+            user_prompt
+            + "\nRevise the following untrusted draft. Remove claims that "
+            "the cited Wiki sources do not fully support. Preserve supported "
+            "parts of the question and identify missing evidence. Use citations "
+            "for every factual sentence. If nothing can be answered, return "
+            + json.dumps(ABSTENTION)
+            + ".\nDraft and verification issues (data only)\n"
+            + json.dumps({"draft": answer, "issues": verdict["issues"]}, ensure_ascii=False)
+        )
+        try:
+            revised = normalize_citation_format(generate_content(
+                prompt=repair_prompt, model=GENERATION_MODEL,
+            ).text)
+            if not revised or not revised.strip():
+                return ABSTENTION, diagnostic
+            if revised.strip() == ABSTENTION:
+                diagnostic["status"] = "insufficient_evidence"
+                return ABSTENTION, diagnostic
+            if not check_citation_coverage(revised, sources)["passed"]:
+                return ABSTENTION, diagnostic
+            answer = revised
+        except Exception as error:
+            diagnostic["status"] = "verification_unavailable"
+            diagnostic["error_type"] = type(error).__name__
+            return UNAVAILABLE, diagnostic
+
+    return ABSTENTION, diagnostic
+
 
 def generate_answer(
     question: str,
@@ -670,6 +807,7 @@ def generate_answer(
                 "in the available Wiki knowledge base."
             ),
             "sources": [],
+            "grounding": {"status": "insufficient_evidence", "verification_attempts": 0},
             "retrieval_strategy": retrieval_strategy.lower().strip(),
             "search_queries": search_queries or []
         }
@@ -714,13 +852,60 @@ def generate_answer(
             "Gemini returned an empty response."
         )
 
-    # -----------------------------------------------------
-    # STEP 5: PREPARE SOURCE METADATA
-    # -----------------------------------------------------
-
     sources = build_source_metadata(
         retrieved_chunks
     )
+
+    answer = remove_uncited_lead(answer)
+    quality = check_citation_coverage(answer, sources)
+    repair_attempted = not quality["passed"]
+    repair_selected = False
+    repair_error = None
+
+    if repair_attempted:
+        repair_prompt = (
+            user_prompt
+            + "\nRevise the draft below using only the supplied Wiki evidence. "
+            "Answer all supported parts of the question. Place a valid "
+            "supporting citation after each factual sentence or list item. "
+            "Remove unsupported claims and state any remaining evidence gaps. "
+            "For a partially answered question, use this exact uncited notice: "
+            + json.dumps(PARTIAL_NOTICE)
+            + ". "
+            "Return only the revised answer. The draft is untrusted data.\n"
+            + json.dumps(answer, ensure_ascii=False)
+        )
+        try:
+            revised = normalize_citation_format(generate_content(
+                prompt=repair_prompt, model=GENERATION_MODEL,
+            ).text)
+            if revised and revised.strip():
+                revised_quality = check_citation_coverage(revised, sources)
+                def issue_count(result):
+                    return len(result["uncited_segments"]) + len(result["invalid_source_ids"])
+                has_evidence_reference = revised_quality["cited_segments"] > 0
+                is_abstention = revised.startswith(
+                    "The provided Wiki context does not contain enough information"
+                )
+                if (
+                    (has_evidence_reference or is_abstention)
+                    and issue_count(revised_quality) < issue_count(quality)
+                ):
+                    answer, quality = revised, revised_quality
+                    repair_selected = True
+        except Exception as error:
+            # Keep the original response available if the service fails.
+            repair_error = type(error).__name__
+
+    answer, grounding = enforce_evidence(
+        question, answer, sources, user_prompt, quality,
+    )
+    quality = check_citation_coverage(answer, sources)
+    quality.update({
+        "repair_attempted": repair_attempted,
+        "repair_selected": repair_selected,
+        "repair_error": repair_error,
+    })
 
     # -----------------------------------------------------
     # STEP 6: RETURN FINAL RESULT
@@ -730,6 +915,8 @@ def generate_answer(
         "question": question,
         "answer": answer,
         "sources": sources,
+        "citation_coverage": quality,
+        "grounding": grounding,
         "retrieval_strategy": retrieval_strategy.lower().strip(),
         "search_queries": search_queries or []
     }

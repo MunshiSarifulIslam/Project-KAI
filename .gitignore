@@ -3,3 +3,5 @@
 __pycache__/
 *.pyc
 evaluation/rag-*-report.json
+knowledge_base/.kai-sync*
+knowledge_base/.kai-operations*
