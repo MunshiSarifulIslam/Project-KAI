@@ -124,3 +124,24 @@ a journaled publication. Remote deployment monitoring remains open.
 These steps can use the demo Wiki endpoint. Enterprise identity and
 permissions can be revisited when the project connects to a real
 enterprise Wiki.
+
+## Phase 5 local demo acceptance
+
+The local Wiki passed a two-turn Chrome check using Gemini 3.5 Flash Lite
+through Express and the Python bridge. The access-token lifetime answer
+gave 15 minutes. The follow-up “When does the BFF refresh it?” resolved
+the token reference and identified the threshold below 120 seconds.
+The citation opened the Wiki's `token-lifecycle#proactive-renewal` section.
+
+Browser checks with simulated responses covered five viewport widths
+from 320 to 1440 pixels, cancellation, retry, conversation history,
+section navigation, keyboard dismissal and starting a new chat. Four
+API checks rejected blank or oversized questions, malformed history
+and a foreign origin. TypeScript, the production build, 10 Wiki tests
+and 27 offline Python modules completed successfully.
+
+The first live attempt failed on the previous model. A subsequent follow-up
+encountered a Gemini server error. Query analysis now uses the shared retry
+client. Set `KAI_APP_MODEL=gemini-3.5-flash-lite` in the local Python
+environment to reproduce the successful application configuration.
+RAG-012 and the single-model evaluation baseline remain open.

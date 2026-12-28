@@ -1,0 +1,41 @@
+digraph KAI {
+  graph [newrank=true, rankdir=TB, bgcolor="#f8fafc", pad=0.32, nodesep=0.42, ranksep=0.56, fontname="Helvetica", fontsize=15, fontcolor="#334155"]
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=14, margin="0.22,0.15", fillcolor="white", color="#cbd5e1", fontcolor="#0f172a", penwidth=1.3]
+  edge [fontname="Helvetica", fontsize=11, color="#64748b", fontcolor="#475569", arrowsize=0.75]
+  subgraph cluster_wiki {
+    label="Engineering Wiki     /     localhost:3000"
+    color="#bfdbfe" style="rounded,filled" fillcolor="#eff6ff" margin=18
+    ui [label="Ask KAI\nReact panel", fillcolor="#1d4ed8",fontcolor="white",color="#1d4ed8"]
+    api [label="Express\nPOST /api/kai"]
+    wiki [label="Wiki articles\nGET /api/knowledge-corpus"]
+    {rank=same; ui; api; wiki}
+    ui -> api [dir=both,label=" JSON "]
+  }
+  subgraph cluster_python {
+    label="Project-KAI     /     local Python"
+    color="#cbd5e1" style="rounded,filled" fillcolor="white" margin=20
+    worker [label="Wiki bridge\nOne process per question"]
+    cli [label="Python CLI",group="left"]
+    sync [label="Snapshot sync\nChunk and reuse vectors"]
+    pipeline [label="Question analysis\nResolve follow-ups"]
+    retrieval [label="Expanded BM25\nTop 7 by default"]
+    index [shape=cylinder,label="Local index\nembeddings.json",fillcolor="#ecfdf5",color="#6ee7b7"]
+    evidence [label="Generate and verify\nCheck claims and citations",fillcolor="#eff6ff",color="#93c5fd"]
+    {rank=same; cli; worker; sync}
+    cli -> worker [style=invis]
+    {rank=same; retrieval; index}
+    cli -> pipeline
+    worker -> pipeline
+    pipeline -> retrieval [label=" Wiki question"]
+    retrieval -> index [dir=both,label=" read "]
+    sync -> index [label=" publish"]
+    retrieval -> evidence [label=" ranked excerpts"]
+  }
+  api -> worker [dir=both,label=" question / cited answer"]
+  wiki -> sync [label=" complete snapshot"]
+  gemini [label="Gemini API\nQuery analysis, answers and evidence checks",fillcolor="#eef2ff",color="#a5b4fc"]
+  embed [label="Gemini API\nEmbeddings for changed text",fillcolor="#eef2ff",color="#a5b4fc"]
+  {rank=same; sync; embed}
+  evidence -> gemini [dir=both]
+  sync -> embed [dir=both]
+}
