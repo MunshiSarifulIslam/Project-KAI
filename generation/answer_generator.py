@@ -30,7 +30,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 load_dotenv(BASE_DIR / ".env")
 
-GENERATION_MODEL = "gemini-3.1-flash-lite"
+GENERATION_MODEL = os.getenv("KAI_APP_MODEL") or "gemini-3.1-flash-lite"
 
 TOP_K = 7
 CANDIDATE_K = 7
@@ -432,6 +432,8 @@ def build_source_metadata(
 
         sources.append({
             "source_id": f"S{index}",
+            "document_id": chunk.get("document_id"),
+            "section_id": chunk.get("section_id"),
 
             "document_title": chunk.get("document_title"),
 

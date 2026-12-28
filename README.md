@@ -1,14 +1,21 @@
 # Knowledge AI Intelligence (KAI)
 
-**An AI-powered, Wiki-grounded knowledge assistant for developers.**
+KAI answers engineering questions from the MSI demo Wiki. A developer can
+ask about token lifetime, ask when the BFF refreshes it, then follow a
+citation to the exact section that defines the policy.
 
-KAI (Knowledge AI Intelligence) is a Python-based Retrieval-Augmented Generation (RAG) application that helps developers find answers from project and enterprise documentation.
+**[Run the local demo](docs/demo.md)** · [Architecture and data flows](docs/architecture.md) · [Evaluation results](evaluation/phase3_phase4_readiness.md)
 
-Instead of relying only on a language model's general knowledge, KAI analyzes a developer's question, retrieves relevant Wiki content, and generates an answer grounded in the retrieved documentation with source citations.
+![Ask KAI system architecture](docs/architecture.svg)
 
-The current implementation uses a sample enterprise Wiki for development and evaluation.
+The demo uses fictional engineering documents. It runs locally with a
+React Wiki, an Express route and a Python retrieval pipeline backed by
+Gemini. The CLI is also available.
 
 ---
+
+With Gemini quota exhausted, you can still [check the local index](docs/demo.md#check-the-index)
+and [compare retrieval strategies offline](docs/demo.md#check-retrieval-without-gemini-requests).
 
 ## Table of Contents
 
@@ -167,7 +174,7 @@ flowchart TD
 
 **Step 1 — Developer Question**
 
-The developer submits a natural-language question through the KAI command-line interface.
+The developer submits a natural-language question through the Wiki’s **Ask KAI** panel or the Python CLI.
 
 **Step 2 — Query Analysis**
 
@@ -216,51 +223,15 @@ KAI is organized into logical components.
 | Runtime Configuration | Loads and validates retrieval settings. |
 | Gemini Client | Provides shared Gemini request and reliability handling. |
 
-### RAG pipeline
+### Request and index flows
 
-KAI separates knowledge preparation from question answering.
+Express starts a Python worker for each question. The worker resolves
+follow-ups, searches the current local index and verifies the response.
+The Wiki uses the cited document and section IDs to open the source.
+A separate sync command refreshes the index when the Wiki changes.
 
-**Knowledge preparation:**
-
-```text
-Wiki JSON
-    |
-    v
-Document Processing
-    |
-    v
-Chunking
-    |
-    v
-Embedding Generation
-    |
-    v
-Indexed Knowledge Base
-```
-
-**Question answering:**
-
-```text
-Developer Question
-    |
-    v
-Query Analysis
-    |
-    v
-Retrieval
-    |
-    v
-Relevant Context
-    |
-    v
-Answer Generation
-    |
-    v
-Citation Grounding
-    |
-    v
-Final Response
-```
+See the [architecture guide](docs/architecture.md) for the question
+sequence, the index publication diagram and the JSON contract.
 
 ---
 
@@ -268,7 +239,9 @@ Final Response
 
 | Technology | Purpose |
 |---|---|
-| Python | Core application development |
+| React, TypeScript and Tailwind CSS | Wiki navigation, chat and cited answers |
+| Express | Local API and Python worker lifecycle |
+| Python | Retrieval, generation, synchronization and evaluation |
 | Google Gemini | Query analysis and language-model capabilities |
 | Google GenAI SDK | Gemini API integration |
 | Gemini Embedding | Text embedding generation |
@@ -287,6 +260,11 @@ The project is organized into application, retrieval, generation, evaluation, an
 ```text
 Project-KAI/
 │
+├── docs/
+│   ├── architecture.md
+│   ├── architecture.svg
+│   └── demo.md
+├── wiki_bridge.py
 ├── main.py
 ├── requirements.txt
 ├── .env.example
@@ -301,6 +279,8 @@ Project-KAI/
 │   └── embeddings.json
 │
 ├── retrieval/
+│   ├── sync_wiki.py
+│   ├── wiki_health.py
 │   ├── chunking.py
 │   ├── embed_chunks.py
 │   ├── semantic_search.py
@@ -311,8 +291,9 @@ Project-KAI/
 │   └── ...
 │
 └── evaluation/
+    ├── phase3_phase4_readiness.md
     ├── evaluate_rag.py
-    ├── compare_bm25.py
+    ├── compare_bm25_rrf.py
     ├── semantic_judge.py
     ├── semantic_judge_contract.py
     ├── citation_grounding.py
@@ -325,6 +306,9 @@ The tree above highlights the main components. Individual modules and test files
 ---
 
 ## Getting Started
+
+For the browser experience, follow the [two-project setup and demo walkthrough](docs/demo.md).
+The steps below run the standalone Python CLI.
 
 ### Prerequisites
 
@@ -405,6 +389,7 @@ KAI supports runtime configuration through environment variables.
 |---|---|---|
 | `GEMINI_API_KEY` | Required | Google Gemini API key. |
 | `KAI_RETRIEVAL_STRATEGY` | `bm25_expanded` | Retrieval strategy used by the application. |
+| `KAI_APP_MODEL` | `gemini-3.1-flash-lite` | Gemini model for query analysis, answer generation and evidence verification. Set to `gemini-3.5-flash-lite` for the current demo. Use `--model` to select both generation and judging during evaluation. |
 | `KAI_TOP_K` | `7` | Number of top retrieval results selected. |
 
 ### Supported retrieval strategies
@@ -466,6 +451,17 @@ local JSON snapshot.
 
 ```bash
 python -m retrieval.sync_wiki --input knowledge_base/knowledge_corpus.json --dry-run
+```
+
+Run the following check with the demo Wiki running and the local index
+in sync. It fetches the live snapshot, copies the index into a temporary
+directory, and simulates an edit, addition and deletion there. It checks
+BM25 retrieval before and after restoring the snapshot. The test uses
+Gemini embeddings for changed chunks. The optional answer check also
+uses Gemini to verify the edited answer and its section citation.
+
+```bash
+python -m evaluation.verify_live_wiki_sync --check-answer
 ```
 
 Sync compares stable page IDs and content and metadata fingerprints.
@@ -709,9 +705,11 @@ Metrics used in retrieval evaluation include:
 
 The retrieval-only baseline must not be treated as an end-to-end RAG evaluation result.
 
-The live end-to-end results and outstanding reliability issues are recorded in
-`evaluation/rag_reliability_baseline.md`. The full run is provisional until
-the updated prompt is verified across the suite.
+The [evaluation record](evaluation/phase3_phase4_readiness.md) separates the
+two live runs. Gemini 3.1 Flash Lite passed seven cases before quota
+blocked nine. Gemini 3.5 Flash Lite passed eight of the nine on recheck.
+RAG-012 abstained after retrieving the expected pull-request guidelines.
+A complete single-model baseline is pending.
 
 ### 2. End-to-End RAG Evaluation
 
@@ -737,6 +735,15 @@ Run selected cases and save a JSON report:
 python -m evaluation.evaluate_rag \
   --case RAG-001,RAG-004 \
   --report evaluation/rag-report.json
+```
+
+Use `--model` to select the Gemini model for answer generation, evidence
+verification, semantic judging and fact coverage for one evaluation run.
+Keep results from different models in separate reports.
+
+```bash
+python -m evaluation.evaluate_rag --model gemini-3.5-flash-lite \
+  --case RAG-008 --report evaluation/rag-008-flash-lite-report.json
 ```
 
 Run the complete evaluation suite:
@@ -844,7 +851,7 @@ The following table distinguishes implemented capabilities from areas that still
 | Real enterprise Wiki integration | Pending |
 | Enterprise permission resolution | Pending |
 | Production deployment | Pending |
-| Developer-facing UI | Pending |
+| Developer-facing UI | Local Wiki panel with follow-ups and section links |
 
 Implementation status describes the available code and components. It does not mean every live Gemini evaluation or production integration has been completed and verified.
 
@@ -922,13 +929,12 @@ and enterprise integration remain planned.
 
 ### Phase 5 — Product Experience
 
-- Developer-facing interface.
-- Conversation context.
-- Source navigation.
-- User feedback.
-- Deployment and operational workflows.
+The local Wiki panel supports multi-turn questions, navigation to cited
+sections and retrying failed requests. The [demo walkthrough](docs/demo.md)
+covers setup and a two-turn example. See the [browser acceptance results](evaluation/phase3_phase4_readiness.md)
+for the checks performed on the local demo.
 
-**Status:** Planned.
+**Status:** Local demo implemented. Deployment and operational workflows remain open.
 
 ---
 

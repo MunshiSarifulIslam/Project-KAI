@@ -1138,6 +1138,10 @@ if __name__ == "__main__":
         help="List available case IDs and questions without calling Gemini.",
     )
     parser.add_argument(
+        "--model",
+        help="Use one Gemini model for generation, verification and both judges for this run.",
+    )
+    parser.add_argument(
         "--report",
         metavar="PATH",
         help="Write a machine-readable JSON summary to PATH.",
@@ -1157,5 +1161,16 @@ if __name__ == "__main__":
             )
         except ValueError as error:
             parser.error(str(error))
+
+        if args.model is not None:
+            from generation import answer_generator
+            from evaluation import semantic_judge
+
+            model = args.model.strip()
+            if not model:
+                parser.error("--model cannot be blank")
+            # Keep the CLI override local to this evaluator process.
+            answer_generator.GENERATION_MODEL = GENERATION_MODEL = model
+            semantic_judge.JUDGE_MODEL = JUDGE_MODEL = model
 
         run_evaluation(selected_cases, report_path=args.report)
