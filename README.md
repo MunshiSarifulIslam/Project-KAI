@@ -709,7 +709,9 @@ The [single-model baseline](evaluation/phase3_phase4_readiness.md#single-model-b
 completed all 16 cases on Gemini 3.5 Flash Lite. Fifteen passed (93.75%),
 one failed and zero were blocked. RAG-012 passed both full runs on this
 model. RAG-002 abstained despite retrieving the relevant refresh policy.
-Fact coverage is reported separately.
+The [refresh recheck](evaluation/phase3_phase4_readiness.md#refresh-and-pull-request-investigation)
+passed RAG-002 with 4/4 expected facts on 3.5 Flash Lite. Quota blocked
+completion of the post-change suite. Fact coverage is reported separately.
 
 ### 2. End-to-End RAG Evaluation
 
