@@ -739,6 +739,15 @@ python -m evaluation.evaluate_rag \
   --report evaluation/rag-report.json
 ```
 
+Use `--model` to select the Gemini model for answer generation, evidence
+verification, semantic judging and fact coverage for one evaluation run.
+Keep results from different models in separate reports.
+
+```bash
+python -m evaluation.evaluate_rag --model gemini-3.5-flash-lite \
+  --case RAG-008 --report evaluation/rag-008-flash-lite-report.json
+```
+
 Run the complete evaluation suite:
 
 ```bash
