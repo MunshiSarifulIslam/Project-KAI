@@ -74,6 +74,9 @@ def test_generate_answer_returns_only_allowed_document_sources():
 
     with (
         patch.object(bm25_search, "load_chunks", return_value=chunks),
+        patch.object(answer_generator, "verify_answer", return_value={
+            "supported": True, "question_coverage": "full", "missing_parts": [], "issues": [],
+        }),
         patch.object(
             answer_generator,
             "generate_content",

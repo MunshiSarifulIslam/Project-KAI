@@ -411,8 +411,9 @@ KAI supports runtime configuration through environment variables.
 
 | Strategy | Description |
 |---|---|
-| `bm25` | Standard BM25 keyword retrieval. |
-| `bm25_expanded` | Expanded BM25 retrieval. |
+| `bm25` | Legacy alias with multi-query behavior when suggestions are supplied. |
+| `bm25_expanded` | Expanded BM25 retrieval using the original question. |
+| `bm25_rrf` | Multi-query BM25 with reciprocal rank fusion. |
 | `semantic` | Semantic similarity-based retrieval. |
 
 Example configuration:
@@ -451,7 +452,72 @@ It contains technical information across areas such as:
 
 ### Refresh the knowledge base
 
-When the Wiki corpus changes, rebuild chunks and embeddings.
+Use the incremental sync command for a complete demo Wiki snapshot.
+Preview additions, updates, deletions and embedding work first.
+
+```bash
+python -m retrieval.sync_wiki --dry-run
+python -m retrieval.sync_wiki
+```
+
+The default endpoint is `http://localhost:3000/api/knowledge-corpus`.
+Use `--url` for another complete corpus endpoint or `--input` for a
+local JSON snapshot.
+
+```bash
+python -m retrieval.sync_wiki --input knowledge_base/knowledge_corpus.json --dry-run
+```
+
+Sync compares stable page IDs and content and metadata fingerprints.
+Unchanged chunk vectors are reused, including when only document metadata
+changes. Pages absent from the incoming snapshot are removed. An empty
+snapshot is refused unless `--allow-empty` is supplied. The endpoint must
+return a complete snapshot for deletion detection to be safe.
+
+The command stages and validates the corpus, chunks and index before
+publishing. It replaces the retrieval index last and keeps a recovery
+journal during publication. After an interrupted publication, the next
+sync restores the previous snapshot before continuing. Dry runs do not
+write files or call the embedding API. New or changed chunks require
+`GEMINI_API_KEY`. Sync locking uses POSIX file locks on macOS and Linux.
+
+The standalone rebuild commands remain available for manual development.
+They write their outputs directly, so use the sync command when updating
+an active index.
+
+### Monitoring and recovery
+
+Inspect the local index and recent operations without contacting Gemini
+or the Wiki endpoint.
+
+```bash
+python -m retrieval.wiki_health
+python -m retrieval.wiki_health --max-sync-hours 48 --max-document-days 120
+```
+
+The JSON report checks corpus, chunk and vector consistency, pending
+publications, last successful sync age, document timestamps and recent
+operational events. Exit codes are 0 for healthy, 1 for degraded and
+2 for unhealthy. Document age is a review signal and does not establish
+that a page is outdated.
+
+If publication was interrupted, restore the journaled previous snapshot
+under the sync lock.
+
+```bash
+python -m retrieval.wiki_health --recover
+```
+
+The next successful sync also performs journal recovery automatically.
+Recovery refuses incomplete backups. Preserve the journal and backup
+directory for manual investigation if recovery fails.
+
+Sync attempts and CLI answer outcomes are recorded locally in
+`knowledge_base/.kai-operations.jsonl`. The log rotates at approximately
+1 MB and retains one previous file. Events contain counts, durations,
+statuses and error types, without question text or Wiki content. The
+health report summarizes up to 200 recent events. These local checks can
+be run by a scheduler when deployment monitoring is added.
 
 **Step 1 — Generate chunks**
 
@@ -506,12 +572,44 @@ The pipeline:
 5. Selects the final candidate chunks.
 
 RRF helps combine multiple ranked lists without requiring their original scores to be directly comparable.
+Select it with `KAI_RETRIEVAL_STRATEGY=bm25_rrf`. With
+`bm25_expanded`, query suggestions are ignored and the original question
+is searched once. The legacy `bm25` alias is available for direct API
+callers and retains its previous behavior.
 
-The multi-query implementation should be evaluated independently against the configured expanded-BM25 baseline before selecting a final production strategy.
+The offline comparison can be reproduced with
+`python -m evaluation.compare_bm25_rrf`. On the 15 answerable sample
+cases, expanded BM25 and RRF both scored 1.0000 for MRR and Recall@7.
+Expanded BM25 scored 0.9946 NDCG@7 versus 0.9925 for RRF, so expanded
+BM25 remains the default. The comparison uses deterministic synonym
+variants as a proxy for generated queries. It does not establish how
+RRF will perform with live query analysis. See
+`evaluation/bm25_rrf_comparison.md` for per-case results.
 
 ---
 
 ## Answer Generation and Citations
+
+KAI checks generated answers locally for citation placement and unknown
+source IDs. If the check fails, it makes one corrective generation attempt
+and keeps the revision when it reduces the number of issues and includes
+a source reference or an explicit abstention. The response includes
+`citation_coverage` with the remaining issues and repair status.
+The CLI warns when placement issues remain.
+
+This check uses sentence and list-item boundaries. It does not establish
+whether a cited source supports a claim. The semantic judge evaluates
+that separately. The runtime also checks each cited segment against the
+source text in one Gemini verification request. The verifier selects
+numbered excerpts from the cited chunks. KAI validates the references
+and retries once when they are invalid. It allows one revision for unsupported
+content, and verifies that revision before returning it. Partial answers
+include a notice about missing evidence. If verification fails or is
+unavailable, KAI returns an abstention and exposes the reason through the
+`grounding` response field. Verification adds API latency and quota usage.
+The RAG report also records fact coverage against the
+test case's expected facts when the coverage judge returns valid results.
+Invalid or incomplete judge output leaves coverage unavailable.
 
 The answer-generation component uses retrieved Wiki content to prepare a grounded response.
 
@@ -611,6 +709,10 @@ Metrics used in retrieval evaluation include:
 
 The retrieval-only baseline must not be treated as an end-to-end RAG evaluation result.
 
+The live end-to-end results and outstanding reliability issues are recorded in
+`evaluation/rag_reliability_baseline.md`. The full run is provisional until
+the updated prompt is verified across the suite.
+
 ### 2. End-to-End RAG Evaluation
 
 The RAG evaluator tests the complete question-answering pipeline.
@@ -672,6 +774,12 @@ Recommended workflow:
 5. Run the complete suite when API quota is available.
 
 Daily quota exhaustion is different from an ordinary evaluation failure. A blocked run should be reported as blocked rather than interpreted as a failed model-quality test.
+
+The Gemini client retries temporary service errors and network failures up
+to twice with backoff. Short rate limits use the existing rate-limit backoff.
+Confirmed daily quota exhaustion stops requests for that model for the rest
+of the process. A request that still fails is surfaced to the caller and a
+semantic evaluation is reported as blocked when the judge cannot finish.
 
 ### 5. Live Semantic Judge Test
 
@@ -753,8 +861,8 @@ Known boundaries include:
 - API rate limits and daily quotas can interrupt live evaluation.
 - The CLI does not implement enterprise user authentication.
 - The document allow-list must be supplied by a future permission-resolution layer.
-- Retrieval strategies require further comparative evaluation before a final production choice.
-- End-to-end evaluation results should be established through a completed run with successful semantic judging.
+- Expanded BM25 remains the default based on the offline comparison. Live RRF query-analysis performance remains unverified.
+- End-to-end quality still needs a clean full run on the revised code. See `evaluation/phase3_phase4_readiness.md`.
 - Production monitoring, deployment, and enterprise Wiki synchronization remain future work.
 
 ---
@@ -794,7 +902,9 @@ Known boundaries include:
 - Strengthen unsupported-answer handling.
 - Select the final retrieval strategy based on evaluation evidence.
 
-**Status:** Planned.
+**Status:** In progress. Retrieval selection and answer safeguards are
+implemented. Full-suite quality validation remains open. See
+`evaluation/phase3_phase4_readiness.md` for results and Phase 4 readiness.
 
 ### Phase 4 — Enterprise Readiness
 
@@ -805,7 +915,10 @@ Known boundaries include:
 - Track document versions and freshness.
 - Add monitoring and failure recovery.
 
-**Status:** Planned.
+**Status:** In progress. Incremental demo Wiki synchronization and
+document freshness metadata are implemented, along with local health
+reporting, operational events and journal recovery. Deployment monitoring
+and enterprise integration remain planned.
 
 ### Phase 5 — Product Experience
 

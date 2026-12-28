@@ -1,5 +1,6 @@
 
 import os
+import time
 
 from dotenv import load_dotenv
 from google import genai
@@ -8,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from generation.answer_generator import generate_answer
 from core.runtime_config import load_retrieval_settings
+from core.operations import record_event
 
 
 # ============================================================
@@ -158,7 +160,7 @@ def display_query_analysis(result: QueryAnalysis) -> None:
 # 6. RUN KAI PIPELINE
 # ============================================================
 
-def run_kai(question: str) -> dict:
+def _run_kai(question: str) -> dict:
     """
     Main KAI execution pipeline.
 
@@ -221,6 +223,9 @@ def run_kai(question: str) -> dict:
 
     print(result["answer"])
 
+    if result.get("citation_coverage") and not result["citation_coverage"]["passed"]:
+        print("\nWarning: Some citations could not be verified for placement.")
+
     # --------------------------------------------------------
     # STEP 5: DISPLAY SOURCES
     # --------------------------------------------------------
@@ -244,6 +249,26 @@ def run_kai(question: str) -> dict:
         "query_analysis": analysis.model_dump(),
         **result
     }
+
+
+def run_kai(question: str) -> dict:
+    """Run the CLI pipeline and record operational metadata only."""
+    started = time.monotonic()
+    try:
+        result = _run_kai(question)
+    except (Exception, KeyboardInterrupt) as error:
+        record_event(
+            "answer_failed", duration_ms=round((time.monotonic() - started) * 1000),
+            error_type=type(error).__name__,
+        )
+        raise
+    record_event(
+        "answer_completed",
+        duration_ms=round((time.monotonic() - started) * 1000),
+        status=result.get("grounding", {}).get("status", "not_required"),
+        source_count=len(result.get("sources", [])),
+    )
+    return result
 
 
 # ============================================================

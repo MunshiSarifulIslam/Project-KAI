@@ -25,6 +25,11 @@ def test_unknown_strategy_is_rejected():
         raise AssertionError("Expected an unknown strategy to be rejected")
 
 
+def test_rrf_can_be_selected_explicitly():
+    settings = load_retrieval_settings({"KAI_RETRIEVAL_STRATEGY": "bm25_rrf"})
+    assert settings.strategy == "bm25_rrf"
+
+
 def test_invalid_top_k_values_are_rejected():
     for value in ("0", "-2", "seven"):
         try:
@@ -38,5 +43,6 @@ def test_invalid_top_k_values_are_rejected():
 test_defaults_keep_expanded_bm25_and_top_seven()
 test_environment_can_select_supported_strategy_and_top_k()
 test_unknown_strategy_is_rejected()
+test_rrf_can_be_selected_explicitly()
 test_invalid_top_k_values_are_rejected()
 print("Runtime configuration tests passed.")

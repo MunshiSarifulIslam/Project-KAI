@@ -10,6 +10,7 @@ from google import genai
 from google.genai import types
 
 from generation.answer_generator import generate_answer, GENERATION_MODEL
+from generation.answer_quality import check_citation_coverage
 
 from evaluation.citation_grounding import (
     extract_cited_claims,
@@ -141,10 +142,16 @@ def generate_evaluation_answer(question, settings=None):
     """Generate an evaluation answer with the configured production retriever."""
 
     settings = settings or load_retrieval_settings()
+    search_queries = None
+    if settings.strategy == "bm25_rrf":
+        # Match the application pipeline when evaluating multi-query retrieval.
+        from main import analyze_query
+        search_queries = analyze_query(question).search_queries
     return generate_answer(
         question,
         top_k=settings.top_k,
         retrieval_strategy=settings.strategy,
+        **({"search_queries": search_queries} if search_queries is not None else {}),
     )
 
 
@@ -384,7 +391,9 @@ Rules:
 2. Do not assume a fact is covered if it is only implied vaguely.
 3. Do not reward information that is unrelated to the expected fact.
 4. Do not judge whether the expected fact itself is true.
-5. Return valid JSON only.
+5. Copy each expected fact exactly. For covered facts, quote a
+   verbatim excerpt from the generated answer as evidence.
+6. Return valid JSON only.
 
 Required JSON structure:
 
@@ -415,6 +424,26 @@ Use false when the answer does not cover the fact.
         result = json.loads(response.text)
 
         details = result.get("facts", [])
+        if not isinstance(details, list) or len(details) != len(expected_facts):
+            raise ValueError("Fact judge must return one result per expected fact.")
+        if any(
+            not isinstance(item, dict)
+            or not isinstance(item.get("covered"), bool)
+            or not isinstance(item.get("fact"), str)
+            for item in details
+        ):
+            raise ValueError("Fact judge returned an invalid result.")
+        if sorted(item["fact"] for item in details) != sorted(expected_facts):
+            raise ValueError("Fact judge returned missing or duplicate facts.")
+        normalized_answer = " ".join(answer.split())
+        for item in details:
+            evidence = item.get("evidence")
+            if item["covered"] and (
+                not isinstance(evidence, str)
+                or not evidence.strip()
+                or " ".join(evidence.split()) not in normalized_answer
+            ):
+                raise ValueError("Covered fact lacks a verbatim answer excerpt.")
 
         covered_count = sum(
             1 for item in details
@@ -628,6 +657,16 @@ def run_evaluation(test_cases=None, report_path=None):
             answer = result["answer"]
             sources = result["sources"]
 
+            if result.get("grounding", {}).get("status") == "verification_unavailable":
+                blocked_tests += 1
+                case_results.append({
+                    "case_id": test_id,
+                    "status": "blocked",
+                    "reason": "Answer evidence verification was unavailable.",
+                })
+                print("RESULT: BLOCKED - Answer evidence verification unavailable")
+                continue
+
         except Exception as error:
 
             print(f"ERROR: Answer generation failed: {error}")
@@ -649,6 +688,7 @@ def run_evaluation(test_cases=None, report_path=None):
 
         print("\nGenerated Answer:")
         print(answer)
+        print("Answer Grounding:", result.get("grounding", {}).get("status", "not reported"))
 
         # ----------------------------------------------------
         # C. DOCUMENT-LEVEL RETRIEVAL
@@ -716,6 +756,7 @@ def run_evaluation(test_cases=None, report_path=None):
             sources,
             require_citation=should_be_answerable
         )
+        citation_coverage = check_citation_coverage(answer, sources)
 
         print("\n--- Citation Evaluation ---")
 
@@ -731,6 +772,10 @@ def run_evaluation(test_cases=None, report_path=None):
         print(
             "Citation Requirement:",
             "PASS" if citation_results["citation_present"] else "FAIL"
+        )
+        print(
+            "Citation Placement:",
+            "PASS" if citation_coverage["passed"] else "FAIL",
         )
 
 
@@ -878,7 +923,10 @@ def run_evaluation(test_cases=None, report_path=None):
         )
 
         # Citation validation.
-        citation_passed = citation_results["passed"]
+        citation_passed = (
+            citation_results["passed"]
+            and (not should_be_answerable or citation_coverage["passed"])
+        )
 
         # Semantic grounding is mandatory for answerable questions
         # when the feature is enabled.
@@ -952,6 +1000,8 @@ def run_evaluation(test_cases=None, report_path=None):
                 "case_id": test_id,
                 "status": "blocked",
                 "reason": semantic_grounding_error,
+                "citation_coverage": citation_coverage,
+                "fact_coverage": fact_results.get("coverage"),
             })
 
         elif test_passed:
@@ -960,6 +1010,9 @@ def run_evaluation(test_cases=None, report_path=None):
             case_results.append({
                 "case_id": test_id,
                 "status": "passed",
+                "grounding": result.get("grounding"),
+                "citation_coverage": citation_coverage,
+                "fact_coverage": fact_results.get("coverage"),
             })
         else:
             print("RESULT: FAIL")
@@ -1001,8 +1054,11 @@ def run_evaluation(test_cases=None, report_path=None):
             case_results.append({
                 "case_id": test_id,
                 "status": "failed",
+                "grounding": result.get("grounding"),
                 "components": failed_components,
                 "unsupported_claims": unsupported_claims,
+                "citation_coverage": citation_coverage,
+                "fact_coverage": fact_results.get("coverage"),
             })
 
         print("--------------------------------------------")
